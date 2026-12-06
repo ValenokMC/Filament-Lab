@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Нарисованные катушки</title>
-<!-- Образец для склада Filament Lab. Рисунок — plugin/катушка_svg.js, здесь только
-     раскладка. ?only=dark или ?only=light показывает одну тему (для снимков). -->
+<!-- Образец для склада Filament Lab: три стиля рисунка на выбор. Рисунок —
+     plugin/катушка_svg.js, здесь только раскладка.
+     ?only=dark|light и ?style=A|B|C показывают одну тему и один стиль (для снимков). -->
 <style>
 :root{
   --ease:cubic-bezier(.22,1,.36,1);
@@ -16,84 +17,78 @@
 .theme{
   --bg:#37373d; --panel:#2d2d31; --card2:#36363c;
   --fg:#efeff0; --muted:#a6a6ae; --line:#4a4a51;
-  --acc:#009688; --acc-text:#5eead4; --warn:#f0b45a; --bad:#ff7b72;
+  --acc:#009688; --warn:#f0b45a;
   color-scheme:dark;
 }
 .theme[data-theme=light]{
   --bg:#e7e7e7; --panel:#ffffff; --card2:#f5f5f5;
   --fg:#262e30; --muted:#6b7177; --line:#dbdbdb;
-  --acc-text:#00796b; --warn:#a15c00; --bad:#b42318;
+  --warn:#a15c00;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:14px/1.5 var(--text);background:#1e1e21;color:#efeff0;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-.top{padding:24px 32px 20px;max-width:1100px}
+.top{padding:24px 32px 20px}
 .top h1{font:600 24px/1.2 var(--display);margin:0 0 8px}
 .top p{margin:0;color:#a6a6ae;max-width:70ch}
-.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 body.only .top{display:none}
-body.only .themes{grid-template-columns:minmax(0,1fr)}
-body.only{background:var(--page-bg,#37373d)}
 
-.theme{background:var(--bg);color:var(--fg);padding:24px;display:grid;gap:16px;align-content:start;min-width:0}
-.theme-name{font:600 20px/1.2 var(--display);margin:0 4px}
-.block{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 16px 20px;min-width:0}
-.block h2{font:600 16px/1.25 var(--text);margin:0 0 4px}
-.block .sub{font-size:13px;color:var(--muted);margin:0 0 16px;max-width:70ch}
-.note{font-size:12px;color:var(--muted);margin:12px 0 0;max-width:70ch}
+.theme{background:var(--bg);color:var(--fg);padding:24px}
+.theme-name{font:600 20px/1.2 var(--display);margin:0 4px 16px}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+body.single .styles{grid-template-columns:minmax(0,1fr)}
+.col{display:grid;gap:16px;min-width:0}
+.col-head{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.col-head h2{font:600 20px/1.2 var(--display);margin:0 0 4px}
+.col-head p{margin:0;font-size:13px;color:var(--muted)}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.block h3{font:600 16px/1.25 var(--text);margin:0 0 12px}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0}
 
-.grid{display:grid;gap:12px}
-.mine{grid-template-columns:repeat(auto-fill,minmax(184px,1fr))}
-.card{display:grid;justify-items:center;gap:4px;padding:12px 8px 12px;border-radius:6px;background:var(--card2);border:1px solid transparent;text-align:center;min-width:0}
-.card:hover{border-color:var(--line)}
-.card b{font-weight:600;font-size:14px;line-height:1.25}
-.card .g{font-size:13px;color:var(--muted)}
-.card .g.low{color:var(--warn)}
+.finishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cell{display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:6px;text-align:center;font-size:12px;color:var(--muted);min-width:0}
+.cell:hover{background:var(--card2)}
+.cell b{font-weight:600;font-size:13px;color:var(--fg)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.label{font-size:12px;color:var(--muted);margin:12px 0 4px}
+.label:first-of-type{margin-top:0}
 
-.surfaces{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.surface{background:var(--card2);border-radius:6px;padding:12px}
-.surface b{display:block;font-weight:600}
-.surface span{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
-.surface .row{display:flex;justify-content:space-between;gap:4px}
-.surface .row>div{flex:1;display:grid;justify-items:center}
-
-.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cell{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--muted);text-align:center;padding:8px 4px;border-radius:6px}
-.cell b{color:var(--fg);font-weight:600}
-
-.live{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
-.live .ctl{display:grid;gap:12px;min-width:0}
-.live .num{font:600 32px/1.15 var(--display)}
-.live .num small{font:400 14px var(--text);color:var(--muted);margin-left:4px}
-.live input[type=range]{width:100%;accent-color:var(--acc)}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-.btn{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
-.btn:hover{border-color:var(--muted)}
-.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-
-.list{display:grid;gap:2px;max-width:360px}
-.li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border-radius:6px;border:1px solid transparent}
+.smalls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.smalls .fl-hover{padding:4px;border-radius:6px}
+.list{display:grid;gap:2px}
+.li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border-radius:6px;border:1px solid transparent}
 .li:hover{background:var(--card2)}
 .li.on{background:var(--card2);border-color:var(--line)}
 .li b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.li span{font-size:12px;color:var(--muted)}
 .li .g{font-size:13px;color:var(--muted)}
 .li .g.low{color:var(--warn)}
 
-@media (max-width:1100px){.themes{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.theme{padding:16px}.live{grid-template-columns:minmax(0,1fr);justify-items:center}.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.live{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ctl{display:grid;gap:12px;min-width:0}
+.num{font:600 32px/1.15 var(--display)}
+.num small{font:400 14px var(--text);color:var(--muted);margin-left:4px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;cursor:pointer;transition:background-color 120ms var(--ease),border-color 120ms var(--ease)}
+.btn:hover{border-color:var(--muted)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.check{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--acc);margin:0}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+@media (max-width:1200px){.styles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.theme{padding:16px}.live{grid-template-columns:minmax(0,1fr);justify-items:center}}
 </style>
 <style id="spool-css"></style>
 </head>
 <body>
 <div class="top">
   <h1>Нарисованные катушки</h1>
-  <p>Образец рисунков для вкладки «Склад»: поверхности, бобины, остаток и состояния в тёмной и светлой темах Orca. Наведите курсор на катушку, чтобы она повернулась. Остаток во втором блоке меняется ползунком.</p>
+  <p>Три стиля рисунка для вкладки «Склад» на выбор: A — вид спереди, B — мягкие три четверти, C — бублик, в котором кольцо нити показывает остаток. Наведите курсор на катушку, чтобы она повернулась. Ползунок меняет остаток.</p>
 </div>
-<div class="themes" id="themes"></div>
+<div id="themes"></div>
 
 <script src="../../plugin/катушка_svg.js"></script>
 <script>
@@ -101,104 +96,107 @@ body.only{background:var(--page-bg,#37373d)}
 const S = window.FilamentSpool;
 document.getElementById('spool-css').textContent = S.SPOOL_CSS;
 
-// Примеры катушек: обычные названия, разные поверхности и бобины, остатки условные.
-// maker и material — две строки наклейки на щёчке.
-const MINE = [
-  { name: 'Matte PLA, фиолетовый', maker: 'Matte PLA', material: 'фиолетовый', colors: ['#AE36C4'], grams: 920, bobbin: 'black' },
-  { name: 'Rapid PETG, белый', maker: 'Rapid PETG', material: 'белый', colors: ['#FFFFFF'], grams: 400, bobbin: 'cardboard' },
-  { name: 'PETG, синий', maker: 'PETG', material: 'синий', colors: ['#1565C0'], grams: 780, bobbin: 'cardboard' },
-  { name: 'Silk PLA, золото', maker: 'Silk PLA', material: 'золото', colors: ['#D4A017'], grams: 650, bobbin: 'clear' },
-  { name: 'PLA+ CF', maker: 'PLA+ CF', material: 'чёрный', colors: ['#2A2A2A'], grams: 300, bobbin: 'black' },
-  { name: 'PLA, зелёный', maker: 'PLA', material: 'зелёный', colors: ['#2E7D32'], grams: 120, bobbin: 'clear' },
-  { name: 'Galaxy PETG, синий', maker: 'Galaxy PETG', material: 'синий', colors: ['#1A237E'], grams: 540, bobbin: 'cardboard' },
+const STYLE_INFO = {
+  A: ['A. Вид спереди', 'Щёчка, кольцо намотки и втулка концентрическими кругами.'],
+  B: ['B. Три четверти', 'Мягкий объём, как у фигурки из глины.'],
+  C: ['C. Бублик', 'Кольцо нити само показывает остаток.'],
+};
+
+// Поверхности: [ключ, подпись, цвета, бобина].
+const FINISHES = [
+  ['matte', 'Матовый', ['#AE36C4'], 'black'],
+  ['semigloss', 'Полуглянец', ['#E53935'], 'cardboard'],
+  ['glossy', 'Глянец', ['#00897B'], 'clear'],
+  ['silk', 'Шёлк', ['#D4A017'], 'cardboard'],
+  ['glitter', 'Блёстки', ['#283593'], 'black'],
+  ['marble', 'Мрамор', ['#9E9E9E'], 'clear'],
+  ['wood', 'Дерево', ['#A0522D'], 'cardboard'],
+  ['carbon', 'Карбон', ['#2A2A2A'], 'black'],
+  ['transparent', 'Прозрачный', ['#1E88E5'], 'clear'],
+  ['translucent', 'Полупрозрачный', ['#FB8C00'], 'cardboard'],
+  ['dual', 'Два цвета', ['#D4A017', '#8E24AA'], 'black'],
+  ['tri', 'Три цвета', ['#E53935', '#1E88E5', '#43A047'], 'clear'],
+  ['rainbow', 'Радуга', null, 'cardboard'],
 ];
 
-const SURF = [
-  ['matte', 'Матовый', '«Matte», «матовый»', ['#AE36C4', '#2E7D32', '#212121']],
-  ['semigloss', 'Полуглянец', 'PLA без других признаков', ['#E53935', '#F5F5F5', '#1E88E5']],
-  ['glossy', 'Глянец', 'PETG без «Matte»', ['#FFFFFF', '#FF6F00', '#00897B']],
-  ['silk', 'Шёлк', '«Silk», «шёлк»', ['#D4A017', '#B87333', '#5E35B1']],
-  ['glitter', 'Блёстки', '«Glitter», «Galaxy», «Sparkle»', ['#1A237E', '#212121', '#6A1B9A']],
-  ['marble', 'Мрамор', '«Marble», «мрамор»', ['#E0E0E0', '#9E9E9E', '#F2EBDD']],
-  ['wood', 'Дерево', '«Wood», «дерево»', ['#A0522D', '#C8A27A', '#6D4C41']],
-  ['carbon', 'Карбон', '«CF», «карбон»', ['#1C1C1C', '#455A64', '#263238']],
-  ['transparent', 'Прозрачный', '«Transparent», «прозрачный»', ['#FFFFFF', '#E53935', '#1E88E5']],
-  ['translucent', 'Полупрозрачный', '«Translucent», «полупрозрачный»', ['#FFFFFF', '#43A047', '#FB8C00']],
-  ['dual', 'Два цвета', '«Dual», «двухцветный»', [['#D4A017', '#8E24AA'], ['#E53935', '#1E88E5'], ['#00897B', '#C0CA33']]],
-  ['tri', 'Три цвета', '«Tri», «трёхцветный»', [['#D4A017', '#C0C0C0', '#B87333'], ['#E53935', '#1E88E5', '#43A047'], ['#8E24AA', '#00ACC1', '#FDD835']]],
-  ['rainbow', 'Радуга', '«Rainbow», «градиент»', [null, ['#F48FB1', '#CE93D8', '#90CAF9', '#80DEEA', '#A5D6A7', '#FFF59D'], ['#FF1744', '#FFC400', '#00E676', '#2979FF']]],
+// Примеры катушек: обычные названия, остатки условные.
+const EXAMPLES = [
+  { name: 'Matte PLA, фиолетовый', colors: ['#AE36C4'], grams: 920, bobbin: 'black' },
+  { name: 'Rapid PETG, белый', colors: ['#FFFFFF'], grams: 400, bobbin: 'cardboard' },
+  { name: 'PETG, синий', colors: ['#1565C0'], grams: 780, bobbin: 'cardboard' },
+  { name: 'Silk PLA, золото', colors: ['#D4A017'], grams: 650, bobbin: 'clear' },
+  { name: 'PLA+ CF', colors: ['#2A2A2A'], grams: 300, bobbin: 'black' },
+  { name: 'PLA, зелёный', colors: ['#2E7D32'], grams: 120, bobbin: 'clear' },
+  { name: 'Galaxy PETG, синий', colors: ['#1A237E'], grams: 540, bobbin: 'cardboard' },
 ];
 const BOBBIN_NAMES = { cardboard: 'Картон', black: 'Чёрный пластик', clear: 'Прозрачный пластик' };
-const NOMINAL = 1000;
-const LOW = 150;
+const NOMINAL = 1000, LOW = 150;
 
 const g = (n) => `${Math.round(n)} г`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const finishSpool = (st, [key, , colors, bobbin], extra) => S.drawSpool(Object.assign(
+  { style: st, surface: key, colors: colors || undefined, sheen: key === 'dual' || key === 'tri' ? 'silk' : undefined, bobbin, fill: 0.85 }, extra));
 
-function spool(o) {
-  return S.drawSpool(Object.assign({ label: o.maker ? { maker: o.maker, material: o.material } : false }, o));
+function column(st) {
+  const gaugeable = st !== 'C';
+  const fills = [1, 0.6, 0.25, 0];
+  const fillRow = (gauge) => `<div class="row">${fills.map((v) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'PLA+, оранжевый', colors: ['#FF8F00'], bobbin: 'cardboard', fill: v, gauge, size: 80 })}<b>${Math.round(v * 100)} %</b></div>`).join('')}</div>`;
+  return `<div class="col" data-style="${st}">
+    <div class="col-head"><h2>${STYLE_INFO[st][0]}</h2><p>${STYLE_INFO[st][1]}</p></div>
+    <section class="block"><h3>Поверхности</h3>
+      <div class="finishes">${FINISHES.map((fi) => `<div class="cell fl-hover">${finishSpool(st, fi, { size: 96 })}<span>${fi[1]}</span></div>`).join('')}</div></section>
+    <section class="block"><h3>Маленький размер</h3>
+      <div class="smalls">${FINISHES.map((fi) => `<div class="fl-hover" title="${fi[1]}">${finishSpool(st, fi, { size: 'small' })}</div>`).join('')}</div>
+      <div class="list">${EXAMPLES.map((m, i) => `<div class="li fl-hover${i === 1 ? ' on' : ''}">${S.drawSpool({ style: st, name: m.name, colors: m.colors, bobbin: m.bobbin, fill: m.grams / NOMINAL, size: 'small' })}<b>${esc(m.name)}</b><span class="g${m.grams < LOW ? ' low' : ''}">${g(m.grams)}</span></div>`).join('')}</div>
+      <p class="note">Названия и остатки условные.</p></section>
+    <section class="block"><h3>Остаток</h3>
+      <div class="live"><div class="fl-hover" data-live>${S.drawSpool({ style: st, name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: 0.4, gauge: gaugeable, size: 'large' })}</div>
+        <div class="ctl"><div class="num" data-num>${g(400)}<small>из ${g(NOMINAL)}</small></div>
+          <input type="range" min="0" max="${NOMINAL}" step="10" value="400" aria-label="Остаток, г" data-range>
+          <div class="btns"><button class="btn main" data-spend>Списать 120 г</button><button class="btn" data-new>Новая катушка</button></div>
+          ${gaugeable ? '<label class="check"><input type="checkbox" checked data-gauge>Кольцо остатка</label>' : ''}</div></div>
+      <p class="label">${gaugeable ? 'Без кольца остатка' : 'Остаток'}</p>${fillRow(false)}
+      ${gaugeable ? `<p class="label">С кольцом остатка</p>${fillRow(true)}` : ''}</section>
+    <section class="block"><h3>Бобины</h3>
+      <div class="row3">${['cardboard', 'black', 'clear'].map((b) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'Matte PLA, фиолетовый', colors: ['#AE36C4'], bobbin: b, fill: 0.6, size: 96 })}<b>${BOBBIN_NAMES[b]}</b></div>`).join('')}</div></section>
+    <section class="block"><h3>Состояния</h3>
+      <div class="row3">${[['normal', 'В работе', 0.6], ['finished', 'Закончилась', 0], ['untracked', 'Не учитывать', 0.6]].map(([state, t, v]) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'PETG, синий', colors: ['#1565C0'], bobbin: 'cardboard', state, fill: v, size: 96 })}<b>${t}</b></div>`).join('')}</div></section>
+  </div>`;
 }
 
-function section(title, sub, inner, note) {
-  return `<section class="block"><h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}${note ? `<p class="note">${note}</p>` : ''}</section>`;
-}
-
-function renderTheme(theme) {
-  const el = document.createElement('div');
-  el.className = 'theme';
-  el.dataset.theme = theme;
-  const parts = [`<h2 class="theme-name">${theme === 'dark' ? 'Тёмная тема' : 'Светлая тема'}</h2>`];
-
-  parts.push(section('Примеры катушек', 'Поверхность угадана по названию пластика.',
-    `<div class="grid mine">${MINE.map((m) => `<div class="card fl-hover">${spool(Object.assign({ fill: m.grams / NOMINAL, size: 168 }, m))}<b>${esc(m.name)}</b><span class="g${m.grams < LOW ? ' low' : ''}">≈ ${g(m.grams)}</span></div>`).join('')}</div>`,
-    'Названия, цвета и остатки условные.'));
-
-  parts.push(section('Остаток', 'Толщина намотки следует за остатком, пустая катушка показывает голую втулку.',
-    `<div class="live"><div class="fl-hover" data-live>${spool({ name: 'Rapid PETG, белый', maker: 'Rapid PETG', material: 'белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: 0.4, size: 200 })}</div>
-      <div class="ctl"><div class="num" data-num>${g(400)}<small>из ${g(NOMINAL)}</small></div>
-        <input type="range" min="0" max="${NOMINAL}" step="10" value="400" aria-label="Остаток, г" data-range>
-        <div class="btns"><button class="btn main" data-spend>Списать 120 г</button><button class="btn" data-new>Новая катушка</button></div></div></div>
-     <div class="row4" style="margin-top:16px">${[1, 0.6, 0.25, 0].map((v) => `<div class="cell fl-hover">${spool({ name: 'PLA+, оранжевый', maker: 'PLA+', material: 'оранжевый', colors: ['#FF8F00'], bobbin: 'cardboard', fill: v, size: 128 })}<b>${Math.round(v * 100)} %</b></div>`).join('')}</div>
-     <div class="row4">${[1, 0.6, 0.25, 0].map((v) => `<div class="cell fl-hover">${spool({ name: 'PETG, бирюзовый', maker: 'PETG', material: 'бирюзовый', colors: ['#00897B'], bobbin: 'clear', fill: v, size: 128 })}<b>${Math.round(v * 100)} %</b></div>`).join('')}</div>`));
-
-  parts.push(section('Бобины', 'Тип хранится у катушки. По умолчанию картон у ELEGOO, Creality и eSUN, у остальных чёрный пластик.',
-    `<div class="row3">${['cardboard', 'black', 'clear'].map((b) => `<div class="cell fl-hover">${spool({ name: 'Matte PLA, фиолетовый', maker: 'Matte PLA', material: 'фиолетовый', colors: ['#AE36C4'], bobbin: b, fill: 0.55, size: 168 })}<b>${BOBBIN_NAMES[b]}</b></div>`).join('')}</div>`));
-
-  parts.push(section('Поверхности', 'Признак ищется в названии пластика и катушки. Каждая поверхность показана на трёх бобинах.',
-    `<div class="grid surfaces">${SURF.map(([key, title, hint, cols]) => `<div class="surface"><b>${title}</b><span>${hint}</span><div class="row">${cols.map((c, i) => `<div class="fl-hover">${S.drawSpool({ surface: key, sheen: key === 'dual' || key === 'tri' || (key === 'rainbow' && i === 2) ? 'silk' : undefined, colors: c || undefined, bobbin: ['cardboard', 'black', 'clear'][i], fill: [0.95, 0.7, 0.85][i], size: 92 })}</div>`).join('')}</div></div>`).join('')}</div>`));
-
-  parts.push(section('Состояния', '',
-    `<div class="row3">${[['normal', 'В работе', 0.6], ['finished', 'Закончилась', 0], ['untracked', 'Не учитывать', 0.6]].map(([st, t, v]) => `<div class="cell fl-hover">${spool({ name: 'PETG, синий', maker: 'PETG', material: 'синий', colors: ['#1565C0'], bobbin: 'cardboard', state: st, fill: v, size: 140 })}<b>${t}</b></div>`).join('')}</div>`));
-
-  parts.push(section('Маленький размер', 'Тот же рисунок в левом списке вместо кольца остатка.',
-    `<div class="list">${MINE.map((m, i) => `<div class="li fl-hover${i === 1 ? ' on' : ''}">${spool(Object.assign({ fill: m.grams / NOMINAL, size: 'small' }, m))}<div><b>${esc(m.name)}</b><span>${BOBBIN_NAMES[m.bobbin]}</span></div><span class="g${m.grams < LOW ? ' low' : ''}">${g(m.grams)}</span></div>`).join('')}</div>`));
-
-  el.innerHTML = parts.join('');
-  wireLive(el);
-  return el;
-}
-
-function wireLive(root) {
-  const svg = root.querySelector('[data-live] svg');
-  const range = root.querySelector('[data-range]');
-  const num = root.querySelector('[data-num]');
+function wireLive(col) {
+  const st = col.dataset.style;
+  const box = col.querySelector('[data-live]');
+  const range = col.querySelector('[data-range]');
+  const num = col.querySelector('[data-num]');
+  const gauge = col.querySelector('[data-gauge]');
   const set = (grams) => {
     grams = Math.max(0, Math.min(NOMINAL, grams));
     range.value = grams;
     num.innerHTML = `${g(grams)}<small>из ${g(NOMINAL)}</small>`;
-    S.updateSpoolFill(svg, grams / NOMINAL);
+    S.updateSpoolFill(box.querySelector('svg'), grams / NOMINAL);
   };
   range.addEventListener('input', () => set(+range.value));
-  root.querySelector('[data-spend]').addEventListener('click', () => set(+range.value - 120));
-  root.querySelector('[data-new]').addEventListener('click', () => set(NOMINAL));
+  col.querySelector('[data-spend]').addEventListener('click', () => set(+range.value - 120));
+  col.querySelector('[data-new]').addEventListener('click', () => set(NOMINAL));
+  if (gauge) gauge.addEventListener('change', () => {
+    box.innerHTML = S.drawSpool({ style: st, name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: +range.value / NOMINAL, gauge: gauge.checked, size: 'large' });
+  });
 }
 
-const only = new URLSearchParams(location.search).get('only');
-const box = document.getElementById('themes');
-for (const t of only ? [only] : ['dark', 'light']) box.appendChild(renderTheme(t));
-if (only) {
-  document.body.classList.add('only');
-  document.body.style.setProperty('--page-bg', only === 'light' ? '#e7e7e7' : '#37373d');
+const q = new URLSearchParams(location.search);
+const themes = q.get('only') ? [q.get('only')] : ['dark', 'light'];
+const styles = q.get('style') ? [q.get('style')] : ['A', 'B', 'C'];
+if (q.get('only')) document.body.classList.add('only');
+if (q.get('style')) document.body.classList.add('single');
+const root = document.getElementById('themes');
+for (const t of themes) {
+  const el = document.createElement('div');
+  el.className = 'theme';
+  el.dataset.theme = t;
+  el.innerHTML = `<h2 class="theme-name">${t === 'dark' ? 'Тёмная тема' : 'Светлая тема'}</h2><div class="styles">${styles.map(column).join('')}</div>`;
+  root.appendChild(el);
+  el.querySelectorAll('.col').forEach(wireLive);
 }
 </script>
 </body>

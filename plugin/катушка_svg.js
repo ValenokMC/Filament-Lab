@@ -1,19 +1,23 @@
-/* Filament Lab: рисунок катушки в SVG, без зависимостей и без картинок.
+/* Filament Lab: рисунок катушки в SVG, без зависимостей, без картинок и без текста.
 
    drawSpool(opts)                 → строка <svg> с катушкой
-   updateSpoolFill(svg, fill)      → плавно меняет намотку у уже вставленного рисунка
+   updateSpoolFill(svg, fill)      → плавно меняет остаток у уже вставленного рисунка
    lookFromName(name, material)    → {surface, sheen, material} по названию пластика
    surfaceFromName(name, material) → только поверхность: 'matte', 'glossy', …
    bobbinForMaker(maker)           → 'cardboard' | 'black' | 'clear'
    SPOOL_CSS                       → правила наведения и анимации, вставить один раз
 
-   Файл — обычный скрипт без модулей ES: в панели его текст встраивается в <script>
-   (build.py подставляет его по метке, как иконку), на странице-образце подключается
-   через <script src>, в Node доступен через require для проверок.
+   Три стиля, мягкие и плоские, чтобы сидеть в интерфейсе Orca:
+   A — вид спереди: щёчка, кольцо намотки, втулка концентрическими кругами;
+   B — мягкий вид в три четверти с объёмом «как из глины»;
+   C — минимальный бублик: само кольцо нити показывает остаток.
 
-   Вид: катушка стоит на ребре, ось горизонтальна и уходит вправо вглубь. Передняя щёчка
-   слева, за ней намотка и задняя щёчка. Все размеры в миллиметрах настоящей катушки
-   200 мм: щёчка R = 100, втулка 48, отверстие 22, полная намотка 94. */
+   Файл — обычный скрипт без модулей ES: в панели его текст встраивается в <script>
+   (build.py подставляет его по метке), на странице-образце подключается через
+   <script src>, в Node доступен через require для проверок.
+
+   Анимируются только transform и opacity. Остаток в A и B — масштаб намотки к оси,
+   в C и в кольце остатка — поворот двух половинок кольца. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -25,30 +29,36 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  // Геометрия. K — сжатие круга щёчки в эллипс (вид под углом), W — ширина катушки
-  // в проекции, T — толщина щёчки.
-  const R = 100, K = 0.55, W = 74, T = 4, R_CORE = 48, R_BORE = 22, R_MAX = 94;
-  // viewBox начинается с 0 0, чтобы CSS-трансформации и атрибуты считались от одной точки.
-  const OX = 63, OY = 103, VB_W = 200, VB_H = 212;
-
   const SURFACES = ['matte', 'semigloss', 'glossy', 'silk', 'glitter', 'marble', 'wood',
     'carbon', 'transparent', 'translucent', 'dual', 'tri', 'rainbow'];
   const SHEENS = ['matte', 'semigloss', 'glossy', 'silk'];
   const BOBBINS = ['cardboard', 'black', 'clear'];
+  const STYLES = ['A', 'B', 'C'];
   const RAINBOW = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa'];
   const MAKER_BOBBIN = { elegoo: 'cardboard', creality: 'cardboard', esun: 'cardboard' };
-  const SIZES = { large: 176, small: 40 };
-  // Чёрные пластиковые бобины с вырезами в нижней половине; верх занят наклейкой.
-  const WINDOWS = [[-113, -67], [-53, -7], [-173, -127]];
+  const SIZES = { large: 160, small: 32 };
+  const ACC = 'var(--acc,#009688)';
+  const TRACK = 'var(--fl-track,rgba(128,128,136,.22))';
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const DURATION = 600;
+  // Радиусы намотки: втулка и полная катушка, у A и C свои, у B свои.
+  const WIND = { A: [16.5, 37], B: [16.5, 35] };
+
+  // Бобина — только мягкий нейтральный оттенок щёчек и втулки, без фактуры.
+  const BOBBIN = {
+    cardboard: { a: '#ecdcbf', b: '#d2b994', hub: '#c6aa80', hubB: '#ab8f66', bore: '#7d6647', alpha: 1, track: '#d8c3a0' },
+    black: { a: '#5f5f68', b: '#3d3d44', hub: '#4c4c54', hubB: '#323238', bore: '#1c1c20', alpha: 1, track: '#5a5a63' },
+    clear: { a: '#f6f9fc', b: '#bfccd8', hub: '#e2e9ef', hubB: '#b2c0ce', bore: '#7f8e9b', alpha: 0.5, track: '#c4d0da' },
+  };
 
   let counter = 0;
 
   /* ---------- числа, цвета, случайность ---------- */
 
   const f = (n) => Math.round(n * 100) / 100;
-  const X = (x) => f(x + OX);
-  const Y = (y) => f(y + OY);
+  const f4 = (n) => Math.round(n * 10000) / 10000;
   const clamp01 = (v) => Math.min(1, Math.max(0, Number.isFinite(+v) ? +v : 1));
+  const rad = (d) => d * Math.PI / 180;
 
   function rand(seed) {
     let a = seed >>> 0;
@@ -94,7 +104,7 @@
   }
 
   function hueShift(c, deg) {
-    let [r, g, b] = rgb(c).map((v) => v / 255);
+    const [r, g, b] = rgb(c).map((v) => v / 255);
     const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
     let h = 0, s = 0;
     if (max !== min) {
@@ -167,377 +177,437 @@
     return 'black';
   }
 
-  /* ---------- контуры ---------- */
+  /* ---------- геометрия ---------- */
 
-  // Полный эллипс сечения на глубине x радиуса r.
-  const ellD = (x, r) => `M${X(x)} ${Y(-r)}a${f(K * r)} ${f(r)} 0 1 1 0 ${f(2 * r)}a${f(K * r)} ${f(r)} 0 1 1 0 ${f(-2 * r)}Z`;
-  // Боковая поверхность цилиндра радиуса r от глубины x0 до x1.
-  const bandD = (x0, x1, r) => `M${X(x0)} ${Y(-r)}H${X(x1)}a${f(K * r)} ${f(r)} 0 0 1 0 ${f(2 * r)}H${X(x0)}Z`;
-  // Ребро щёчки: полумесяц между лицевой стороной xn и тыльной xf.
-  const rimD = (xn, xf, r) => `M${X(xn)} ${Y(-r)}H${X(xf)}a${f(K * r)} ${f(r)} 0 0 1 0 ${f(2 * r)}H${X(xn)}a${f(K * r)} ${f(r)} 0 0 0 0 ${f(-2 * r)}Z`;
-  // Силуэт всей катушки.
-  const hullD = () => `M${X(-T)} ${Y(-R)}H${X(W + T)}a${f(K * R)} ${R} 0 0 1 0 ${2 * R}H${X(-T)}a${f(K * R)} ${R} 0 0 1 0 ${-2 * R}Z`;
+  // Угол в градусах по часовой стрелке от «трёх часов», как в SVG.
+  const xy = (cx, cy, r, a) => [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))];
+  const pt = (cx, cy, r, a) => xy(cx, cy, r, a).map(f).join(' ');
+  const circleD = (cx, cy, r) => `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`;
+  const arcD = (cx, cy, r, a0, a1) => `M${pt(cx, cy, r, a0)}A${f(r)} ${f(r)} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${pt(cx, cy, r, a1)}`;
+  // Сектор кольца r0…r1 от угла a0 до a1 (a1 > a0); r0 = 0 даёт клин.
+  const sectorD = (cx, cy, r0, r1, a0, a1) => {
+    const big = a1 - a0 > 180 ? 1 : 0;
+    return `M${pt(cx, cy, r1, a0)}A${f(r1)} ${f(r1)} 0 ${big} 1 ${pt(cx, cy, r1, a1)}`
+      + (r0 > 0 ? `L${pt(cx, cy, r0, a1)}A${f(r0)} ${f(r0)} 0 ${big} 0 ${pt(cx, cy, r0, a0)}Z` : `L${f(cx)} ${f(cy)}Z`);
+  };
+  const ellipseD = (cx, cy, rx, ry) => `M${f(cx)} ${f(cy - ry)}a${f(rx)} ${f(ry)} 0 1 1 0 ${f(2 * ry)}a${f(rx)} ${f(ry)} 0 1 1 0 ${f(-2 * ry)}Z`;
 
-  // Вырез в щёчке: кольцевой сектор со скруглёнными углами, углы в градусах.
-  function windowD(xc, a, b, d1, d2, c) {
-    const t1 = d1 * Math.PI / 180, t2 = d2 * Math.PI / 180;
-    const P = (r, t) => `${X(xc + K * r * Math.cos(t))} ${Y(-r * Math.sin(t))}`;
-    const arc = (r, from, to, n) => {
-      let s = '';
-      for (let i = 1; i <= n; i++) s += 'L' + P(r, from + (to - from) * i / n);
-      return s;
+  // CSS-трансформации с точкой опоры. viewBox всегда начинается с 0 0, поэтому
+  // точка опоры в px совпадает с координатами рисунка.
+  const scaleCss = (cx, cy, s) => `transform-origin:${cx}px ${cy}px;transform:scale(${f4(s)})`;
+  const scaleAttr = (cx, cy, s) => `matrix(${f4(s)},0,0,${f4(s)},${f4(cx * (1 - s))},${f4(cy * (1 - s))})`;
+  const rotCss = (cx, cy, a) => `transform-origin:${cx}px ${cy}px;transform:rotate(${f(a)}deg)`;
+  const windScale = (style, fill) => {
+    const [rh, rm] = WIND[style] || WIND.A;
+    return (rh + (rm - rh) * fill) / rm;
+  };
+
+  // Кольцо остатка из двух половинок. Правая заполняет 0…50 %, левая 50…100 %: каждая —
+  // полукольцо со скруглённым концом, обрезанное своей половиной и повёрнутое на угол.
+  const halfAngles = (fill) => [-180 + 360 * Math.min(fill, 0.5), -180 + 360 * Math.max(fill - 0.5, 0)];
+
+  function gaugeRing(u, cx, cy, r0, r1, fill, paint) {
+    const [a1, a2] = halfAngles(fill);
+    const rm = (r0 + r1) / 2, cap = f((r1 - r0) / 2);
+    const capAt = (a, extra) => {
+      const [x, y] = xy(cx, cy, rm, a);
+      return `<circle cx="${f(x)}" cy="${f(y)}" r="${cap}" ${paint}${extra || ''}/>`;
     };
-    const dO = c / b, dI = c / a;
-    return 'M' + P(b, t1 + dO) + arc(b, t1 + dO, t2 - dO, 12)
-      + 'Q' + P(b, t2) + ' ' + P(b - c, t2) + 'L' + P(a + c, t2)
-      + 'Q' + P(a, t2) + ' ' + P(a, t2 - dI) + arc(a, t2 - dI, t1 + dI, 8)
-      + 'Q' + P(a, t1) + ' ' + P(a + c, t1) + 'L' + P(b - c, t1)
-      + 'Q' + P(b, t1) + ' ' + P(b, t1 + dO) + 'Z';
+    const half = (n, a, from, clip) => `<g clip-path="url(#${u(clip)})"><g class="fl-half" data-fl-half="${n}" data-fl-c="${cx} ${cy}" transform="rotate(${f(a)} ${cx} ${cy})" style="${rotCss(cx, cy, a)}">`
+      + `<path d="${sectorD(cx, cy, r0, r1, from, from + 180)}" ${paint}/>`
+      + capAt(from + 180, n === 2 ? ` class="fl-cap" style="opacity:${fill > 0.5 ? 1 : 0}"` : '') + '</g></g>';
+    return {
+      defs: `<clipPath id="${u('hr')}"><rect x="${cx}" y="-10" width="${cx * 2}" height="${cy * 4}"/></clipPath>`
+        + `<clipPath id="${u('hl')}"><rect x="${-cx}" y="-10" width="${cx * 2}" height="${cy * 4}"/></clipPath>`,
+      body: `<g class="fl-on" style="opacity:${fill > 0.001 ? 1 : 0}">${capAt(-90)}`
+        + half(1, a1, -90, 'hr') + half(2, a2, 90, 'hl') + '</g>',
+    };
   }
 
-  // Масштаб s вокруг точки оси на глубине cx: так намотка худеет к своей оси.
-  const scaleAround = (cx, s) => `matrix(${f4(s)},0,0,${f4(s)},${f4(X(cx) * (1 - s))},${f4(Y(0) * (1 - s))})`;
-  function f4(n) { return Math.round(n * 10000) / 10000; }
+  /* ---------- отделка нити ---------- */
 
-  const windingScale = (fill) => (R_CORE + (R_MAX - R_CORE) * fill) / R_MAX;
-
-  /* ---------- оформление по типу ---------- */
-
-  const BOBBIN_LOOK = {
-    cardboard: { faceA: '#dcbf90', faceB: '#b58f5c', back: '#b48d5a', rim: '#94703f',
-      core: '#b18a59', bore: '#4a3520', edge: 'rgba(70,45,15,.45)' },
-    black: { faceA: '#3b3b41', faceB: '#151518', back: '#1c1c20', rim: '#0c0c0e',
-      core: '#232326', bore: '#060607', edge: 'rgba(255,255,255,.2)' },
-    clear: { faceA: '#ffffff', faceB: '#b9c3cc', back: '#c9d2da', rim: '#ffffff',
-      core: '#dfe6ec', bore: '#5a646d', edge: 'rgba(40,50,60,.32)' },
-  };
-
-  // Светотень цилиндра намотки сверху вниз: [доля высоты, цвет, непрозрачность].
-  const SHADE = {
-    base: [[0, '#000', 0.55], [0.07, '#000', 0.28], [0.22, '#fff', 0.1], [0.4, '#000', 0], [0.62, '#000', 0.12], [0.86, '#000', 0.34], [1, '#000', 0.55]],
-    matte: [[0, '#000', 0.42], [0.1, '#000', 0.18], [0.3, '#fff', 0.06], [0.5, '#000', 0.02], [0.75, '#000', 0.14], [0.92, '#000', 0.28], [1, '#000', 0.42]],
-    silk: [[0, '#000', 0.62], [0.08, '#000', 0.36], [0.26, '#000', 0], [0.45, '#000', 0.08], [0.62, '#000', 0.3], [0.84, '#000', 0.5], [1, '#000', 0.66]],
-  };
-
-  // Блики по высоте: [центр в долях R, высота в долях R, непрозрачность, цвет].
-  function speculars(kind, tintA, tintB) {
-    switch (kind) {
-      case 'glossy': return [[-0.45, 0.3, 0.3, '#fff'], [-0.45, 0.07, 0.95, '#fff'], [0.83, 0.1, 0.24, '#fff']];
-      case 'semigloss': return [[-0.43, 0.36, 0.3, '#fff'], [-0.44, 0.07, 0.24, '#fff']];
-      case 'matte': return [[-0.4, 0.5, 0.07, '#fff']];
-      case 'silk': return [[-0.42, 0.62, 0.72, tintA], [-0.43, 0.12, 0.6, '#fff'], [0.3, 0.4, 0.34, tintB]];
-      case 'transparent': return [[0, 0.7, 0.14, '#fff'], [-0.45, 0.3, 0.3, '#fff'], [-0.45, 0.06, 0.95, '#fff'], [0.8, 0.12, 0.3, '#fff']];
-      case 'translucent': return [[-0.43, 0.4, 0.34, '#fff'], [-0.44, 0.08, 0.38, '#fff']];
-      case 'carbon': return [[-0.42, 0.45, 0.1, '#fff']];
-      default: return [];
-    }
-  }
-
-  /* ---------- рисунок ---------- */
-
-  /**
-   * @param {object} o
-   * @param {string|string[]} [o.colors]  цвет или список цветов нити ('#AE36C4')
-   * @param {string} [o.surface]  'matte' | 'semigloss' | 'glossy' | 'silk' | 'glitter' | 'marble' |
-   *   'wood' | 'carbon' | 'transparent' | 'translucent' | 'dual' | 'tri' | 'rainbow';
-   *   без него берётся из o.name и o.label.material
-   * @param {string} [o.sheen]  блеск нити у 'dual', 'tri', 'rainbow': 'semigloss' | 'silk' | …
-   * @param {number} [o.fill=1]  остаток 0…1; 0 — голая втулка
-   * @param {string} [o.bobbin]  'cardboard' | 'black' | 'clear'; по умолчанию по производителю
-   * @param {{maker:string, material:string}|false} [o.label]  наклейка на щёчке
-   * @param {string} [o.state='normal']  'normal' | 'finished' | 'untracked'
-   * @param {'large'|'small'|number} [o.size='large']  ширина в пикселях: 176, 40 или своё число
-   * @param {string} [o.name]  полное название пластика, для поверхности и подписи
-   * @param {string} [o.title]  подпись для экранного диктора
-   * @param {string|number} [o.seed]  зерно для блёсток и вкраплений, иначе из цвета и названия
-   * @returns {string} разметка <svg>
-   */
-  function drawSpool(o) {
-    o = o || {};
-    const label = o.label && (o.label.maker || o.label.material) ? o.label : null;
-    const look = lookFromName(o.name || '', o.material || (label && label.material) || '');
+  function finishOf(o) {
+    const look = lookFromName(o.name || '', o.material || '');
     const surface = SURFACES.includes(o.surface) ? o.surface : look.surface;
     const multi = surface === 'dual' || surface === 'tri' || surface === 'rainbow';
-    const sheen = multi ? (SHEENS.includes(o.sheen) ? o.sheen : look.sheen) : null;
     let colors = [].concat(o.colors || o.color || []).filter(Boolean);
     if (!colors.length) colors = surface === 'rainbow' ? RAINBOW.slice() : ['#9e9e9e'];
     if (surface === 'dual' && colors.length < 2) colors.push(hueShift(colors[0], 150));
     if (surface === 'tri') while (colors.length < 3) colors.push(hueShift(colors[0], 120 * colors.length));
     if (surface === 'rainbow' && colors.length < 2) colors = RAINBOW.slice();
-    const fill = o.fill == null ? 1 : clamp01(o.fill);
-    const bobbin = BOBBINS.includes(o.bobbin) ? o.bobbin
-      : bobbinForMaker((label && label.maker) || o.maker || o.name);
-    const state = o.state === 'finished' || o.state === 'untracked' ? o.state : 'normal';
-    const width = typeof o.size === 'number' ? o.size : SIZES[o.size] || SIZES.large;
-    const height = f(width * VB_H / VB_W);
-    const detail = width >= 100 ? 2 : width >= 60 ? 1 : 0;
-    const id = o.id || 'fls' + (++counter).toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-    const rnd = rand(hash(o.seed != null ? o.seed : colors.join() + surface + (o.name || '')));
-    const B = BOBBIN_LOOK[bobbin];
-    const u = (s) => `${id}-${s}`;
-    const url = (s) => `url(#${u(s)})`;
-    const defs = [];
-    const out = [];
-
-    // Цвет нити и прозрачность.
+    if (surface === 'dual') colors = colors.slice(0, 2);
+    if (surface === 'tri') colors = colors.slice(0, 3);
+    const sheen = multi ? (SHEENS.includes(o.sheen) ? o.sheen : look.sheen) : null;
     let base = colors[0];
-    if (surface === 'carbon') base = mix(base, '#1b1b1d', 0.72);
-    if (surface === 'wood') base = mix(base, '#9a6a3a', 0.3);
-    if ((surface === 'transparent' || surface === 'translucent') && lum(base) > 0.75) base = mix(base, '#b8c7d3', 0.35);
-    const alpha = surface === 'transparent' ? 0.4 : surface === 'translucent' ? 0.74 : 1;
-    const light = lum(base) > 0.6;
-    const finish = multi ? sheen : surface;
-    const kind = ['matte', 'marble', 'wood'].includes(finish) ? 'matte'
-      : finish === 'glitter' ? 'semigloss' : finish;
-
-    // Заливка намотки сбоку и спереди.
-    let bandFill = base, faceFill = base;
-    if (multi) {
-      const cs = surface === 'rainbow' ? colors : colors.slice(0, surface === 'dual' ? 2 : 3);
-      const stops = (list, hard) => list.map((c, i) => {
-        if (!hard) return `<stop offset="${f(i / (list.length - 1))}" stop-color="${c}"/>`;
-        const a = i / list.length, b = (i + 1) / list.length, soft = 0.06;
-        return `<stop offset="${f(i ? a + soft : 0)}" stop-color="${c}"/><stop offset="${f(i < list.length - 1 ? b - soft : 1)}" stop-color="${c}"/>`;
-      }).join('');
-      if (surface === 'rainbow') {
-        defs.push(`<linearGradient id="${u('mb')}" gradientUnits="userSpaceOnUse" x1="${X(20)}" y1="0" x2="${X(W + K * R_MAX)}" y2="0">${stops(cs.concat(cs[0]))}</linearGradient>`);
-        defs.push(`<radialGradient id="${u('mf')}" gradientUnits="userSpaceOnUse" cx="${X(0)}" cy="${Y(0)}" r="${R_MAX}" gradientTransform="translate(${X(0)} ${Y(0)}) scale(${K} 1) translate(${-X(0)} ${-Y(0)})">`
-          + cs.map((c, i) => `<stop offset="${f(R_CORE / R_MAX + (1 - R_CORE / R_MAX) * i / (cs.length - 1))}" stop-color="${c}"/>`).join('') + '</radialGradient>');
-      } else {
-        defs.push(`<linearGradient id="${u('mb')}" gradientUnits="userSpaceOnUse" x1="${X(48)}" y1="${Y(-70)}" x2="${X(112)}" y2="${Y(70)}">${stops(cs, true)}</linearGradient>`);
-        defs.push(`<linearGradient id="${u('mf')}" gradientUnits="userSpaceOnUse" x1="${X(-40)}" y1="${Y(-70)}" x2="${X(40)}" y2="${Y(70)}">${stops(cs, true)}</linearGradient>`);
-      }
-      bandFill = url('mb');
-      faceFill = url('mf');
-    }
-
-    // Светотень и блики.
-    const shade = SHADE[kind === 'matte' || kind === 'carbon' ? 'matte' : kind === 'silk' ? 'silk' : 'base'];
-    const dim = light ? 0.78 : 1;
-    defs.push(`<linearGradient id="${u('sh')}" x1="0" y1="0" x2="0" y2="1">`
-      + shade.map(([o2, c, a]) => `<stop offset="${o2}" stop-color="${c}" stop-opacity="${f(c === '#000' ? a * dim : a)}"/>`).join('') + '</linearGradient>');
-    defs.push(`<linearGradient id="${u('ao')}" gradientUnits="userSpaceOnUse" x1="${X(30)}" y1="0" x2="${X(W + K * R_MAX)}" y2="0">`
-      + `<stop offset="0" stop-opacity=".34"/><stop offset=".28" stop-opacity="0"/><stop offset=".62" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></linearGradient>`);
-    defs.push(`<radialGradient id="${u('fs')}" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".3"/></radialGradient>`);
-    const tintA = mix(hueShift(base, 16), '#fff', 0.55), tintB = mix(hueShift(base, -20), '#fff', 0.3);
-    const specs = speculars(kind, tintA, tintB).map(([yc, h, a, c], i) => {
-      defs.push(`<linearGradient id="${u('sp' + i)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".5" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`);
-      return `<rect x="${X(-W)}" y="${Y((yc - h / 2) * R_MAX)}" width="${f(2 * W + K * R_MAX + 2)}" height="${f(h * R_MAX)}" fill="${url('sp' + i)}"/>`;
-    }).join('');
-
-    // Витки: правые половинки сечений через равный шаг.
-    const step = [7, 3.4, 2.4][detail];
-    let strands = '';
-    for (let x = -W; x <= W + 0.01; x += step) strands += `M${X(x)} ${Y(-R_MAX)}a${f(K * R_MAX)} ${R_MAX} 0 0 1 0 ${2 * R_MAX}`;
-    let rings = '';
-    for (let r = R_CORE + step; r < R_MAX - 0.5; r += step) rings += ellD(0, r);
-    const sw = [0.9, 0.7, 0.55][detail];
-    const transparentLike = surface === 'transparent' || surface === 'translucent';
-    const dark = { glossy: 0.26, semigloss: 0.22, matte: 0.13, silk: 0.12, carbon: 0.2, transparent: 0.16, translucent: 0.18 }[kind] || 0.18;
-    const shine = { glossy: 0.16, semigloss: 0.08, silk: 0.1, transparent: 0.32, translucent: 0.14 }[kind] || 0;
-    defs.push(`<path id="${u('st')}" d="${strands}" fill="none"/>`);
-    const strandMarks = `<use href="#${u('st')}" stroke="#000" stroke-opacity="${f(dark * (detail ? 1 : 0.7))}" stroke-width="${sw}"/>`
-      + (shine ? `<use href="#${u('st')}" x="${f(step * 0.38)}" stroke="#fff" stroke-opacity="${shine}" stroke-width="${f(sw * 0.8)}"/>` : '');
-
-    // Фактура: зерно, блёстки, вкрапления, волокна.
-    // Зерно — шум с мягкими светлыми и более заметными тёмными точками. Матовая нить
-    // получает мелкое ровное зерно, а не искры: искры — признак блёсток.
-    const grainOpacity = { matte: 0.24, marble: 0.22, wood: 0.3, carbon: 0.35, translucent: 0.14 }[surface] || 0;
-    const grainFilter = (name, freq, wk, bk) => defs.push(`<filter id="${u(name)}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="2" seed="${Math.floor(rnd() * 99)}" result="n"/>`
-      + `<feColorMatrix in="n" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 ${wk} 0 0 0 ${f(-wk * 0.54)}" result="w"/>`
-      + `<feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${-bk} 0 0 0 ${f(bk * 0.5)}" result="b"/>`
-      + `<feMerge><feMergeNode in="w"/><feMergeNode in="b"/></feMerge></filter>`);
-    // Частота шума привязана к пикселям: около половины периода на пиксель, иначе зерно
-    // мельче пикселя и мерцает искрами.
-    const perPx = width / VB_W;
-    if (detail && grainOpacity) grainFilter('gr', f(0.5 * perPx), 0.5, 2.2);
-    if (detail && bobbin === 'cardboard') grainFilter('gc', f(0.32 * perPx), 1, 1.6);
-    const grainRect = (x0, y0, w, h, op, name) => `<rect x="${X(x0)}" y="${Y(y0)}" width="${f(w)}" height="${f(h)}" filter="${url(name || 'gr')}" opacity="${op}"/>`;
-    let texture = '';
-    if (detail && grainOpacity) texture += grainRect(-W, -R_MAX, 2 * W + K * R_MAX, 2 * R_MAX, grainOpacity);
-    const inBand = () => {
-      const y = (rnd() * 2 - 1) * R_MAX;
-      const x = 22 + rnd() * (W - 22 + K * R_MAX * Math.sqrt(1 - (y / R_MAX) ** 2));
-      return [x, y];
-    };
-    const scaleDot = [2.4, 1.4, 1][detail];
-    if (surface === 'glitter') {
-      const n = [14, 60, 120][detail];
-      for (let i = 0; i < n; i++) {
-        const [x, y] = inBand();
-        const c = rnd() < 0.72 ? '#fff' : mix(hueShift(base, rnd() * 80 - 40), '#fff', 0.55);
-        texture += `<circle cx="${X(x)}" cy="${Y(y)}" r="${f((0.35 + rnd() * 0.95) * scaleDot)}" fill="${c}" opacity="${f(0.4 + rnd() * 0.6)}"/>`;
-      }
-      if (detail === 2) {
-        for (let i = 0; i < 3; i++) {
-          const x = 62 + rnd() * 50, y = (-0.5 + rnd() * 0.25) * R_MAX, s = 2.6 + rnd() * 2;
-          texture += `<path d="M${X(x)} ${Y(y - s)}Q${X(x)} ${Y(y)} ${X(x + s * 0.55)} ${Y(y)}Q${X(x)} ${Y(y)} ${X(x)} ${Y(y + s)}Q${X(x)} ${Y(y)} ${X(x - s * 0.55)} ${Y(y)}Q${X(x)} ${Y(y)} ${X(x)} ${Y(y - s)}Z" fill="#fff" opacity=".9"/>`;
-        }
-      }
-    }
-    if (surface === 'marble') {
-      const n = [10, 45, 90][detail];
-      for (let i = 0; i < n; i++) {
-        const [x, y] = inBand();
-        const lightFleck = rnd() < 0.72;
-        texture += `<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${f((0.5 + rnd()) * scaleDot)}" ry="${f((1.2 + rnd() * 2.4) * scaleDot)}" transform="rotate(${f(rnd() * 60 - 30)} ${X(x)} ${Y(y)})" fill="${lightFleck ? mix(base, '#fff', 0.8) : mix(base, '#000', 0.55)}" opacity="${f(lightFleck ? 0.5 + rnd() * 0.4 : 0.3 + rnd() * 0.2)}"/>`;
-      }
-    }
-    if (surface === 'wood' || surface === 'carbon') {
-      const n = surface === 'wood' ? [8, 50, 100][detail] : [14, 90, 180][detail];
-      const col = surface === 'wood' ? mix(base, '#3b2412', 0.6) : '#a4a4a8';
-      let d = '';
-      for (let i = 0; i < n; i++) {
-        const [x, y] = inBand();
-        const len = (surface === 'wood' ? 1.5 + rnd() * 4.5 : 1.5 + rnd() * 3) * scaleDot;
-        const ang = surface === 'wood' ? Math.PI / 2 + (rnd() - 0.5) * 1.4 : rnd() * Math.PI;
-        d += `M${X(x)} ${Y(y)}l${f(Math.cos(ang) * len)} ${f(Math.sin(ang) * len)}`;
-      }
-      texture += `<path d="${d}" stroke="${col}" stroke-width="${f((surface === 'wood' ? 0.7 : 0.45) * scaleDot)}" stroke-linecap="round" opacity="${surface === 'wood' ? 0.45 : 0.32}"/>`;
-    }
-
-    /* Сборка: сзади наперёд. */
-
-    // Тень на столе.
-    if (detail) {
-      defs.push(`<radialGradient id="${u('gs')}"><stop offset="0" stop-opacity=".32"/><stop offset="1" stop-opacity="0"/></radialGradient>`);
-      out.push(`<ellipse cx="${X(W / 2)}" cy="${Y(R + 2)}" rx="${100}" ry="6" fill="${url('gs')}"/>`);
-    }
-
-    // Задняя щёчка: видна её внутренняя сторона.
-    const windows = bobbin === 'black' ? WINDOWS.map(([a, b]) => windowD(W, 56, 88, a, b, 6)).join('') : '';
-    const clear = bobbin === 'clear';
-    defs.push(`<linearGradient id="${u('fa')}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${B.faceA}"/><stop offset="1" stop-color="${B.faceB}"/></linearGradient>`);
-    defs.push(`<radialGradient id="${u('bk')}" cx=".5" cy=".5" r=".55"><stop offset=".3" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>`);
-    out.push(`<path d="${rimD(W, W + T, R)}" fill="${B.rim}" ${clear ? 'fill-opacity=".22"' : ''} stroke="${B.edge}" stroke-width=".7"/>`);
-    out.push(`<path d="${ellD(W, R)}${windows}" fill-rule="evenodd" fill="${clear ? B.back : mix(B.back, '#000', 0.12)}" ${clear ? 'fill-opacity=".14"' : ''} stroke="${B.edge}" stroke-width=".7"/>`);
-    if (!clear) out.push(`<path d="${ellD(W, R)}${windows}" fill-rule="evenodd" fill="${url('bk')}"/>`);
-
-    // Втулка.
-    const coreAlpha = clear ? ' fill-opacity=".3"' : '';
-    out.push(`<path d="${bandD(0, W, R_CORE)}" fill="${B.core}"${coreAlpha}/>`);
-    out.push(`<path d="${bandD(0, W, R_CORE)}" fill="${url('sh')}" opacity="${clear ? 0.4 : 0.8}" stroke="${B.edge}" stroke-width=".6"/>`);
-
-    // Намотка сбоку. Обрезана плоскостью передней щёчки, масштаб — вокруг оси у задней.
-    const s = windingScale(fill);
-    const on = fill > 0.001 ? 1 : 0;
-    const wind = (cx, inner) => `<g class="fl-wind" data-fl-axis="${cx}" transform="${scaleAround(cx, s)}" style="transform:${scaleAround(cx, s)};opacity:${on}">${inner}</g>`;
-    defs.push(`<clipPath id="${u('cut')}"><rect x="${X(0)}" y="0" width="${VB_W}" height="${VB_H}"/></clipPath>`);
-    defs.push(`<clipPath id="${u('bc')}"><path d="${bandD(-W, W, R_MAX)}"/></clipPath>`);
-    const band = bandD(-W, W, R_MAX);
-    out.push(`<g clip-path="${url('cut')}">` + wind(W,
-      `<path d="${band}" fill="${bandFill}" fill-opacity="${alpha}"/>`
-      + `<path d="${band}" fill="${url('sh')}"/>`
-      + `<path d="${band}" fill="${url('ao')}"/>`
-      + `<g clip-path="${url('bc')}">${texture}</g>`
-      + strandMarks
-      + `<g clip-path="${url('bc')}"><g class="fl-sheen">${specs}</g></g>`
-      + `<path d="${band}" fill="none" stroke="#000" stroke-opacity="${transparentLike ? 0.22 : 0.3}" stroke-width=".8"/>`) + '</g>');
-
-    // Торец намотки и втулки виден сквозь прозрачную щёчку и вырезы.
-    if (bobbin !== 'cardboard') {
-      out.push(wind(0,
-        `<path d="${ellD(0, R_MAX)}" fill="${faceFill}" fill-opacity="${alpha}"/>`
-        + `<path d="${ellD(0, R_MAX)}" fill="${url('fs')}"/>`
-        + `<path d="${rings}" fill="none" stroke="#000" stroke-opacity="${f(dark * 0.8)}" stroke-width="${sw}"/>`
-        + (shine ? `<path d="${rings}" fill="none" stroke="#fff" stroke-opacity="${f(shine * 0.8)}" stroke-width="${f(sw * 0.7)}" transform="translate(-.6 -.6)"/>` : '')
-        + `<path d="${ellD(0, R_MAX)}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".8"/>`));
-      out.push(`<path d="${ellD(0, R_CORE)}${ellD(0, R_BORE)}" fill-rule="evenodd" fill="${B.core}"${coreAlpha} stroke="${B.edge}" stroke-width=".6"/>`);
-    }
-
-    // Отверстие втулки: видна дальняя стенка трубы.
-    defs.push(`<linearGradient id="${u('bo')}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${B.bore}"/><stop offset="1" stop-color="${mix(B.bore, B.core, 0.55)}"/></linearGradient>`);
-    out.push(`<path d="${ellD(-T, R_BORE)}" fill="${url('bo')}" ${clear ? 'fill-opacity=".55"' : ''}/>`);
-
-    // Передняя щёчка: ребро, лицевая сторона, фактура, наклейка.
-    const frontWindows = bobbin === 'black' ? WINDOWS.map(([a, b]) => windowD(-T, 56, 88, a, b, 6)).join('') : '';
-    const frontD = ellD(-T, R) + ellD(-T, R_BORE) + frontWindows;
-    out.push(`<path d="${rimD(-T, 0, R)}" fill="${B.rim}" ${clear ? 'fill-opacity=".3"' : ''} stroke="${B.edge}" stroke-width=".7"/>`);
-    out.push(`<path d="${frontD}" fill-rule="evenodd" fill="${url('fa')}" ${clear ? 'fill-opacity=".16"' : ''}/>`);
-    defs.push(`<clipPath id="${u('fc')}"><path d="${frontD}" clip-rule="evenodd"/></clipPath>`);
-    const flat = `translate(${X(-T)} ${Y(0)}) scale(${K} 1)`; // плоскость передней щёчки
-    let face = '';
-    if (bobbin === 'cardboard') {
-      if (detail) face += grainRect(-T - K * R, -R, 2 * K * R, 2 * R, 0.24, 'gc');
-      let d1 = '', d2 = '';
-      const n = [0, 40, 80][detail];
-      for (let i = 0; i < n; i++) {
-        const r = 28 + rnd() * 68, t = rnd() * Math.PI * 2, len = 3 + rnd() * 6, a = rnd() * Math.PI;
-        const x = r * Math.cos(t), y = r * Math.sin(t);
-        const seg = `M${f(x)} ${f(y)}q${f(Math.cos(a) * len / 2 + rnd() * 1.5)} ${f(Math.sin(a) * len / 2 - rnd() * 1.5)} ${f(Math.cos(a) * len)} ${f(Math.sin(a) * len)}`;
-        if (i % 2) d1 += seg; else d2 += seg;
-      }
-      if (n) face += `<g transform="${flat}" fill="none" stroke-width=".7" stroke-linecap="round"><path d="${d1}" stroke="#7a5428" stroke-opacity=".28"/><path d="${d2}" stroke="#f6e3bd" stroke-opacity=".35"/></g>`;
-      face += `<g transform="${flat}" fill="none"><circle r="34" stroke="#6b4a22" stroke-opacity=".28" stroke-width="1.2"/><circle r="91" stroke="#6b4a22" stroke-opacity=".16" stroke-width="1"/></g>`;
-    } else if (bobbin === 'black') {
-      face += `<g transform="${flat}" fill="none"><circle r="34" stroke="#000" stroke-opacity=".5" stroke-width="1.4"/><circle r="35.4" stroke="#fff" stroke-opacity=".08" stroke-width="1"/>`
-        + `<path d="M${f(97 * Math.cos(2.0))} ${f(-97 * Math.sin(2.0))}A97 97 0 0 0 ${f(97 * Math.cos(3.6))} ${f(-97 * Math.sin(3.6))}" stroke="#fff" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/></g>`;
-    } else {
-      face += `<g transform="${flat}" fill="none" stroke-linecap="round"><circle r="34" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/><circle r="34" stroke="#000" stroke-opacity=".12" stroke-width="2.6"/>`
-        + `<path d="M${f(90 * Math.cos(1.85))} ${f(-90 * Math.sin(1.85))}A90 90 0 0 0 ${f(90 * Math.cos(2.9))} ${f(-90 * Math.sin(2.9))}" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>`
-        + `<path d="M${f(90 * Math.cos(-0.9))} ${f(-90 * Math.sin(-0.9))}A90 90 0 0 0 ${f(90 * Math.cos(-0.3))} ${f(-90 * Math.sin(-0.3))}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/></g>`;
-    }
-    out.push(`<g clip-path="${url('fc')}">${face}</g>`);
-    out.push(`<path d="${frontD}" fill="none" stroke="${B.edge}" stroke-width="${clear ? 0.9 : 0.8}"/>`);
-    if (clear) out.push(`<path d="${ellD(-T, R - 1.2)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/>`);
-    if (bobbin === 'black') out.push(`<path d="${frontWindows}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>`);
-
-    if (label && detail === 2) {
-      const maker = esc(label.maker || ''), material = esc(label.material || '');
-      const fit = (text, size, max) => (text.length * size * 0.6 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '');
-      if (multi) defs.push(`<linearGradient id="${u('lb')}">` + colors.map((c, i) => `<stop offset="${f(i / (colors.length - 1))}" stop-color="${c}"/>`).join('') + '</linearGradient>');
-      defs.push(`<clipPath id="${u('lc')}"><rect x="-44" y="-86" width="88" height="42" rx="5"/></clipPath>`);
-      out.push(`<g transform="${flat}" font-family="'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif" text-anchor="middle">`
-        + `<g clip-path="${url('lc')}"><rect x="-44" y="-86" width="88" height="42" fill="#f7f6f2"/><rect x="-44" y="-49" width="88" height="5" fill="${multi ? url('lb') : colors[0]}"/></g>`
-        + `<rect x="-44" y="-86" width="88" height="42" rx="5" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".8"/>`
-        + (maker ? `<text x="0" y="${material ? -67 : -61}" font-size="18" font-weight="600" fill="#202124"${fit(label.maker || '', 18, 80)}>${maker}</text>` : '')
-        + (material ? `<text x="0" y="${maker ? -53.5 : -61}" font-size="13.5" fill="#3c4043"${fit(label.material || '', 13.5, 80)}>${material}</text>` : '')
-        + '</g>');
-    }
-
-    // Состояние.
-    let body = out.join('');
-    if (state === 'finished') {
-      defs.push(`<filter id="${u('gy')}"><feColorMatrix type="saturate" values="0"/></filter>`);
-      body = `<g filter="${url('gy')}" opacity=".42">${body}</g>`;
-    } else if (state === 'untracked') {
-      defs.push(`<filter id="${u('gy')}"><feColorMatrix type="saturate" values=".2"/></filter>`);
-      defs.push(`<pattern id="${u('ht')}" width="${detail ? 9 : 14}" height="${detail ? 9 : 14}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${detail ? 3 : 5}" height="${detail ? 9 : 14}" fill="#7d7d86" fill-opacity=".78"/></pattern>`);
-      body = `<g filter="${url('gy')}" opacity=".85">${body}</g><path d="${hullD()}" fill="${url('ht')}"/>`;
-    }
-
-    const title = o.title || [o.name || [label && label.maker, label && label.material].filter(Boolean).join(' '),
-      state === 'finished' ? 'закончилась' : state === 'untracked' ? 'не учитывается' : `осталось ${Math.round(fill * 100)} %`]
-      .filter(Boolean).join(', ');
-    return `<svg class="fl-spool" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VB_W} ${VB_H}" width="${width}" height="${height}" role="img" aria-label="${esc(title)}" data-fill="${fill}" data-surface="${surface}" data-bobbin="${bobbin}">`
-      + `<defs>${defs.join('')}</defs>${body}</svg>`;
+    if (surface === 'carbon') base = mix(base, '#38383e', 0.7);
+    if (surface === 'wood') base = mix(base, '#a8743f', 0.35);
+    if ((surface === 'transparent' || surface === 'translucent') && lum(base) > 0.7) base = mix(base, '#9fb6c8', 0.4);
+    const kind = multi ? sheen
+      : ['matte', 'marble', 'wood', 'carbon'].includes(surface) ? 'matte'
+      : surface === 'transparent' ? 'glossy'
+      : surface === 'glitter' || surface === 'translucent' ? 'semigloss'
+      : surface;
+    const alpha = surface === 'transparent' ? 0.45 : surface === 'translucent' ? 0.72 : 1;
+    const shine = { glossy: 0.5, semigloss: 0.24, silk: 0.22 }[kind] || 0;
+    // Светлая нить на светлом фоне держится за счёт более тёмных мягких краёв.
+    const edge = !multi && lum(base) > 0.6 ? 0.3 : 0.15;
+    return { surface, multi, colors, base, kind, alpha, shine, edge };
   }
 
-  /** Меняет остаток у вставленного рисунка. Анимируются только transform и opacity. */
+  // Цвет нити по доле окружности (0 — «12 часов») для многоцветных и шёлка.
+  function angularColor(F) {
+    const cs = F.colors;
+    if (F.surface === 'rainbow') {
+      return (t) => {
+        const x = t * cs.length, i = Math.floor(x) % cs.length;
+        return mix(cs[i], cs[(i + 1) % cs.length], x - Math.floor(x));
+      };
+    }
+    if (F.surface === 'dual' || F.surface === 'tri') return (t) => cs[Math.min(cs.length - 1, Math.floor(t * cs.length))];
+    if (F.kind === 'silk') {
+      // Два тона: светлый отлив сверху слева, глубокий тон снизу справа.
+      const lightTone = mix(hueShift(F.base, 14), '#fff', 0.42), deep = mix(F.base, '#000', 0.22);
+      return (t) => mix(deep, lightTone, Math.pow(0.5 + 0.5 * Math.cos(rad(t * 360 - 90 - 225)), 1.4));
+    }
+    return null;
+  }
+
+  // Общие определения: зерно матовой нити и плетение карбона.
+  function finishDefs(F, ctx) {
+    const { u, px, rnd } = ctx;
+    let d = '';
+    if (F.surface === 'matte' && px >= 64) {
+      d += `<filter id="${u('gr')}" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${f(0.6 * px / 100)}" numOctaves="1" seed="${Math.floor(rnd() * 99)}"/>`
+        + '<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 0 0 0 1.15"/></filter>';
+    }
+    if (F.surface === 'carbon') {
+      const p = f(Math.max(2, 3.2 * 100 / px));
+      d += `<pattern id="${u('wv')}" width="${p}" height="${p}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">`
+        + `<rect width="${f(p / 2)}" height="${f(p / 2)}" fill="#fff" fill-opacity=".12"/><rect x="${f(p / 2)}" y="${f(p / 2)}" width="${f(p / 2)}" height="${f(p / 2)}" fill="#fff" fill-opacity=".12"/></pattern>`;
+    }
+    return d;
+  }
+
+  // Заливка кольца r0…r1 (r0 = 0 — диск): секторы или ровный цвет, затем фактура.
+  function ringPaint(F, ctx, cx, cy, r0, r1) {
+    const { u, rnd, px } = ctx;
+    const ring = circleD(cx, cy, r1) + (r0 > 0 ? circleD(cx, cy, r0) : '');
+    let s = '';
+    const colorAt = angularColor(F);
+    if (colorAt) {
+      const smooth = !(F.surface === 'dual' || F.surface === 'tri');
+      const n = smooth ? 48 : F.colors.length;
+      for (let i = 0; i < n; i++) {
+        // Сектор чуть заходит на следующий, чтобы между ними не светились швы.
+        const a0 = -90 + 360 * i / n, a1 = -90 + 360 * (i + 1) / n + (i < n - 1 ? 0.8 : 0);
+        s += `<path d="${sectorD(cx, cy, r0, r1, a0, a1)}" fill="${colorAt((i + (smooth ? 0.5 : 0)) / n)}"/>`;
+      }
+    } else {
+      s += `<path d="${ring}" fill-rule="evenodd" fill="${F.base}"/>`;
+    }
+    const unit = 100 / px; // единиц viewBox в одном пикселе
+    const inRing = () => {
+      const a = rnd() * 360, r = Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0) * 0.9);
+      return xy(cx, cy, Math.max(r, r0 + 1), a);
+    };
+    let t = '';
+    if (F.surface === 'matte' && px >= 64) {
+      t += `<rect x="${f(cx - r1)}" y="${f(cy - r1)}" width="${f(2 * r1)}" height="${f(2 * r1)}" filter="url(#${u('gr')})" opacity=".16"/>`;
+    }
+    if (F.surface === 'glitter') {
+      for (let i = 0, n = px >= 64 ? 16 : 5; i < n; i++) {
+        const [x, y] = inRing();
+        t += `<circle cx="${f(x)}" cy="${f(y)}" r="${f((0.55 + rnd() * 0.5) * unit)}" fill="#fff" opacity="${f(0.6 + rnd() * 0.4)}"/>`;
+      }
+    }
+    if (F.surface === 'marble') {
+      const w = Math.max(unit, 0.6);
+      for (let i = 0, n = px >= 64 ? 3 : 2; i < n; i++) {
+        const a = rnd() * 360, b = a + 60 + rnd() * 70;
+        const p0 = xy(cx, cy, r0 + (r1 - r0) * (0.3 + rnd() * 0.5), a);
+        const p1 = xy(cx, cy, r0 + (r1 - r0) * (0.2 + rnd() * 0.6), b);
+        const c = xy(cx, cy, r1 * 0.95, (a + b) / 2);
+        const d = `M${f(p0[0])} ${f(p0[1])}Q${f(c[0])} ${f(c[1])} ${f(p1[0])} ${f(p1[1])}`;
+        t += `<path d="${d}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".22" stroke-width="${f(3.2 * w)}"/>`
+          + `<path d="${d}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".55" stroke-width="${f(1.1 * w)}"/>`;
+      }
+    }
+    if (F.surface === 'wood' && px >= 40) {
+      let d = '';
+      const from = r0 > 0 ? r0 : WIND.A[0];
+      for (let i = 0; i < 5; i++) d += circleD(cx, cy, from + (r1 - from) * (0.12 + 0.18 * i + rnd() * 0.06));
+      t += `<path d="${d}" fill="none" stroke="${mix(F.base, '#2d1a0a', 0.55)}" stroke-opacity=".24" stroke-width="${f(0.8 * unit)}"/>`;
+    }
+    if (F.surface === 'carbon') t += `<path d="${ring}" fill-rule="evenodd" fill="url(#${u('wv')})"/>`;
+    if (t) {
+      ctx.defs.push(`<clipPath id="${u('rc')}"><path d="${ring}" clip-rule="evenodd"/></clipPath>`);
+      s += `<g clip-path="url(#${u('rc')})">${t}</g>`;
+    }
+    return s;
+  }
+
+  /* ---------- стиль A: вид спереди ---------- */
+
+  function styleA(F, B, ctx, fill, gauge) {
+    const { u } = ctx;
+    const cx = 50, cy = 48, RF = 43, RB = 6;
+    const [RH, RM] = WIND.A;
+    const s = windScale('A', fill);
+    let defs = finishDefs(F, ctx);
+    defs += `<linearGradient id="${u('fl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset="1" stop-color="${B.b}"/></linearGradient>`
+      + `<radialGradient id="${u('fe')}"><stop offset=".8" stop-opacity="0"/><stop offset="1" stop-opacity=".14"/></radialGradient>`
+      + `<linearGradient id="${u('hb')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.hub}"/><stop offset="1" stop-color="${B.hubB}"/></linearGradient>`
+      + `<radialGradient id="${u('ao')}"><stop offset="${f(RH / (RH + 5))}" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></radialGradient>`
+      + `<radialGradient id="${u('rt')}"><stop offset="${f(RH / RM)}" stop-opacity="${f(F.edge + 0.04)}"/><stop offset=".72" stop-opacity="0"/><stop offset=".88" stop-opacity="0"/><stop offset="1" stop-opacity="${F.edge}"/></radialGradient>`
+      + `<linearGradient id="${u('dl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".16"/></linearGradient>`
+      + `<radialGradient id="${u('sd')}"><stop offset="0" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></radialGradient>`;
+    const hl = F.shine ? `<path d="${arcD(cx, cy, RM * 0.86, 195, 265)}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="${f(F.shine * 0.4)}" stroke-width="${f(RM * 0.16)}"/>`
+      + `<path d="${arcD(cx, cy, RM * 0.86, 205, 255)}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="${F.shine}" stroke-width="${f(RM * 0.055)}"/>` : '';
+    let b = '';
+    b += `<ellipse cx="${cx}" cy="94" rx="31" ry="3.6" fill="url(#${u('sd')})"/>`;
+    b += `<g style="opacity:${B.alpha}"><circle cx="${cx}" cy="${cy}" r="${RF}" fill="url(#${u('fl')})"/><circle cx="${cx}" cy="${cy}" r="${RF}" fill="url(#${u('fe')})"/></g>`;
+    b += `<g class="fl-wind" data-fl-scale="${cx} ${cy}" transform="${scaleAttr(cx, cy, s)}" style="${scaleCss(cx, cy, s)};opacity:${fill > 0.001 ? 1 : 0}">`
+      + `<g class="fl-spin" style="transform-origin:${cx}px ${cy}px"><g style="opacity:${F.alpha}">${ringPaint(F, ctx, cx, cy, 0, RM)}</g></g>`
+      + `<circle cx="${cx}" cy="${cy}" r="${RM}" fill="url(#${u('rt')})"/><circle cx="${cx}" cy="${cy}" r="${RM}" fill="url(#${u('dl')})"/>${hl}</g>`;
+    b += `<circle cx="${cx}" cy="${cy}" r="${RH + 5}" fill="url(#${u('ao')})"/>`;
+    b += `<circle cx="${cx}" cy="${cy}" r="${RH}" fill="url(#${u('hb')})"${B.alpha < 1 ? ' fill-opacity=".8"' : ''}/>`;
+    b += `<circle cx="${cx}" cy="${cy}" r="${RB}" fill="${B.bore}" fill-opacity=".85"/>`;
+    if (gauge) {
+      const g = gaugeRing(u, cx, cy, RF + 2.4, RF + 4.4, fill, `style="fill:${ACC}"`);
+      defs += g.defs;
+      b += `<path d="${circleD(cx, cy, RF + 4.4)}${circleD(cx, cy, RF + 2.4)}" fill-rule="evenodd" style="fill:${TRACK}"/>` + g.body;
+    }
+    return { defs, body: b, hull: circleD(cx, cy, RF) };
+  }
+
+  /* ---------- стиль B: три четверти, «глина» ---------- */
+
+  function styleB(F, B, ctx, fill, gauge) {
+    const { u, rnd, px } = ctx;
+    const cy = 48, K = 0.5, RF = 39, RB = 7, XF = 31, XB = 66, T = 2.6;
+    const [RH, RM] = WIND.B;
+    const s = windScale('B', fill);
+    const bandD = (x0, x1, r) => `M${f(x0)} ${f(cy - r)}H${f(x1)}a${f(K * r)} ${f(r)} 0 0 1 0 ${f(2 * r)}H${f(x0)}Z`;
+    const ell = (x, r) => ellipseD(x, cy, K * r, r);
+    const unit = 100 / px;
+    let defs = finishDefs(F, ctx);
+    // Заливка боковой поверхности намотки.
+    let bandFill = F.base;
+    if (F.surface === 'rainbow') {
+      defs += `<linearGradient id="${u('mb')}" gradientUnits="userSpaceOnUse" x1="${XF + 12}" y1="0" x2="${f(XB + K * RM)}" y2="0">`
+        + F.colors.concat(F.colors[0]).map((c, i, a) => `<stop offset="${f(i / (a.length - 1))}" stop-color="${c}"/>`).join('') + '</linearGradient>';
+      bandFill = `url(#${u('mb')})`;
+    } else if (F.multi) {
+      const n = F.colors.length;
+      defs += `<linearGradient id="${u('mb')}" x1="0" y1="0" x2="0" y2="1">`
+        + F.colors.map((c, i) => `<stop offset="${f(i / n + (i ? 0.03 : 0))}" stop-color="${c}"/><stop offset="${f((i + 1) / n - (i < n - 1 ? 0.03 : 0))}" stop-color="${c}"/>`).join('') + '</linearGradient>';
+      bandFill = `url(#${u('mb')})`;
+    } else if (F.kind === 'silk') {
+      const lightTone = mix(hueShift(F.base, 14), '#fff', 0.45), deep = mix(F.base, '#000', 0.25);
+      defs += `<linearGradient id="${u('mb')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${deep}"/><stop offset=".3" stop-color="${lightTone}"/><stop offset=".58" stop-color="${F.base}"/><stop offset="1" stop-color="${deep}"/></linearGradient>`;
+      bandFill = `url(#${u('mb')})`;
+    }
+    const band = bandD(XF - (XB - XF), XB, RM);
+    defs += `<linearGradient id="${u('cl')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".32"/></linearGradient>`
+      + `<linearGradient id="${u('ao')}" gradientUnits="userSpaceOnUse" x1="${f(XF + K * RF - 4)}" y1="0" x2="${f(XF + K * RF + 10)}" y2="0"><stop offset="0" stop-opacity=".2"/><stop offset="1" stop-opacity="0"/></linearGradient>`
+      + `<linearGradient id="${u('fl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.a}"/><stop offset="1" stop-color="${B.b}"/></linearGradient>`
+      + `<linearGradient id="${u('bk')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${mix(B.a, '#000', 0.12)}"/><stop offset="1" stop-color="${mix(B.b, '#000', 0.18)}"/></linearGradient>`
+      + `<linearGradient id="${u('hb')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.hub}"/><stop offset="1" stop-color="${B.hubB}"/></linearGradient>`
+      + `<radialGradient id="${u('sd')}"><stop offset="0" stop-opacity=".26"/><stop offset="1" stop-opacity="0"/></radialGradient>`
+      + `<clipPath id="${u('cut')}"><rect x="${XF}" y="0" width="100" height="100"/></clipPath>`
+      + `<clipPath id="${u('bc')}"><path d="${band}"/></clipPath>`;
+    // Фактура на боковой поверхности.
+    let tex = '';
+    const inBand = () => [XF + 14 + rnd() * (XB - XF - 14 + K * RM * 0.8), cy + (rnd() * 2 - 1) * RM * 0.92];
+    if (F.surface === 'matte' && px >= 64) tex += `<rect x="${XF - 40}" y="${cy - RM}" width="110" height="${2 * RM}" filter="url(#${u('gr')})" opacity=".16"/>`;
+    if (F.surface === 'glitter') {
+      for (let i = 0, n = px >= 64 ? 16 : 5; i < n; i++) {
+        const [x, y] = inBand();
+        tex += `<circle cx="${f(x)}" cy="${f(y)}" r="${f((0.55 + rnd() * 0.5) * unit)}" fill="#fff" opacity="${f(0.6 + rnd() * 0.4)}"/>`;
+      }
+    }
+    if (F.surface === 'marble') {
+      const w = Math.max(unit, 0.6);
+      for (let i = 0, n = px >= 64 ? 3 : 2; i < n; i++) {
+        const y0 = cy + (rnd() * 1.6 - 0.8) * RM, y1 = y0 + (rnd() - 0.5) * RM;
+        const d = `M${XF + 8} ${f(y0)}Q${f(XF + 26 + rnd() * 10)} ${f((y0 + y1) / 2 + (rnd() - 0.5) * 20)} ${XB + 14} ${f(y1)}`;
+        tex += `<path d="${d}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".22" stroke-width="${f(3.2 * w)}"/><path d="${d}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".55" stroke-width="${f(1.1 * w)}"/>`;
+      }
+    }
+    if (F.surface === 'wood' && px >= 40) {
+      let d = '';
+      for (let i = 0; i < 5; i++) {
+        const y = cy - RM + 2 * RM * (0.12 + 0.18 * i + rnd() * 0.05);
+        d += `M${XF + 4} ${f(y)}C${XF + 22} ${f(y - 2)} ${XF + 36} ${f(y + 2)} ${XB + 18} ${f(y)}`;
+      }
+      tex += `<path d="${d}" fill="none" stroke="${mix(F.base, '#2d1a0a', 0.55)}" stroke-opacity=".24" stroke-width="${f(0.8 * unit)}"/>`;
+    }
+    if (F.surface === 'carbon') tex += `<path d="${band}" fill="url(#${u('wv')})"/>`;
+    const hl = F.shine ? `<rect x="${XF - 40}" y="${f(cy - RM * 0.62)}" width="110" height="${f(RM * 0.3)}" rx="${f(RM * 0.15)}" fill="#fff" opacity="${f(F.shine * 0.35)}"/>`
+      + `<rect x="${XF - 40}" y="${f(cy - RM * 0.52)}" width="110" height="${f(RM * 0.1)}" rx="${f(RM * 0.05)}" fill="#fff" opacity="${F.shine}"/>` : '';
+
+    const on = fill > 0.001 ? 1 : 0;
+    let b = '';
+    b += `<ellipse cx="${(XF + XB) / 2 + 2}" cy="${cy + RF + 3}" rx="44" ry="4.2" fill="url(#${u('sd')})"/>`;
+    // Задняя щёчка с мягким ребром.
+    b += `<g style="opacity:${B.alpha}"><path d="${ell(XB + T, RF)}" fill="${mix(B.b, '#000', 0.25)}"/><path d="${ell(XB, RF)}" fill="url(#${u('bk')})"/></g>`;
+    // Втулка между щёчками.
+    b += `<path d="${bandD(XF, XB, RH)}" fill="url(#${u('hb')})"${B.alpha < 1 ? ' fill-opacity=".85"' : ''}/>`;
+    // Намотка: масштаб к оси у задней щёчки, обрезка по плоскости передней.
+    b += `<g clip-path="url(#${u('cut')})"><g class="fl-wind" data-fl-scale="${XB} ${cy}" transform="${scaleAttr(XB, cy, s)}" style="${scaleCss(XB, cy, s)};opacity:${on}">`
+      + `<g style="opacity:${F.alpha}"><path d="${band}" fill="${bandFill}"/><g clip-path="url(#${u('bc')})">${tex}</g></g>`
+      + `<path d="${band}" fill="url(#${u('cl')})"/><path d="${band}" fill="url(#${u('ao')})"/><g clip-path="url(#${u('bc')})"><g class="fl-sheen">${hl}</g></g></g></g>`;
+    // Торец намотки виден сквозь прозрачную щёчку.
+    if (B.alpha < 1) {
+      b += `<g class="fl-wind" data-fl-scale="${XF} ${cy}" transform="${scaleAttr(XF, cy, s)}" style="${scaleCss(XF, cy, s)};opacity:${on}">`
+        + `<g style="opacity:${F.alpha}"><path d="${ell(XF, RM)}" fill="${F.kind === 'silk' && !F.multi ? bandFill : F.base}"/></g><path d="${ell(XF, RM)}" fill="url(#${u('cl')})"/></g>`;
+      b += `<path d="${ell(XF, RH)}" fill="${B.hub}" fill-opacity=".85"/>`;
+    }
+    // Передняя щёчка: мягкое ребро, лицо, втулка, отверстие.
+    b += `<g style="opacity:${B.alpha}"><path d="${ell(XF + T, RF)}" fill="${mix(B.b, '#000', 0.2)}"/><path d="${ell(XF, RF)}" fill="url(#${u('fl')})"/></g>`;
+    b += `<path d="${ell(XF, RH)}" fill="url(#${u('hb')})"/><path d="${ell(XF, RB)}" fill="${B.bore}" fill-opacity=".85"/>`;
+    const hull = `M${XF} ${cy - RF}H${XB + T}a${K * RF} ${RF} 0 0 1 0 ${2 * RF}H${XF}a${K * RF} ${RF} 0 0 1 0 ${-2 * RF}Z`;
+    if (gauge) {
+      const g = gaugeRing(u, 50, 50, 46, 48, fill, `style="fill:${ACC}"`);
+      defs += g.defs;
+      b += `<path d="${circleD(50, 50, 48)}${circleD(50, 50, 46)}" fill-rule="evenodd" style="fill:${TRACK}"/>` + g.body;
+    }
+    return { defs, body: b, hull };
+  }
+
+  /* ---------- стиль C: бублик ---------- */
+
+  function styleC(F, B, ctx, fill) {
+    const { u } = ctx;
+    const cx = 50, cy = 48, R0 = 28, R1 = 44, RMID = 36;
+    let defs = finishDefs(F, ctx);
+    defs += `<radialGradient id="${u('rt')}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R1}"><stop offset="${f(R0 / R1)}" stop-opacity="${f(F.edge + 0.04)}"/><stop offset="${f((R0 + 5) / R1)}" stop-opacity="0"/><stop offset=".88" stop-opacity="0"/><stop offset="1" stop-opacity="${f(F.edge + 0.02)}"/></radialGradient>`
+      + `<linearGradient id="${u('dl')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".16"/></linearGradient>`
+      + `<radialGradient id="${u('sd')}"><stop offset="0" stop-opacity=".22"/><stop offset="1" stop-opacity="0"/></radialGradient>`;
+    const g = gaugeRing(u, cx, cy, R0, R1, fill, 'fill="#fff"');
+    defs += g.defs + `<mask id="${u('m')}" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${g.body}</mask>`;
+    const ring = circleD(cx, cy, R1) + circleD(cx, cy, R0);
+    const hl = F.shine ? `<path d="${arcD(cx, cy, RMID, 195, 262)}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="${f(F.shine * 0.4)}" stroke-width="9"/>`
+      + `<path d="${arcD(cx, cy, RMID + 1, 205, 252)}" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity="${F.shine}" stroke-width="3"/>` : '';
+    let b = '';
+    b += `<ellipse cx="${cx}" cy="95" rx="30" ry="3.4" fill="url(#${u('sd')})"/>`;
+    b += `<path d="${ring}" fill-rule="evenodd" fill="${B.track}" fill-opacity="${B.alpha < 1 ? 0.45 : 0.5}"/>`;
+    b += `<g mask="url(#${u('m')})"><g class="fl-spin" style="transform-origin:${cx}px ${cy}px"><g style="opacity:${F.alpha}">${ringPaint(F, ctx, cx, cy, R0, R1)}</g></g>`
+      + `<path d="${ring}" fill-rule="evenodd" fill="url(#${u('rt')})"/><path d="${ring}" fill-rule="evenodd" fill="url(#${u('dl')})"/>${hl}</g>`;
+    return { defs, body: b, hull: ring };
+  }
+
+  /* ---------- сборка ---------- */
+
+  /**
+   * @param {object} o
+   * @param {'A'|'B'|'C'} [o.style='A']  A — спереди, B — три четверти, C — бублик
+   * @param {string|string[]} [o.colors]  цвет или список цветов нити ('#AE36C4')
+   * @param {string} [o.surface]  'matte' | 'semigloss' | 'glossy' | 'silk' | 'glitter' | 'marble' |
+   *   'wood' | 'carbon' | 'transparent' | 'translucent' | 'dual' | 'tri' | 'rainbow';
+   *   без него берётся из o.name и o.material
+   * @param {string} [o.sheen]  блеск нити у 'dual', 'tri', 'rainbow': 'semigloss' | 'silk' | …
+   * @param {number} [o.fill=1]  остаток 0…1; 0 — голая втулка
+   * @param {string} [o.bobbin]  'cardboard' | 'black' | 'clear'; по умолчанию по o.maker
+   * @param {boolean} [o.gauge=false]  тонкое кольцо остатка цветом акцента (A и B)
+   * @param {string} [o.state='normal']  'normal' | 'finished' | 'untracked'
+   * @param {'large'|'small'|number} [o.size='large']  ширина в пикселях: 160, 32 или своё число
+   * @param {string} [o.name]  название пластика, для поверхности и подписи диктора
+   * @param {string} [o.title]  подпись для экранного диктора
+   * @param {string|number} [o.seed]  зерно для блёсток и прожилок, иначе из цвета и названия
+   * @returns {string} разметка <svg>
+   */
+  function drawSpool(o) {
+    o = o || {};
+    const style = STYLES.includes(o.style) ? o.style : 'A';
+    const F = finishOf(o);
+    const fill = o.fill == null ? 1 : clamp01(o.fill);
+    const bobbin = BOBBINS.includes(o.bobbin) ? o.bobbin : bobbinForMaker(o.maker || o.name);
+    const B = BOBBIN[bobbin];
+    const state = o.state === 'finished' || o.state === 'untracked' ? o.state : 'normal';
+    const px = typeof o.size === 'number' ? o.size : SIZES[o.size] || SIZES.large;
+    const id = o.id || 'fls' + (++counter).toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    const u = (s) => `${id}-${s}`;
+    const rnd = rand(hash(o.seed != null ? o.seed : F.colors.join() + F.surface + (o.name || '')));
+    const ctx = { u, rnd, px, defs: [] };
+    const part = style === 'B' ? styleB(F, B, ctx, fill, !!o.gauge)
+      : style === 'C' ? styleC(F, B, ctx, fill)
+      : styleA(F, B, ctx, fill, !!o.gauge);
+    let defs = part.defs + ctx.defs.join(''), body = part.body;
+    if (state === 'finished') {
+      defs += `<filter id="${u('gy')}"><feColorMatrix type="saturate" values="0"/></filter>`;
+      body = `<g filter="url(#${u('gy')})" opacity=".42">${body}</g>`;
+    } else if (state === 'untracked') {
+      const p = px >= 64 ? 6 : 10;
+      defs += `<filter id="${u('gy')}"><feColorMatrix type="saturate" values=".25"/></filter>`
+        + `<pattern id="${u('ht')}" width="${p}" height="${p}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${p / 2}" height="${p}" fill="#8a8a94" fill-opacity=".42"/></pattern>`;
+      body = `<g filter="url(#${u('gy')})" opacity=".8">${body}</g><path d="${part.hull}" fill-rule="evenodd" fill="url(#${u('ht')})"/>`;
+    }
+    const title = o.title || [o.name, state === 'finished' ? 'закончилась' : state === 'untracked'
+      ? 'не учитывается' : `осталось ${Math.round(fill * 100)} %`].filter(Boolean).join(', ');
+    return `<svg class="fl-spool fl-${style}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${px}" height="${px}" role="img" aria-label="${esc(title)}" data-fill="${fill}" data-style="${style}" data-surface="${F.surface}" data-bobbin="${bobbin}">`
+      + `<defs>${defs}</defs>${body}</svg>`;
+  }
+
+  /** Меняет остаток у вставленного рисунка. Анимируются только transform и opacity.
+      Половинки кольца едут по очереди, чтобы дуга не рвалась посередине. */
   function updateSpoolFill(svg, fill) {
     fill = clamp01(fill);
-    const s = windingScale(fill);
-    svg.querySelectorAll('[data-fl-axis]').forEach((el) => {
-      const m = scaleAround(+el.getAttribute('data-fl-axis'), s);
-      el.setAttribute('transform', m);
-      el.style.transform = m;
-      el.style.opacity = fill > 0.001 ? '1' : '0';
+    const old = clamp01(svg.getAttribute('data-fill'));
+    const style = svg.getAttribute('data-style') || 'A';
+    const on = fill > 0.001 ? '1' : '0';
+    const s = windScale(style, fill);
+    svg.querySelectorAll('[data-fl-scale]').forEach((el) => {
+      const [cx, cy] = el.getAttribute('data-fl-scale').split(' ').map(Number);
+      el.setAttribute('transform', scaleAttr(cx, cy, s));
+      el.style.transform = `scale(${f4(s)})`;
+      el.style.opacity = on;
+    });
+    svg.querySelectorAll('.fl-on').forEach((el) => { el.style.opacity = on; });
+    const [o1, o2] = halfAngles(old), [n1, n2] = halfAngles(fill);
+    const d1 = Math.abs(n1 - o1), d2 = Math.abs(n2 - o2);
+    const both = d1 > 0 && d2 > 0;
+    const first = fill >= old ? 1 : 2;
+    const firstPart = both ? (first === 1 ? d1 : d2) / (d1 + d2) : 1;
+    const handoff = Math.round(DURATION * firstPart);
+    svg.querySelectorAll('[data-fl-half]').forEach((el) => {
+      const n = +el.getAttribute('data-fl-half');
+      const [cx, cy] = el.getAttribute('data-fl-c').split(' ').map(Number);
+      const a = n === 1 ? n1 : n2;
+      const isFirst = n === first;
+      el.style.setProperty('--fl-dur', `${both ? (isFirst ? handoff : DURATION - handoff) : DURATION}ms`);
+      el.style.setProperty('--fl-delay', `${both && !isFirst ? handoff : 0}ms`);
+      el.style.setProperty('--fl-ease', !both ? EASE : isFirst ? 'cubic-bezier(.45,0,1,1)' : 'cubic-bezier(0,0,.36,1)');
+      el.setAttribute('transform', `rotate(${f(a)} ${cx} ${cy})`);
+      el.style.transform = `rotate(${f(a)}deg)`;
+    });
+    // Конец левой половинки виден только после середины; переключается в момент
+    // передачи, когда он совпадает с концом правой.
+    svg.querySelectorAll('.fl-cap').forEach((el) => {
+      el.style.setProperty('--fl-cap', `${both ? handoff : 0}ms`);
+      el.style.opacity = fill > 0.5 ? '1' : '0';
     });
     svg.setAttribute('data-fill', String(fill));
   }
 
-  const EASE = 'cubic-bezier(.22,1,.36,1)';
   const SPOOL_CSS = `
-.fl-spool{display:block;overflow:visible;transform-origin:45% 55%;transition:transform 180ms ${EASE}}
-.fl-hover:hover .fl-spool{transform:perspective(700px) rotateY(-16deg) rotate(-2deg)}
-.fl-wind{transition:transform 600ms ${EASE},opacity 240ms ${EASE}}
+.fl-spool{display:block;overflow:visible;--fl-track:rgba(128,128,136,.22)}
+.fl-spool *{transform-box:view-box}
+.fl-B{transform-origin:50% 55%;transition:transform 180ms ${EASE}}
+.fl-hover:hover .fl-B{transform:perspective(500px) rotateY(-14deg) rotate(-1.5deg)}
+.fl-spin{transition:transform 240ms ${EASE}}
+.fl-hover:hover .fl-spin{transform:rotate(28deg)}
+.fl-wind{transition:transform ${DURATION}ms ${EASE},opacity 240ms ${EASE}}
+.fl-on{transition:opacity 240ms ${EASE}}
+.fl-half{transition:transform var(--fl-dur,${DURATION}ms) var(--fl-ease,${EASE}) var(--fl-delay,0ms)}
+.fl-cap{transition:opacity 0ms linear var(--fl-cap,0ms)}
 .fl-sheen{transition:transform 240ms ${EASE}}
-.fl-hover:hover .fl-sheen{transform:translateY(7px)}
+.fl-hover:hover .fl-sheen{transform:translateY(4px)}
 @media (prefers-reduced-motion:reduce){
-  .fl-spool,.fl-wind,.fl-sheen{transition:none}
-  .fl-hover:hover .fl-spool,.fl-hover:hover .fl-sheen{transform:none}
+  .fl-B,.fl-spin,.fl-wind,.fl-on,.fl-half,.fl-cap,.fl-sheen{transition:none}
+  .fl-hover:hover .fl-B,.fl-hover:hover .fl-spin,.fl-hover:hover .fl-sheen{transform:none}
 }`;
 
   return { drawSpool, updateSpoolFill, lookFromName, surfaceFromName, bobbinForMaker,
-    SPOOL_CSS, SURFACES, BOBBINS };
+    SPOOL_CSS, SURFACES, BOBBINS, STYLES };
 });
