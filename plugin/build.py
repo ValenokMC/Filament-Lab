@@ -20,6 +20,7 @@ def build(output):
     source = source.replace('DEFAULT_SCALES = None  # @@ШКАЛЫ@@', 'DEFAULT_SCALES = ' + repr(scales))
     modules = {'МОДЕЛИ': 'модели.py', 'ПОТОК': 'native_flow.py', 'БАШНИ': 'native_towers.py'}
     modules['ОТКАТ'] = 'retraction_gcode.py'
+    modules['СКЛАД'] = 'склад.py'
     lines = []
     for line in source.splitlines():
         marker = line.rsplit('# @@', 1)[-1].removesuffix('@@')
