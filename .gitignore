@@ -11,11 +11,11 @@ venv/
 .venv/
 env/
 
-# Never. The real configuration lives in %LOCALAPPDATA% and holds a bot token;
-# examples/config.example.json is the only config file in this repository.
+# Never. The plugin keeps the user's data in %APPDATA%\OrcaSlicer\kalibrovka\,
+# outside the repository. If a copy lands here by accident it must not be added.
 config.json
+Журнал.csv
 Journal.csv
-support.json
 *.env
 .env
 

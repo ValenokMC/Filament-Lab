@@ -1,6 +1,6 @@
-# Blank issues are off on purpose. Every form above asks for the printer model
-# and firmware, and a report without those cannot be acted on - so the forms
-# save a round trip rather than adding friction.
+# Blank issues are off on purpose. The bug and installation forms ask for the
+# versions and the printer profile, and a report without those cannot be acted
+# on - so the forms save a round trip rather than adding friction.
 blank_issues_enabled: false
 
 contact_links:

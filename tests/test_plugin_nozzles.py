@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 # The plugin needs Python 3.10+ and the mesh libraries it declares for OrcaSlicer.
-# Where they are missing (the 3.9 console job) the plugin tests are skipped, not failed.
+# Where they are missing (the Python 3.9 CI job) the plugin tests are skipped, not failed.
 if sys.version_info < (3, 10):
     pytest.skip('the OrcaSlicer plugin requires Python 3.10+', allow_module_level=True)
 for _module in ('trimesh', 'numpy', 'shapely', 'mapbox_earcut', 'DracoPy', 'scipy'):

@@ -46,5 +46,5 @@ printer and everything else on the network is done by OrcaSlicer.
 
 ## Supported versions
 
-The latest commit on `main`. Version 1.x (the console calibrator) is no longer
-maintained.
+The latest commit on `main` and the latest 2.x release. Version 1.x (the console
+calibrator for OrcaSlicer 2.4, tag `v1.0.0`) is no longer maintained.
