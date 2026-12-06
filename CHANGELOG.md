@@ -26,9 +26,25 @@ The console calibrator is removed from `main`; it stays available under the
   of deleting them, and has a filtered, paged spool list.
 - Retraction is an optional test run through Orca's own *Calibration → Retraction*.
 - Light and dark themes, including a themed manufacturer list in the new-spool form.
+- **Spool stock** («Склад» tab):
+  - each physical spool, its remaining grams and its write-offs;
+  - write-offs come from the printer's Moonraker history automatically when a print ends;
+  - spools that were already open when tracking started can be weighed, counted
+    from the opening date, or left untracked;
+  - before printing, the plate's weight is compared with what is left on the spool.
+- Drawn spools: a soft three-quarter drawing whose colour, finish (matte, silk,
+  glitter, marble, wood, carbon, transparent, multicolour) and bobbin follow the
+  filament. It has no text labels.
 
 ### Changed
 
+- The panel uses OrcaSlicer's own colours and follows its light or dark theme,
+  at startup and when the theme changes.
+- All panel, plugin and test texts are rewritten as product copy. Errors say
+  what happened, why and what to do. Built-in texts reach existing installs,
+  and numbers the user entered are kept.
+- New header logo, a flask on Orca's green that matches the tab icon.
+- The repository is renamed to **Filament-Lab**; old links redirect.
 - The max-flow result keeps a 10 % margin below the failure point (was 20 %).
 - The release archive, CI and documentation now describe and build the plugin.
 

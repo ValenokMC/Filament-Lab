@@ -72,12 +72,20 @@ def fixture_grams(plastic, since=None):
         names = json.loads(meta['filament_name']) if meta['filament_name'].startswith('[') else [meta['filament_name']]
         ratio = 1.0 if j['status'] == 'completed' else min(1.0, j['filament_used'] / meta['filament_total'])
         if len(names) == len(meta['filament_weights']):
-            total += sum(w * ratio for n, w in zip(names, meta['filament_weights']) if n == PREFIX + plastic)
+            # With or without the Filament Lab prefix: the preset name is the plastic's name.
+            total += sum(w * ratio for n, w in zip(names, meta['filament_weights'])
+                         if n in (PREFIX + plastic, plastic))
     return total
 
 
 def new_stock(tmp_path, now=None):
     return stock.Склад(str(tmp_path), сейчас=lambda: now or at(10 ** 6))
+
+
+def pointer(s):
+    """The last job the default printer has seen, or None before the first sync."""
+    printer = s.принтер()
+    return printer and printer['последняя_задача']
 
 
 def open_spool(s, plastic, **kw):
@@ -105,7 +113,7 @@ def test_sync_writes_off_by_formula_and_is_idempotent(tmp_path):
     assert again['списано'] == [] and len(s.д['списания']) == count
 
     # Even a lost "last job" pointer cannot double the write-offs: the job id is the key.
-    s.д['последняя_задача'] = None
+    s.принтер()['последняя_задача'] = None
     s.синхронизировать('http://printer', printer.get)
     assert len(s.д['списания']) == count
     assert s.остаток(spool)['остаток_г'] == pytest.approx(1000 - expected, abs=0.5)
@@ -164,19 +172,22 @@ def test_cancelled_job_that_extruded_nothing_leaves_no_record(tmp_path):
     open_spool(s, B_PETG)
     s.синхронизировать('http://printer', printer.get)
     assert s.д['списания'] == [] and s.д['задачи_без_катушки'] == []
-    assert s.д['последняя_задача'] == '000001'
+    assert pointer(s) == '000001'
 
 
-def test_preset_not_from_filament_lab_stays_unmatched(tmp_path):
+def test_plain_preset_with_the_spool_name_finds_the_spool(tmp_path):
     s = new_stock(tmp_path)
-    open_spool(s, 'Brand C CR-PETG')
+    spool = open_spool(s, 'Brand C CR-PETG')
     s.синхронизировать('http://printer', Printer().get)
-    plain = [з for з in s.д['задачи_без_катушки'] if з['задача'] == '00008F'][0]
-    assert plain['код'] == 'не_filament_lab'
-    assert plain['пресет'] == 'Brand C CR-PETG' and plain['г'] == pytest.approx(8.53)
-    assert not any(w['задача'] == '00008F' for w in s.д['списания'])
-    # The same plastic through a Filament Lab preset did find the spool.
+    [plain] = [w for w in s.д['списания'] if w['задача'] == '00008F']
+    assert plain['катушка'] == spool['id'] and plain['г'] == pytest.approx(8.53)
+    # The same plastic through a Filament Lab preset finds it too.
     assert any(w['задача'] == '0000B3' for w in s.д['списания'])
+    # A preset that names no spool on the shelf is someone else's plastic.
+    # Other presets: someone else's plastic, or a spool that is not open yet.
+    assert {з['код'] for з in s.д['задачи_без_катушки']} == {'не_filament_lab', 'нет_открытой'}
+    assert all(stock._склад_ключ_пластика(stock._склад_имя_пресета(з['пресет'])) != 'brand c cr-petg'
+               for з in s.д['задачи_без_катушки'])
 
 
 def test_no_open_spool_means_no_spool_job(tmp_path):
@@ -210,7 +221,7 @@ def test_two_open_spools_of_one_preset_leave_jobs_unmatched_until_assigned(tmp_p
 
 def test_assigning_an_old_job_to_a_spool_can_correct_grams(tmp_path):
     s = new_stock(tmp_path)
-    spool = open_spool(s, 'Brand C CR-PETG')
+    spool = open_spool(s, 'Spool with another name')
     s.синхронизировать('http://printer', Printer().get)
     result = s.назначить('00008F', spool['id'], г='8')
     assert result['списание']['г'] == 8.0
@@ -220,7 +231,7 @@ def test_skipped_job_does_not_return(tmp_path):
     s = new_stock(tmp_path)
     s.синхронизировать('http://printer', Printer().get)
     s.пропустить('00008F')
-    s.д['последняя_задача'] = None
+    s.принтер()['последняя_задача'] = None
     s.синхронизировать('http://printer', Printer().get)
     assert not any(з['задача'] == '00008F' for з in s.д['задачи_без_катушки'])
 
@@ -286,7 +297,7 @@ def test_several_names_one_weight_without_a_usable_footer_stays_unmatched(tmp_pa
     [entry] = s.д['задачи_без_катушки']
     assert entry['код'] == 'нет_веса_по_слотам' and entry['г'] == 30.0
     assert 'filament used [g]' in entry['причина']
-    assert s.д['последняя_задача'] == '000001'      # not retried forever: the user assigns it
+    assert pointer(s) == '000001'      # not retried forever: the user assigns it
 
 
 def test_several_slots_of_one_preset_with_one_weight_need_no_footer(tmp_path):
@@ -311,7 +322,7 @@ def test_connection_lost_while_reading_the_footer_loses_nothing(tmp_path):
         return original(url, headers)
 
     result = s.синхронизировать('http://printer', flaky)
-    assert result['в_сети'] is False and s.д['последняя_задача'] is None
+    assert result['в_сети'] is False and pointer(s) is None
     ok = s.синхронизировать('http://printer', Printer(jobs=printer.jobs, files={'model-000001.gcode': FOOTER}).get)
     assert ok['списано_г'] == 30.0
 
@@ -324,9 +335,10 @@ def test_job_in_progress_is_reported_not_written_off(tmp_path):
     printer = Printer()
     result = s.синхронизировать('http://printer', printer.get)
     assert result['печатается'] == [{'задача': '0000B9', 'файл': 'model-0000B9.gcode', 'слот': 0,
-                                     'пластик': B_PLA, 'катушка': spool['id'], 'ожидаемо_г': 25.39}]
+                                     'пластик': B_PLA, 'катушка': spool['id'], 'ожидаемо_г': 25.39,
+                                     'принтер': 'p-1'}]
     assert not any(w['задача'] == '0000B9' for w in s.д['списания'])
-    assert s.д['последняя_задача'] == '0000B8'          # we still wait for 0000B9
+    assert pointer(s) == '0000B8'          # we still wait for 0000B9
     assert s.вид()['катушки'][0]['ожидаемо_г'] == 25.39
 
     # The print finishes; the next sync writes it off and clears the "printing" list.
@@ -334,7 +346,7 @@ def test_job_in_progress_is_reported_not_written_off(tmp_path):
     done.update(status='completed', end_time=LAST_END + 4000, filament_used=8443.71)
     after = s.синхронизировать('http://printer', printer.get)
     assert after['печатается'] == [] and after['списано_г'] == 25.39
-    assert s.д['последняя_задача'] == '0000B9' and s.д['печатается'] == []
+    assert pointer(s) == '0000B9' and s.печатается() == []
 
 
 def test_printer_offline_changes_nothing(tmp_path):
@@ -345,7 +357,7 @@ def test_printer_offline_changes_nothing(tmp_path):
 
     offline = s.синхронизировать('http://printer', Printer(offline=True).get)
     assert offline['в_сети'] is False and 'не ответил' in offline['причина']
-    assert offline['данные_на'] == s.д['синхронизация']['дата']
+    assert offline['данные_на'] == s.принтер()['синхронизация']['дата']
     assert (tmp_path / 'Склад.json').read_bytes() == snapshot
     assert s.остаток(spool)['остаток_г'] < 1000
 
@@ -354,9 +366,9 @@ def test_printer_offline_from_the_start_creates_no_file_and_recovers(tmp_path):
     s = new_stock(tmp_path)
     open_spool(s, B_PETG)
     s.сохранить()
-    before = s.д['последняя_задача']
+    before = pointer(s)
     result = s.синхронизировать('http://printer', Printer(offline=True).get)
-    assert result['в_сети'] is False and result['данные_на'] is None and s.д['последняя_задача'] == before
+    assert result['в_сети'] is False and result['данные_на'] is None and pointer(s) == before
     assert s.синхронизировать('http://printer', Printer().get)['в_сети'] is True
 
 
@@ -371,7 +383,7 @@ def test_garbage_from_the_printer_is_treated_as_offline(tmp_path):
 def test_address_is_remembered_and_validated(tmp_path):
     s = new_stock(tmp_path)
     s.синхронизировать('printer.local:7125/', Printer().get)
-    assert stock.Склад(str(tmp_path)).д['принтер'] == 'http://printer.local:7125'
+    assert stock.Склад(str(tmp_path)).принтер()['адрес'] == 'http://printer.local:7125'
     with pytest.raises(stock.ОтказСклада):
         stock.склад_адрес('ftp://printer')
     with pytest.raises(stock.ОтказСклада):
@@ -385,7 +397,8 @@ def test_weighing_re_anchors_and_later_jobs_subtract_from_it(tmp_path):
     spool = open_spool(s, B_PLA)
     printer = Printer()
     s.синхронизировать('http://printer', printer.get)
-    assert s.остаток(spool)['остаток_г'] == pytest.approx(1000 - 29.19, abs=0.06)
+    assert s.остаток(spool)['остаток_г'] == pytest.approx(1000 - fixture_grams(B_PLA), abs=0.06)
+    before = len([w for w in s.д['списания'] if w['катушка'] == spool['id']])
 
     s.взвесить(spool['id'], брутто_г=800, тара_г=150)            # 650 g on the scale
     assert s.остаток(spool) == {'остаток_г': 650.0, 'списано_г': 0.0, 'расчётный_г': 650.0}
@@ -395,7 +408,7 @@ def test_weighing_re_anchors_and_later_jobs_subtract_from_it(tmp_path):
     printer.jobs.append(job('0000BA', _local(B_PLA), [30.0], seconds=7200))
     s.синхронизировать('http://printer', printer.get)
     assert s.остаток(spool)['остаток_г'] == 620.0
-    assert len([w for w in s.д['списания'] if w['катушка'] == spool['id']]) == 2   # nothing erased
+    assert len([w for w in s.д['списания'] if w['катушка'] == spool['id']]) == before + 1   # nothing erased
 
 
 def test_job_that_finished_before_the_weighing_is_not_subtracted_twice(tmp_path):
