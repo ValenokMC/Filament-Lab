@@ -41,6 +41,9 @@ import math
 import shutil
 import datetime
 import tempfile
+import threading
+import time
+import collections
 import traceback
 
 # Внутри Orca ленивый импорт стандартного модуля посреди работы пишет .pyc через
@@ -60,7 +63,7 @@ from модели import плита_теста, записать_3mf, прове
 from native_flow import плита_потока  # @@ПОТОК@@
 from native_towers import штатная_башня, БАШНИ_ORCA  # @@БАШНИ@@
 from retraction_gcode import rewrite_tower  # @@ОТКАТ@@
-from склад import ОтказСклада, СКЛАД_ДЕЙСТВИЯ, склад_обработать  # @@СКЛАД@@
+from склад import ОтказСклада, Склад, СКЛАД_ДЕЙСТВИЯ, склад_обработать, склад_адрес, склад_разобрать_плиту, склад_прочитать_плиту  # @@СКЛАД@@
 
 ЗДЕСЬ = os.path.dirname(os.path.abspath(__file__))
 _ORCA = str(Path(ЗДЕСЬ).parent.parent) if orca is not None else str(Path.home() / 'OrcaSlicer')
@@ -1103,7 +1106,8 @@ def обработать(сообщение, контекст_orca=None):
         elif действие in СКЛАД_ДЕЙСТВИЯ:
             # Склад катушек (склад.py). TODO: адрес принтера брать из print_host активного
             # профиля принтера в Orca; пока его присылает страница и помнит Склад.json.
-            ответ.update(склад_обработать(с, ДАННЫЕ))
+            with _СКЛАД_ЗАМОК:
+                ответ.update(склад_обработать(с, ДАННЫЕ))
         elif действие in ('внести', 'стереть', 'новая', 'сопла', 'убрать'):
             if действие == 'убрать':
                 ответ['пресет'] = убрать_катушку(с['катушка'])
@@ -1140,11 +1144,348 @@ def песочница():
     return корень
 
 
+# ── склад в фоне: синхронизация по событиям Orca, вес плиты, миниатюры ──────
+# Сеть и чтение G-code идут в своей нити плагина. Причины:
+#  * события Orca приходят на её рабочих нитях, и Orca ждёт, пока обработчик вернётся;
+#  * on_message идёт на нити интерфейса — ждать принтер там нельзя;
+#  * проверка разрешений Orca следит за вызовами, пришедшими из Orca. На её рабочей нити
+#    первое обращение к новому адресу или файлу отклоняется, а у нити самого плагина
+#    проверки нет. Разрешение нужно один раз: на запуск нити.
+# Сбои фоновой работы идут в журнал диагностики, окон не показывают.
+
+_СКЛАД_ЗАМОК = threading.RLock()       # Склад.json читают и пишут две нити
+_ЖУРНАЛ_СКЛАДА = collections.deque(maxlen=60)
+_ИТОГ_ПЕЧАТИ = re.compile(r'finish|complet|done|success|cancel|abort|stop|error|fail|shutdown|disconnect|idle', re.I)
+_ПЛИТА_В_СТРОКЕ = re.compile(r'([A-Za-z]:[\\/][^\r\n"<>|?*]*?\.gcode(?:\.3mf)?|/[^\r\n"<>|?*]*?\.gcode(?:\.3mf)?)\s*$',
+                             re.I)
+_ПОЛЯ_КОНТЕКСТА = ('name', 'code', 'msg', 'id', 'previous_name', 'device_id', 'job_id', 'source', 'index', 'dirty')
+
+
+def записать_диагностику(текст):
+    """Строка в журнал диагностики: панель показывает его в «Диагностике» (хост.журнал_склада),
+    а stderr Orca сама пишет в свой журнал Python."""
+    строка = '{} {}'.format(datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S'), текст)
+    _ЖУРНАЛ_СКЛАДА.append(строка)
+    try:
+        print('[Filament Lab] ' + строка, file=sys.stderr)
+    except Exception:
+        pass
+
+
+def описать_контекст(ctx):
+    """Что Orca передала в LifecycleEventContext: только простые поля, для журнала."""
+    поля = {}
+    for имя in _ПОЛЯ_КОНТЕКСТА:
+        try:
+            значение = getattr(ctx, имя)
+        except Exception:
+            continue
+        поля[имя] = значение if isinstance(значение, (str, int, float, bool, type(None))) else str(значение)
+    if isinstance(ctx, dict):
+        поля.update({str(к): str(з)[:200] for к, з in ctx.items()})
+    прочие = [и for и in dir(ctx) if not и.startswith('_') and и not in поля] if not isinstance(ctx, dict) else []
+    return '{}: {}{}'.format(type(ctx).__name__, json.dumps(поля, ensure_ascii=False, default=str)[:600],
+                             ' ещё: ' + ', '.join(прочие[:20]) if прочие else '')
+
+
+def путь_экспорта(ctx):
+    """Путь экспортированного G-code из контекста GCodeExportFinished или None.
+    По документации Orca путь лежит в msg; на всякий случай смотрим и другие поля.
+    Файл здесь не открываем: это рабочая нить Orca, чтение сделает фоновая нить."""
+    кандидаты = []
+    for имя in ('msg', 'name', 'path', 'output_path', 'gcode_path'):
+        значение = ctx.get(имя) if isinstance(ctx, dict) else getattr(ctx, имя, None)
+        if isinstance(значение, str) and значение.strip():
+            кандидаты.append(значение.strip().strip('"'))
+    for текст in кандидаты:
+        найдено = _ПЛИТА_В_СТРОКЕ.search(текст)
+        if найдено:
+            return найдено.group(1).strip()
+    for текст in кандидаты:
+        if re.search(r'\.gcode(\.3mf)?$', текст, re.I):
+            return текст
+    return None
+
+
+def _контекст_с_ошибкой(ctx):
+    код = ctx.get('code') if isinstance(ctx, dict) else getattr(ctx, 'code', None)
+    return 'error' in str(код).lower()
+
+
+class ФоновыйСклад:
+    """Одна фоновая нить для склада: синхронизация с принтером, вес плиты, миниатюры.
+
+    Синхронизации сливаются: события Orca приходят пачкой (печать закончилась, состояние
+    сменилось несколько раз), поэтому синхронизация по событию ждёт ЗАДЕРЖКА секунд и
+    идёт не чаще раза в ПЕРЕРЫВ секунд, а запросы, пришедшие за это время, едут вместе с
+    ней. Запрос со страницы выполняется сразу. Пока принтер что-то печатает, склад
+    сам проверяет его раз в ПОКА_ПЕЧАТАЕТ секунд, чтобы заметить конец печати, даже если
+    Orca о нём не сообщит.
+    """
+    ЗАДЕРЖКА = 3.0
+    ПЕРЕРЫВ = 10.0
+    ПОКА_ПЕЧАТАЕТ = 300.0
+    ПРОВЕРОК_ПЕЧАТИ = 288           # сутки по пять минут
+
+    def __init__(self, папка=None, отправить=None, получить=None, часы=time.monotonic):
+        self._папка = папка or (lambda: ДАННЫЕ)
+        self.отправить = отправить
+        self._получить = получить
+        self._часы = часы
+        self._условие = threading.Condition()
+        self._дела = collections.deque()
+        self._синхр = None              # {'срок', 'ответы', 'причины'}
+        self._нить = None
+        self._занята = False
+        self._после_авто = -1e18
+        self._проверок_печати = 0
+        self._старт_был = False
+
+    # ── снаружи ──────────────────────────────────────────────────────────────
+
+    def запустить(self):
+        """Запустить нить, если ещё не идёт. False — Orca не дала (журнал объяснит)."""
+        with self._условие:
+            if self._нить is not None and self._нить.is_alive():
+                return True
+            try:
+                нить = threading.Thread(target=self._цикл, name='filament-lab-stock', daemon=True)
+                нить.start()
+            except Exception as e:
+                записать_диагностику('Склад: фоновая нить не запустилась ({}: {}). Синхронизация по '
+                                     'событиям не работает, кнопка «Обновить» работает.'.format(type(e).__name__, e))
+                return False
+            self._нить = нить
+            return True
+
+    def синхронизировать(self, причина, ответ=None):
+        """Поставить синхронизацию в очередь. ответ — id сообщения страницы, которому
+        нужен ответ; без него это синхронизация по событию. → False, если нить не запустилась."""
+        сейчас = self._часы()
+        срок = сейчас if ответ is not None else max(сейчас + self.ЗАДЕРЖКА, self._после_авто + self.ПЕРЕРЫВ)
+        with self._условие:
+            if self._синхр is None:
+                self._синхр = {'срок': срок, 'ответы': [], 'причины': []}
+            else:
+                self._синхр['срок'] = min(self._синхр['срок'], срок)
+            if ответ is not None:
+                self._синхр['ответы'].append(ответ)
+            self._синхр['причины'].append(причина)
+            self._условие.notify_all()
+        return self.запустить()
+
+    def при_старте(self):
+        """Один раз за запуск Orca: синхронизировать, если адрес принтера уже известен."""
+        if self._старт_был:
+            return False
+        self._старт_был = True
+        try:
+            with _СКЛАД_ЗАМОК:
+                адрес = Склад(self._папка()).д.get('принтер')
+        except Exception as e:
+            записать_диагностику('Склад: не прочитан при старте: {}'.format(e))
+            return False
+        if not адрес:
+            return False
+        return self.синхронизировать('запуск плагина')
+
+    def вес_плиты(self, путь, пластик_выбора=None):
+        return self._поручить(('плита', путь, пластик_выбора))
+
+    def принять(self, сообщение):
+        """Сообщение страницы, которому нужна сеть. True — взято: ответ придёт через
+        отправить из фоновой нити. False — пусть его обработает handle() как обычно."""
+        действие = сообщение.get('действие') if isinstance(сообщение, dict) else None
+        if действие not in ('склад_синхронизировать', 'склад_миниатюра') or self.отправить is None:
+            return False
+        if not self.запустить():
+            return False          # без нити — как раньше, прямо в handle()
+        ответ = {'id': сообщение.get('id'), 'действие': действие}
+        try:
+            with _СКЛАД_ЗАМОК:
+                склад = Склад(self._папка())
+                if действие == 'склад_миниатюра':
+                    готовая = склад.миниатюра_из_кэша(сообщение.get('путь'))
+                    if готовая is None:
+                        склад_адрес(склад.д.get('принтер'))     # без адреса — отказ сразу
+                    else:
+                        self._отправить(dict(ответ, ок=True, данные=готовая))
+                        return True
+                elif сообщение.get('адрес'):
+                    склад.д['принтер'] = склад_адрес(сообщение['адрес'])
+                    склад.сохранить()
+                else:
+                    склад_адрес(склад.д.get('принтер'))
+        except ОтказСклада as e:
+            self._отправить(dict(ответ, ок=False, ошибка=str(e)))
+            return True
+        if действие == 'склад_миниатюра':
+            return self._поручить(('миниатюра', ответ, сообщение.get('путь')))
+        return self.синхронизировать('кнопка в панели', ответ=ответ)
+
+    def дождаться(self, срок=10.0):
+        """Для проверок: ждать, пока не останется дел к сроку. True — дождались."""
+        конец = time.monotonic() + срок
+        with self._условие:
+            while True:
+                свободна = (not self._занята and not self._дела
+                            and (self._синхр is None or self._синхр['срок'] > self._часы() + 1.0))
+                if свободна:
+                    return True
+                осталось = конец - time.monotonic()
+                if осталось <= 0:
+                    return False
+                self._условие.wait(min(осталось, 0.05))
+
+    # ── внутри ───────────────────────────────────────────────────────────────
+
+    def _поручить(self, дело):
+        with self._условие:
+            self._дела.append(дело)
+            self._условие.notify_all()
+        return self.запустить()
+
+    def _отправить(self, данные):
+        отправить = self.отправить
+        if отправить is None:
+            return
+        try:
+            отправить(данные)
+        except Exception as e:
+            записать_диагностику('Склад: панели не отправлено «{}»: {}: {}'.format(
+                данные.get('событие') or данные.get('действие'), type(e).__name__, e))
+
+    def _следующее(self):
+        with self._условие:
+            while True:
+                if self._дела:
+                    дело = self._дела.popleft()
+                    break
+                if self._синхр is not None:
+                    ждать = self._синхр['срок'] - self._часы()
+                    if ждать <= 0:
+                        дело, self._синхр = ('синхр', self._синхр), None
+                        break
+                    self._условие.wait(min(ждать, 60.0))
+                else:
+                    self._условие.wait(60.0)
+            self._занята = True
+            return дело
+
+    def _цикл(self):
+        while True:
+            дело = self._следующее()
+            try:
+                if дело[0] == 'синхр':
+                    self._синхронизация(дело[1])
+                elif дело[0] == 'плита':
+                    self._плита(дело[1], дело[2])
+                elif дело[0] == 'миниатюра':
+                    self._миниатюра(дело[1], дело[2])
+            except Exception as e:
+                записать_диагностику('Склад: сбой фоновой работы «{}»: {}: {}\n{}'.format(
+                    дело[0], type(e).__name__, e, traceback.format_exc(limit=6)))
+            finally:
+                with self._условие:
+                    self._занята = False
+                    self._условие.notify_all()
+
+    def _синхронизация(self, запрос):
+        ответы = запрос['ответы']
+        авто = len(ответы) < len(запрос['причины'])
+        if авто:
+            self._после_авто = self._часы()
+        try:
+            with _СКЛАД_ЗАМОК:
+                склад = Склад(self._папка())
+            загрузка = склад.загрузить(получить=self._получить)      # сеть — без замка
+            with _СКЛАД_ЗАМОК:
+                склад = Склад(self._папка())
+                итог = склад.применить(загрузка)
+                вид = склад.вид()
+        except ОтказСклада as e:
+            for ответ in ответы:
+                self._отправить(dict(ответ, ок=False, ошибка=str(e)))
+            записать_диагностику('Склад: синхронизация ({}) не выполнена: {}'.format(
+                ', '.join(запрос['причины']), e))
+            return
+        for ответ in ответы:
+            self._отправить(dict(ответ, ок=True, синхронизация=итог, склад=вид))
+        if not итог['в_сети']:
+            записать_диагностику('Склад: синхронизация ({}) не удалась: {}'.format(
+                ', '.join(запрос['причины']), итог['причина']))
+            return
+        self._отправить({'событие': 'СкладИзменён', 'склад': вид})
+        # Пока что-то печатается, конец печати заметим сами.
+        if итог['печатается'] and self._проверок_печати < self.ПРОВЕРОК_ПЕЧАТИ:
+            self._проверок_печати += 1
+            with self._условие:
+                if self._синхр is None:
+                    self._синхр = {'срок': self._часы() + self.ПОКА_ПЕЧАТАЕТ, 'ответы': [],
+                                   'причины': ['идёт печать']}
+        elif not итог['печатается']:
+            self._проверок_печати = 0
+
+    def _плита(self, путь, пластик_выбора):
+        try:
+            плита = склад_разобрать_плиту(склад_прочитать_плиту(путь))
+        except (OSError, ValueError) as e:
+            записать_диагностику('Склад: G-code плиты не прочитан ({}): {}: {}'.format(путь, type(e).__name__, e))
+            return
+        with _СКЛАД_ЗАМОК:
+            вес = Склад(self._папка()).вес_плиты(плита, пластик_выбора)
+        if вес is None:
+            записать_диагностику('Склад: в G-code плиты нет веса пластика ({}).'.format(путь))
+            return
+        self._отправить(dict({'событие': 'ВесПлиты'}, **вес))
+
+    def _миниатюра(self, ответ, путь):
+        try:
+            with _СКЛАД_ЗАМОК:
+                склад = Склад(self._папка())
+            данные = склад.миниатюра(путь, self._получить)
+        except ОтказСклада as e:
+            self._отправить(dict(ответ, ок=False, ошибка=str(e)))
+            return
+        self._отправить(dict(ответ, ок=True, данные=данные))
+
+
+_фон = ФоновыйСклад()
+_записанные_события = set()
+
+
+def событие_orca(имя, ctx, фон=None):
+    """Событие жизненного цикла Orca → дела склада. Возвращается быстро: Orca ждёт.
+    Возвращает, что сделано: для журнала и проверок."""
+    фон = фон or _фон
+    if имя in ('PrintJobStarted', 'PrintJobFinished', 'PrintStateChanged', 'GCodeExportFinished') \
+            and (имя not in _записанные_события or имя == 'PrintStateChanged'):
+        # Первый раз записываем, что Orca передаёт: состав контекста не описан до конца.
+        # Состояния печати пишем всегда: их значения нигде не перечислены.
+        _записанные_события.add(имя)
+        записать_диагностику('Событие {}: {}'.format(имя, описать_контекст(ctx)))
+    if имя == 'PrintJobFinished':
+        return 'синхронизация' if фон.синхронизировать('печать отправлена') else None
+    if имя == 'PrintStateChanged':
+        состояние = ctx.get('msg') if isinstance(ctx, dict) else getattr(ctx, 'msg', '')
+        if _ИТОГ_ПЕЧАТИ.search(str(состояние or '')):
+            return 'синхронизация' if фон.синхронизировать('состояние печати: {}'.format(состояние)) else None
+        return None
+    if имя == 'GCodeExportFinished':
+        if _контекст_с_ошибкой(ctx):
+            return None
+        путь = путь_экспорта(ctx)
+        if not путь:
+            записать_диагностику('Склад: в GCodeExportFinished не нашёлся путь G-code: ' + описать_контекст(ctx))
+            return None
+        return 'вес_плиты' if фон.вес_плиты(путь, _host.get('первый_слот')) else None
+    return None
+
 # ── прослойка к Orca ─────────────────────────────────────────────────────────
 # Дальше — только то, чему нужен модуль orca. Идентификаторы латиницей: эти
 # имена читает встроенный загрузчик слайсера.
 
-_host = {'snapshot': None, 'bases': {}}
+_host = {'snapshot': None, 'bases': {}, 'первый_слот': None}
 
 
 def _plain(value):
@@ -1207,6 +1548,7 @@ def host_info():
     except Exception as e:
         info['наборы'] = 'list_ids: %r' % e
     info['снимок_баз'] = _host['snapshot']
+    info['журнал_склада'] = list(_ЖУРНАЛ_СКЛАДА)[-15:]
     return info
 
 
@@ -1229,6 +1571,7 @@ def selection():
     филаменты = list(bundle.current_filament_preset_names())
     первый = филаменты[0] if филаменты else ''
     катушка = re.sub(r' @\d+(?:\.\d+)? nozzle$', '', _имя_катушки(первый or ''))
+    _host['первый_слот'] = катушка or None      # для проверки веса плиты на нити нарезки
     return {
         'принтер': printer.name, 'принтер_системный': bool(printer.is_system),
         'процесс': bundle.current_process_preset().name,
@@ -1535,24 +1878,50 @@ if orca is not None:
             except OSError:
                 return ''
 
+        def _attach(self):
+            # Фоновая нить отвечает странице через эту страницу.
+            _фон.отправить = self.post_message
+
         def get_ui(self):
+            self._attach()
+            try:
+                _фон.при_старте()
+            except Exception as e:
+                записать_диагностику('Склад: синхронизация при старте не запущена: %s: %s' % (type(e).__name__, e))
             return PAGE
 
         def on_message(self, data):
             try:
-                self.post_message(handle(data))
+                self._attach()
+                message = data
+                if not isinstance(message, dict):
+                    try:
+                        message = json.loads(message)
+                    except (TypeError, ValueError):
+                        message = {}
+                # Сеть (синхронизация, миниатюры) — в фоновой нити, ответ придёт оттуда.
+                if _фон.принять(message):
+                    return
+                self.post_message(handle(message))
             except Exception:
                 traceback.print_exc()
 
         def on_lifecycle_event(self, event, ctx):
-            # Сменили или сохранили пресет — страница перепроверит выбор.
             name = str(event).rsplit('.', 1)[-1]
-            if name in ('PresetSelected', 'PresetSaved'):
-                _host['bases'].clear()
-                try:
+            try:
+                self._attach()
+                if name in ('PresetSelected', 'PresetSaved'):
+                    # Сменили или сохранили пресет — страница перепроверит выбор.
+                    _host['bases'].clear()
+                    try:
+                        selection()      # запомнит пластик первого слота для веса плиты
+                    except Exception:
+                        pass
                     self.post_message({'событие': name})
-                except Exception:
-                    pass
+                else:
+                    событие_orca(name, ctx)
+            except Exception as e:
+                записать_диагностику('Событие %s не обработано: %s: %s' % (name, type(e).__name__, e))
 
     @orca.plugin
     class KalibrovkaPlugin(orca.base):
