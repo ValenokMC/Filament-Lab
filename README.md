@@ -4,7 +4,7 @@
 
 **Filament calibration inside OrcaSlicer.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/OrcaSlicer-Calibration-Plugin/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/Filament-Lab/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/Filament-Lab/actions)
 [![OrcaSlicer](https://img.shields.io/badge/OrcaSlicer-2.5-F08A2A?style=flat-square)](#requirements)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -78,7 +78,7 @@ Details:
 ## Install
 
 The first 2.x release is not published yet. The release marked *Latest* on the
-[Releases page](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/releases)
+[Releases page](https://github.com/ValenokMC/Filament-Lab/releases)
 is the old console version for OrcaSlicer 2.4, and it does not work as a plugin.
 Until a 2.x release appears, [build the file from source](#build-from-source).
 
@@ -146,8 +146,8 @@ It is not part of the plugin yet. A draft is in [plugin/ПЛАН-СКЛАД.md](
 You need Python 3.10 or newer.
 
 ```powershell
-git clone https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin.git
-cd OrcaSlicer-Calibration-Plugin
+git clone https://github.com/ValenokMC/Filament-Lab.git
+cd Filament-Lab
 python plugin/build.py dist/kalibrovka.py
 ```
 

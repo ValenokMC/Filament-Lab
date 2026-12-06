@@ -4,7 +4,7 @@
 
 **Калибровка пластика внутри OrcaSlicer.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/OrcaSlicer-Calibration-Plugin/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/Filament-Lab/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/Filament-Lab/actions)
 [![OrcaSlicer](https://img.shields.io/badge/OrcaSlicer-2.5-F08A2A?style=flat-square)](#требования)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#требования)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
@@ -77,7 +77,7 @@ Orca. Затем вводите замер с напечатанной дета�
 ## Установка
 
 Первого выпуска 2.x пока нет. Выпуск с пометкой *Latest* на
-[странице Releases](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/releases)
+[странице Releases](https://github.com/ValenokMC/Filament-Lab/releases)
 относится к старой консольной версии для OrcaSlicer 2.4 и как плагин не работает.
 Пока выпуска 2.x нет, [соберите файл из исходников](#сборка-из-исходников).
 
@@ -144,8 +144,8 @@ Orca. Затем вводите замер с напечатанной дета�
 Нужен Python 3.10 или новее.
 
 ```powershell
-git clone https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin.git
-cd OrcaSlicer-Calibration-Plugin
+git clone https://github.com/ValenokMC/Filament-Lab.git
+cd Filament-Lab
 python plugin/build.py dist/kalibrovka.py
 ```
 
