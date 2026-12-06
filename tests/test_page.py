@@ -120,6 +120,9 @@ def test_material_pills_are_gone():
     assert "presetSpool(k,40,'list')" in SOURCE and "id=\"heroPic\"" in SOURCE
 
 
-def test_extra_colour_indicator_has_one_switch():
-    assert re.search(r"const EXTRA_COLOURS='(none|dots|count)';", SOURCE)
-    assert SOURCE.count('EXTRA_COLOURS') <= 4
+def test_colours_in_stock_show_as_dots_under_the_preset():
+    """Option A: material, then one dot per colour in stock; one colour by name, none as
+    «нет на складе», more than five as five dots and «+N». Same line in the list and the header."""
+    assert "'<small>нет на складе</small>'" in SOURCE and 'list.slice(0,5)' in SOURCE
+    assert '${colourLine(k)}' in SOURCE and "$('heroMat').innerHTML=colourLine(c)" in SOURCE
+    assert 'box-shadow:inset 0 0 0 1px rgb(127 127 127/.45)' in SOURCE

@@ -70,13 +70,12 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 .spool-row .spool b{white-space:normal;overflow-wrap:anywhere}
 .spool-info{min-width:0}
 .spool-pic{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px}
-.spool-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
 .stock-g{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
 .stock-g.low{color:var(--warn)}.stock-g.bad{color:var(--bad)}
-/* другие цвета пресета: см. extraColours */
-.xc{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
-.xc i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,136,.45)}
-.xc-count{position:absolute;right:-4px;bottom:-4px;min-width:16px;padding:0 4px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:600;line-height:16px;text-align:center;color:var(--fg)}
+/* материал и цвета на складе: см. colourLine */
+.cline{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cdots{display:inline-flex;align-items:center;gap:3px}
+.cdot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(127 127 127/.45)}
 .app .spool-remove{width:32px;height:32px;justify-self:center;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:var(--muted)}
 .app .spool-remove:hover,.app .spool-remove:focus-visible{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .app .spool-remove:focus-visible{outline-offset:-2px}
@@ -96,11 +95,12 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 /* шапка катушки и дорожка тестов */
 .hero{padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .hero-pic{flex:none;display:grid;place-items:center;width:56px;height:56px}
-.hero-mat{display:block;margin-bottom:4px;font-size:13px;color:var(--muted)}
+.hero-mat{display:block;margin-bottom:4px}
+.hero-mat small{font-size:13px;color:var(--muted)}
 .hero-stock{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:16px;border-top:1px solid var(--line)}
 .hs-k{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
 .hs-none{font-size:13px;color:var(--muted)}
-.app .hs-c{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--fg);font-size:13px}
+.app .hs-c{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--fg);font-size:13px}
 .app .hs-c:hover{border-color:var(--muted)}
 .hs-c b{font-weight:600}.hs-c b.low{color:var(--warn)}.hs-c b.bad{color:var(--bad)}
 .hero h3{margin:0;font:600 24px/1.15 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--fg)}
@@ -735,9 +735,9 @@ function renderSpools(){
   $('spools').innerHTML=results.slice(from,from+perPage).map(k=>`
     <div class="spool-row${k.имя===sel?' on':''}">
       <button class="spool" data-n="${esc(k.имя)}" aria-pressed="${k.имя===sel}" title="${esc(k.имя)}">
-        <span class="spool-pic">${presetSpool(k,40,'list')}${extraColours(k,'spool')}</span>
+        <span class="spool-pic">${presetSpool(k,40,'list')}</span>
         <span class="spool-info"><b>${esc(k.имя)}</b>
-        <span class="spool-meta"><small class="sm-mat">${esc(k.материал)}</small>${extraColours(k,'mat')}<small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span></span>
+        ${colourLine(k)}<small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span>
         ${stockGrams(k)}
       </button>
       <button class="spool-remove" data-n="${esc(k.имя)}" aria-label="Удалить ${esc(k.имя)}" title="Удалить катушку">${trashIcon}</button>
@@ -788,7 +788,7 @@ function renderAll(){
   const extra=T.filter(t=>t.необязательный);
   $('content').innerHTML=`
     <section class="glass hero"><span class="hero-pic fl-hover" id="heroPic"></span>
-      <div><small class="hero-mat">${esc(k.материал)}</small><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
+      <div><span class="hero-mat" id="heroMat"></span><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
       <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div>
       <div class="hero-stock" id="heroStock" hidden></div></section>
     <section class="chain" style="margin-top:16px">${T.filter(t=>!t.необязательный).map(t=>{const v=k.значения[t.ключ];return `<button class="glass step${t.ключ===tst?' on':''}" data-k="${esc(t.ключ)}">
@@ -1118,18 +1118,22 @@ function presetSpool(c,size,where){
   if(!FS)return `<span class="spool-dot" style="--c:${esc(base[0])};width:${size}px;height:${size}px" aria-hidden="true"></span>`;
   return FS.drawSpool({name:c.имя,material:c.материал,colors:base,maker:c.имя,size,seed:c.имя,title:c.имя});
 }
-/* Другие цвета пресета на складе. Как их показывать, ещё решается: 'none' — никак,
-   'dots' — точки цветов рядом с материалом, 'count' — число на катушке. */
-const EXTRA_COLOURS='none';
-function extraColours(c,place){
-  if(EXTRA_COLOURS==='none'||!W)return '';
-  const lead=leadSpool(c.имя), seen=new Set([lower(lead&&lead.цвет)]), more=[];
-  stockOf(c.имя).filter(live).sort(byOpenFirst).forEach(k=>{const v=lower(k.цвет);if(v&&!seen.has(v)){seen.add(v);more.push(k)}});
-  if(!more.length)return '';
-  const label=`Ещё ${more.length} ${plural(more.length,'цвет','цвета','цветов')} на складе`;
-  if(EXTRA_COLOURS==='dots'&&place==='mat')return `<span class="xc" role="img" aria-label="${label}" title="${label}">${more.slice(0,3).map(k=>`<i style="--c:${esc(k.цвет)}"></i>`).join('')}${more.length>3?'+'+(more.length-3):''}</span>`;
-  if(EXTRA_COLOURS==='count'&&place==='spool')return `<span class="xc-count" title="${label}" aria-label="${label}">+${more.length}</span>`;
-  return '';
+/* Цвета пресета на складе, по одному на цвет, открытые первыми. Под названием пресета —
+   материал и эти цвета: один цвет словом, несколько точками, больше пяти — пять точек и «+N». */
+function stockColours(name){
+  const m=new Map();
+  stockOf(name).filter(live).sort(byOpenFirst).forEach(k=>{const key=lower(k.цвет)+'|'+lower(k.название_цвета);m.set(key,(m.get(key)||[]).concat(k))});
+  return [...m.values()].map(g=>({k:g[0],g,name:g[0].название_цвета||String(g[0].цвет||'').toUpperCase()||'Без цвета',
+    gt:g.every(counted)?{t:gram(g.reduce((a,x)=>a+x.остаток_г,0)),c:level(g[0])}:gramText(g[0])}));
+}
+const colourDot=(x,quiet)=>{const t=x.name+', '+x.gt.t;
+  return `<i class="cdot" style="--c:${esc(x.k.цвет||'#808080')}"${quiet?' aria-hidden="true"':` role="img" title="${esc(t)}" aria-label="${esc(t)}"`}></i>`};
+function colourLine(c){
+  const list=W?stockColours(c.имя):null;
+  const tail=!list?'':!list.length?'<small>нет на складе</small>'
+    :list.length===1?`<small title="${esc(list[0].gt.t)}">${esc(list[0].name)}</small>`
+    :`<span class="cdots">${list.slice(0,5).map(x=>colourDot(x)).join('')}</span>${list.length>5?`<small>+${list.length-5}</small>`:''}`;
+  return `<span class="cline"><small>${esc(c.материал)}</small>${tail}</span>`;
 }
 // Граммы справа в строке списка: остаток открытой катушки, которая кончится первой.
 function stockGrams(c){
@@ -1142,15 +1146,14 @@ function stockGrams(c){
 /* Блок «На складе» в шапке калибровки: что есть этого пластика, по цветам. */
 function heroStockHtml(c){
   if(!W)return '';
-  const all=stockOf(c.имя).filter(live), colours=new Map();
-  all.forEach(k=>{const key=lower(k.цвет)+'|'+lower(k.название_цвета);colours.set(key,(colours.get(key)||[]).concat(k))});
-  const rows=[...colours.values()].map(g=>g.filter(k=>k.состояние==='открыта').sort(byOpenFirst)).filter(g=>g.length);
+  const all=stockOf(c.имя).filter(live), rows=stockColours(c.имя).filter(x=>x.k.состояние==='открыта');
   const reserve=all.filter(k=>k.состояние==='запас').length;
   if(!all.length)return `<span class="hs-k">На складе</span><span class="hs-none">Катушек этого пластика на складе нет.</span>
     <button class="btn sm" data-hs-add>Добавить катушку на склад</button>`;
-  return `<span class="hs-k">На складе</span>${rows.map(g=>{
-      const k=g[0], gt=g.every(counted)?{t:gram(g.reduce((a,x)=>a+x.остаток_г,0)),c:level(k)}:gramText(k);
-      return `<button class="hs-c" data-hs-card="${esc(k.id)}">${spoolPic(k,24,'hero')}<span>${esc(k.название_цвета||k.цвет||'Без цвета')}</span><b class="${gt.c}">${esc(gt.t)}</b></button>`;
+  // Граммы по цвету считаются по открытым катушкам; запас — отдельной ссылкой.
+  return `<span class="hs-k">На складе</span>${rows.map(x=>{
+      const g=x.g.filter(k=>k.состояние==='открыта'), gt=g.every(counted)?{t:gram(g.reduce((a,k)=>a+k.остаток_г,0)),c:level(g[0])}:gramText(g[0]);
+      return `<button class="hs-c" data-hs-card="${esc(x.k.id)}">${colourDot(x,true)}<span>${esc(x.name)}</span><b class="${gt.c}">${esc(gt.t)}</b></button>`;
     }).join('')}
     ${reserve?`<button class="link" data-hs-reserve>${rows.length?'ещё ':''}${reserve} в запасе</button>`:''}
     <button class="link" data-hs-add>Добавить цвет</button>`;
@@ -1161,6 +1164,7 @@ function renderHeroStock(){
   el.innerHTML=heroStockHtml(c);el.hidden=!el.innerHTML;
   // Склад приходит позже калибровки и меняется сам: катушка в шапке рисуется здесь же.
   $('heroPic').innerHTML=presetSpool(c,56,'hero-pic');
+  $('heroMat').innerHTML=colourLine(c);
   animateFills(el.parentElement);
 }
 // Карточка катушки открывается поверх калибровки; «в запасе» ведёт на склад с фильтром.
