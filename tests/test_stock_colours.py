@@ -106,6 +106,20 @@ def test_one_open_spool_is_used_whatever_the_colour(tmp_path):
     assert (w['катушка'], w['г'], w['цвет_задачи'], w['цвет_далеко']) == ('k-0001', 9.0, BLUE, True)
 
 
+def test_plain_user_preset_finds_its_spool_and_colour_still_decides(tmp_path):
+    # A calibration preset saved as an ordinary user preset has no Filament Lab prefix.
+    s = stock_with(tmp_path, ('My PETG', RED, 'Red'), ('My PETG', BLUE, 'Blue'), ('Other PLA', RED, 'Red'))
+    red, blue, other = (к['id'] for к in s.д['катушки'])
+    jobs = [coloured_job('000001', ['my petg @0.4 nozzle', 'My PETG'], [4.0, 6.0], [BLUE, RED]),
+            coloured_job('000002', PREFIX + 'Other PLA', [2.0], [BLUE]),
+            coloured_job('000003', 'Generic PETG @System', [1.0], [RED])]
+    s.синхронизировать(получить=Printer(jobs=jobs).get)
+    assert sorted((w['задача'], w['слот'], w['катушка']) for w in s.д['списания']) == [
+        ('000001', 0, blue), ('000001', 1, red), ('000002', 0, other)]
+    [foreign] = s.д['задачи_без_катушки']
+    assert foreign['задача'] == '000003' and foreign['код'] == 'не_filament_lab' and 'варианты' not in foreign
+
+
 def test_spool_view_carries_preset_colour_and_colour_name(tmp_path):
     s = stock_with(tmp_path, (B_PLA, '#ffffff', 'White'), printer=None)
     [spool] = s.вид()['катушки']

@@ -72,7 +72,9 @@ def fixture_grams(plastic, since=None):
         names = json.loads(meta['filament_name']) if meta['filament_name'].startswith('[') else [meta['filament_name']]
         ratio = 1.0 if j['status'] == 'completed' else min(1.0, j['filament_used'] / meta['filament_total'])
         if len(names) == len(meta['filament_weights']):
-            total += sum(w * ratio for n, w in zip(names, meta['filament_weights']) if n == PREFIX + plastic)
+            # With or without the Filament Lab prefix: the preset name is the plastic's name.
+            total += sum(w * ratio for n, w in zip(names, meta['filament_weights'])
+                         if n in (PREFIX + plastic, plastic))
     return total
 
 
@@ -173,16 +175,19 @@ def test_cancelled_job_that_extruded_nothing_leaves_no_record(tmp_path):
     assert pointer(s) == '000001'
 
 
-def test_preset_not_from_filament_lab_stays_unmatched(tmp_path):
+def test_plain_preset_with_the_spool_name_finds_the_spool(tmp_path):
     s = new_stock(tmp_path)
-    open_spool(s, 'Brand C CR-PETG')
+    spool = open_spool(s, 'Brand C CR-PETG')
     s.синхронизировать('http://printer', Printer().get)
-    plain = [з for з in s.д['задачи_без_катушки'] if з['задача'] == '00008F'][0]
-    assert plain['код'] == 'не_filament_lab'
-    assert plain['пресет'] == 'Brand C CR-PETG' and plain['г'] == pytest.approx(8.53)
-    assert not any(w['задача'] == '00008F' for w in s.д['списания'])
-    # The same plastic through a Filament Lab preset did find the spool.
+    [plain] = [w for w in s.д['списания'] if w['задача'] == '00008F']
+    assert plain['катушка'] == spool['id'] and plain['г'] == pytest.approx(8.53)
+    # The same plastic through a Filament Lab preset finds it too.
     assert any(w['задача'] == '0000B3' for w in s.д['списания'])
+    # A preset that names no spool on the shelf is someone else's plastic.
+    # Other presets: someone else's plastic, or a spool that is not open yet.
+    assert {з['код'] for з in s.д['задачи_без_катушки']} == {'не_filament_lab', 'нет_открытой'}
+    assert all(stock._склад_ключ_пластика(stock._склад_имя_пресета(з['пресет'])) != 'brand c cr-petg'
+               for з in s.д['задачи_без_катушки'])
 
 
 def test_no_open_spool_means_no_spool_job(tmp_path):
@@ -216,7 +221,7 @@ def test_two_open_spools_of_one_preset_leave_jobs_unmatched_until_assigned(tmp_p
 
 def test_assigning_an_old_job_to_a_spool_can_correct_grams(tmp_path):
     s = new_stock(tmp_path)
-    spool = open_spool(s, 'Brand C CR-PETG')
+    spool = open_spool(s, 'Spool with another name')
     s.синхронизировать('http://printer', Printer().get)
     result = s.назначить('00008F', spool['id'], г='8')
     assert result['списание']['г'] == 8.0
@@ -392,7 +397,8 @@ def test_weighing_re_anchors_and_later_jobs_subtract_from_it(tmp_path):
     spool = open_spool(s, B_PLA)
     printer = Printer()
     s.синхронизировать('http://printer', printer.get)
-    assert s.остаток(spool)['остаток_г'] == pytest.approx(1000 - 29.19, abs=0.06)
+    assert s.остаток(spool)['остаток_г'] == pytest.approx(1000 - fixture_grams(B_PLA), abs=0.06)
+    before = len([w for w in s.д['списания'] if w['катушка'] == spool['id']])
 
     s.взвесить(spool['id'], брутто_г=800, тара_г=150)            # 650 g on the scale
     assert s.остаток(spool) == {'остаток_г': 650.0, 'списано_г': 0.0, 'расчётный_г': 650.0}
@@ -402,7 +408,7 @@ def test_weighing_re_anchors_and_later_jobs_subtract_from_it(tmp_path):
     printer.jobs.append(job('0000BA', _local(B_PLA), [30.0], seconds=7200))
     s.синхронизировать('http://printer', printer.get)
     assert s.остаток(spool)['остаток_г'] == 620.0
-    assert len([w for w in s.д['списания'] if w['катушка'] == spool['id']]) == 2   # nothing erased
+    assert len([w for w in s.д['списания'] if w['катушка'] == spool['id']]) == before + 1   # nothing erased
 
 
 def test_job_that_finished_before_the_weighing_is_not_subtracted_twice(tmp_path):

@@ -539,12 +539,14 @@ def test_nozzle_variants_and_file_safe_names_find_the_spool(tmp_path):
             job('000002', PREFIX + B_PETG + '(1_температура.3mf)', [5.0]),
             job('000003', PREFIX + 'Brand Z PLA_PHA', [7.0]),
             job('000004', PREFIX + 'brand b rapid petg', [1.0]),
-            job('000005', B_PETG, [3.0])]
+            job('000005', B_PETG + ' @0.6 nozzle', [3.0]),
+            job('000006', 'Generic PLA @System', [2.0])]
     s.синхронизировать(ADDRESS, Printer(jobs=jobs).get)
     by_job = {w['задача']: w['катушка'] for w in s.д['списания']}
-    assert by_job == {'000001': petg['id'], '000002': petg['id'], '000003': slashed['id'], '000004': petg['id']}
+    assert by_job == {'000001': petg['id'], '000002': petg['id'], '000003': slashed['id'], '000004': petg['id'],
+                      '000005': petg['id']}                 # an ordinary preset with the spool's name
     [plain] = s.д['задачи_без_катушки']
-    assert plain['задача'] == '000005' and plain['код'] == 'не_filament_lab'
+    assert plain['задача'] == '000006' and plain['код'] == 'не_filament_lab'
 
 
 def test_thumbnail_in_a_record_is_the_144_px_one_inside_the_files_folder(tmp_path):
@@ -585,18 +587,25 @@ def test_full_history_maps_every_filament_lab_slot_and_nothing_else(tmp_path):
         meta = j['metadata']
         ratio = 1.0 if j['status'] == 'completed' else min(1.0, j['filament_used'] / meta['filament_total'])
         for slot, (name, weight) in enumerate(zip(names_of(meta), meta['filament_weights'])):
-            if name.startswith(PREFIX) and round(weight * ratio, 2) >= 0.05:
-                expected[(j['job_id'], slot)] = (stock._склад_пластик(name), round(weight * ratio, 2))
+            # With or without the prefix: the preset name is matched to the spool's plastic.
+            plastic = stock._склад_имя_пресета(name)
+            if plastic in spools and round(weight * ratio, 2) >= 0.05:
+                expected[(j['job_id'], slot)] = (plastic, round(weight * ratio, 2))
     got = {(w['задача'], w['слот']): (next(p for p, k in spools.items() if k['id'] == w['катушка']), w['г'])
            for w in s.д['списания']}
-    assert got == expected and len(got) == 21
+    assert got == expected and len(got) == 126          # 21 Filament Lab slots, 105 plain presets of the same names
+    assert sum(1 for (job_id, slot) in got
+               if names_of(next(j for j in FULL_JOBS if j['job_id'] == job_id)['metadata'])[slot].startswith(PREFIX)) == 21
     assert {(w['задача'], w['слот']) for w in s.д['списания'] if w['слот']} == {
-        ('0000AB', 1), ('0000AC', 1), ('0000AD', 1)}                 # second slot of mixed jobs
-    assert {w['статус'] for w in s.д['списания']} == {'completed', 'cancelled'}
+        ('000025', 1), ('00002D', 1), ('00002F', 1), ('000031', 1), ('000032', 2), ('000053', 2), ('000056', 2),
+        ('000058', 2), ('00005A', 1), ('0000AB', 1), ('0000AC', 1), ('0000AD', 1)}   # later slots of mixed jobs
+    assert {'completed', 'cancelled'} <= {w['статус'] for w in s.д['списания']}
     assert {з['код'] for з in s.д['задачи_без_катушки']} == {'не_filament_lab'}
     assert not any(з['пресет'].startswith(PREFIX) for з in s.д['задачи_без_катушки'])
     statuses = {з['статус'] for з in s.д['задачи_без_катушки']}
-    assert {'klippy_shutdown', 'klippy_disconnect', 'cancelled', 'completed'} <= statuses
+    assert {'klippy_shutdown', 'cancelled', 'completed'} <= statuses
+    every_status = statuses | {w['статус'] for w in s.д['списания']}
+    assert 'klippy_disconnect' in every_status
     assert all(w['миниатюра'].endswith('-144x144.png') for w in s.д['списания'] if w['миниатюра'])
 
     written, unmatched = len(s.д['списания']), len(s.д['задачи_без_катушки'])
