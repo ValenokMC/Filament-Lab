@@ -33,6 +33,7 @@
   --shadow:0 8px 24px rgb(0 0 0 / .14); --veil:rgb(0 0 0 / .35); --lift:0 1px 2px rgb(0 0 0 / .06);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 html:root{background:var(--bg)}
 html body{font:14px/1.5 var(--text);color:var(--fg);background:var(--bg);overflow-x:hidden;
@@ -68,8 +69,13 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 .spool-row .spool{display:flex;min-width:0;padding:8px;gap:8px}
 .spool-row .spool b{white-space:normal;overflow-wrap:anywhere}
 .spool-info{min-width:0}
-.material-badge{display:inline-grid;place-items:center;box-sizing:border-box;flex:none;width:76px;height:30px;border-radius:999px;border:3px solid var(--material-color);color:var(--fg);font-size:13px;font-weight:600;line-height:1;text-align:center;white-space:nowrap}
-.hero .material-badge{width:108px;height:45px;border-width:4px;font-size:16px}
+.spool-pic{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px}
+.stock-g{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.stock-g.low{color:var(--warn)}.stock-g.bad{color:var(--bad)}
+/* материал и цвета на складе: см. colourLine */
+.cline{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cdots{display:inline-flex;align-items:center;gap:3px}
+.cdot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(127 127 127/.45)}
 .app .spool-remove{width:32px;height:32px;justify-self:center;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:var(--muted)}
 .app .spool-remove:hover,.app .spool-remove:focus-visible{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .app .spool-remove:focus-visible{outline-offset:-2px}
@@ -81,13 +87,22 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 #removeDialog::backdrop{background:var(--veil)}
 .spool b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.25}
 .spool small{color:var(--muted);font-size:12px}
-.cnt{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.cnt{font-size:12px;color:var(--muted);white-space:nowrap}
 .cnt.full{color:var(--ok)}
 .app .spool.new{margin-top:8px;justify-content:center;border:1px dashed var(--line);color:var(--muted);font-weight:600}
 .app .spool.new:hover{color:var(--fg)}
 
 /* шапка катушки и дорожка тестов */
 .hero{padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero-pic{flex:none;display:grid;place-items:center;width:56px;height:56px}
+.hero-mat{display:block;margin-bottom:4px}
+.hero-mat small{font-size:13px;color:var(--muted)}
+.hero-stock{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:16px;border-top:1px solid var(--line)}
+.hs-k{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+.hs-none{font-size:13px;color:var(--muted)}
+.app .hs-c{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--fg);font-size:13px}
+.app .hs-c:hover{border-color:var(--muted)}
+.hs-c b{font-weight:600}.hs-c b.low{color:var(--warn)}.hs-c b.bad{color:var(--bad)}
 .hero h3{margin:0;font:600 24px/1.15 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--fg)}
 .hero p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .meter{width:150px}
@@ -239,6 +254,190 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
 .logrow b{font-weight:600}
 .logrow span{color:var(--muted);display:block;overflow-wrap:anywhere}
 .app .btn.arm{border-color:var(--warn);color:var(--warn)}
+
+/* ── вкладки в шапке: «Калибровка | Склад», как вкладки Orca ── */
+.tabs{display:flex;gap:4px;margin-left:12px}
+.app .tabs button{position:relative;min-height:36px;padding:0 12px;border:0;border-radius:4px;background:none;font-size:14px;font-weight:600;color:var(--muted);
+  transition:background-color var(--fast) var(--ease)}
+.app .tabs button:hover{background:var(--card2);color:var(--fg)}
+.app .tabs button[aria-selected=true]{color:var(--fg)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:var(--acc)}
+html[data-tab=stock] .f,html:not([data-tab=stock]) .s{display:none}
+html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main" "foot"}
+
+/* ── склад ── */
+.stock{display:grid;gap:16px;min-width:0}
+.st-top{padding:16px 20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-start}
+.sum{display:grid;gap:4px;min-width:0}
+.sum .k{font-size:12px;color:var(--muted)}
+.sum .v{font:600 20px/1.2 var(--display)}
+.mats{display:flex;flex-wrap:wrap;gap:8px}
+.mat{display:inline-flex;align-items:baseline;gap:8px;padding:4px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.mat b{font-weight:600}
+.st-printer{margin-left:auto;display:grid;gap:8px;justify-items:end;text-align:right;min-width:0;max-width:100%}
+.st-printer .k{font-size:12px;color:var(--muted)}
+.st-printer.alone{margin-left:0;justify-items:start;text-align:left}
+.st-printer.alone .btns,.st-printer.alone form{justify-content:flex-start}
+.st-printer .v{font-size:14px;overflow-wrap:anywhere}
+.st-printer .v.warn{color:var(--warn)}
+.st-printer .btns{margin-top:0;justify-content:flex-end}
+.st-printer form{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.st-printer input[type=text]{width:220px}
+.app .link,.dlg .link{border:0;background:none;padding:4px 0;color:var(--acc-text);font-size:13px;font-weight:600}
+.app .link:hover,.dlg .link:hover{text-decoration:underline}
+.st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st-bar .drop{min-width:180px}
+.app .st-bar .drop-btn{padding:8px 12px;font-size:13px}
+.st-bar .btn{margin-left:auto}
+.app .seg.sm{padding:2px}
+.app .seg.sm button{padding:4px 12px;font-size:13px}
+/* катушки одного пластика в одной карточке, цвета рядом */
+.sgrid.grouped{grid-template-columns:repeat(auto-fill,minmax(296px,1fr))}
+.group{display:grid;gap:12px;align-content:start;padding:16px;border-radius:8px;border:1px solid var(--line);background:var(--card);min-width:0}
+.group-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}
+.group-head b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.group-head small{font-size:12px;color:var(--muted)}
+.group-spools{display:flex;flex-wrap:wrap;gap:8px}
+.app .gs{display:grid;justify-items:center;align-content:start;gap:4px;width:80px;padding:8px 4px;border-radius:6px;border:1px solid transparent;background:none;color:var(--fg);text-align:center;transition:border-color var(--fast) var(--ease)}
+.app .gs:hover{border-color:var(--line)}
+.gs .gr{font-size:14px}
+.gs small{font-size:12px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.app .gs.plus{align-content:center;min-height:112px;border:1px dashed var(--line);color:var(--muted);font-size:13px}
+.app .gs.plus:hover{color:var(--fg);border-color:var(--muted)}
+.st-count{font-size:13px;color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
+.app .tile{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 12px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-align:center;min-width:0;
+  transition:border-color var(--fast) var(--ease),background-color var(--fast) var(--ease)}
+.app .tile:hover{border-color:var(--muted)}
+.tile .fl-spool{margin-bottom:4px}
+.gr{font:600 16px/1.25 var(--display);white-space:nowrap}
+.gr.low{color:var(--warn)}.gr.bad{color:var(--bad)}.gr.off{color:var(--muted);font-weight:400;font-size:14px}
+.tile .nm{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.tile .sub{font-size:12px;color:var(--muted);line-height:1.35}
+.tile .sub.run{color:var(--acc-text)}
+.spool-dot{display:block;border-radius:50%;background:var(--c);border:6px solid var(--card2)}
+.st-empty{padding:32px 24px;display:grid;gap:12px;justify-items:center;text-align:center}
+.st-empty h3{margin:0;font:600 16px/1.3 var(--display)}
+.st-empty p{margin:0;color:var(--muted);max-width:56ch}
+.st-empty .btns{margin-top:4px;justify-content:center}
+.st-note{padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.st-note span{flex:1;min-width:200px}
+/* печать без катушки */
+.jobs{display:grid;gap:0}
+.jobs-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:2px 0 8px}
+.job{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.job:last-child{border-bottom:0;padding-bottom:0}
+.job b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.3}
+.job small{display:block;font-size:12px;color:var(--muted)}
+.job .gr{font-size:14px}
+.job-act{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.app .job-act .btn{padding:8px 12px;font-size:13px}
+.job-act .drop{min-width:180px}
+.app .job-act .drop-btn{padding:8px 12px;font-size:13px}
+.job.pend{grid-template-columns:minmax(0,1fr) auto}
+.pend .job-act,.pend .err{grid-column:1/-1}
+.pend form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;width:100%}
+.pend form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.pend input[type=number]{width:120px;padding:8px 12px;font-size:14px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.dlg .prow .pick-p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:1px solid transparent;border-radius:6px;background:none;text-align:left;min-width:0}
+.dlg .prow .pick-p:hover{background:var(--card2)}
+.pick-p i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted)}
+.pick-p[aria-pressed=true] i{border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 9px var(--acc)}
+.pick-p b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pick-p small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.st-printer .v.muted{color:var(--muted);font-size:13px;max-width:36ch}
+.thumb{width:48px;height:48px;border-radius:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden;display:block}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--mid) var(--ease)}
+.thumb img.on{opacity:1}
+.more{margin-top:12px}
+/* карточка катушки и мастер — во всплывающем окне */
+.dlg.wide{width:min(760px,100%);gap:16px}
+.sc-head{display:grid;grid-template-columns:176px minmax(0,1fr);gap:24px;align-items:start}
+.sc-pic{display:grid;justify-items:center;gap:4px;text-align:center}
+.sc-pic .gr{font-size:32px;line-height:1.1}
+.sc-pic .gr.off{font-size:14px}
+.sc-pic small{font-size:13px;color:var(--muted)}
+.sc-info{display:grid;gap:8px;min-width:0}
+.sc-info h4{overflow-wrap:anywhere}
+.sc-calib{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:13px;color:var(--muted)}
+.sc-calib .full{color:var(--ok)}
+.facts{display:grid;gap:4px;font-size:14px}
+.facts div{display:flex;gap:12px}
+.facts span{color:var(--muted);min-width:120px}
+.sc-info .btns{margin-top:8px}
+.app .btn.sm,.dlg .btn.sm{padding:8px 12px;font-size:13px}
+.sc-form{display:grid;gap:12px;padding:16px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
+.sc-form[hidden]{display:none}
+.sc-form h5{margin:0;font:600 16px/1.3 var(--display)}
+.sc-form p{margin:0;color:var(--muted);font-size:13px;max-width:62ch}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.dlg .fields label{min-width:120px}
+.dlg .fields label.grow{flex:1 1 200px}
+.dlg .fields input[type=text]{width:100%}
+.dlg input[type=number]{width:130px}
+.dlg input[type=date]{padding:12px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--fg);font:inherit;font-size:14px}
+.dlg input[type=color]{width:64px;height:46px;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--field);cursor:pointer}
+.dlg .btns{margin-top:0}
+.calcline{font-size:14px}
+.calcline b{font-weight:600}
+.err{color:var(--bad);font-size:13px;margin:0}
+.err:empty{display:none}
+.hist h5{margin:0 0 4px;font:600 16px/1.3 var(--display)}
+.hrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.3}
+.hrow small{display:block;font-size:12px;color:var(--muted)}
+.hrow .gr{font-size:14px;text-align:right}
+.hrow .gr small{font-weight:400}
+.hrow.anchor{grid-template-columns:48px minmax(0,1fr) auto}
+.anchor-mark{width:48px;height:48px;display:grid;place-items:center;color:var(--muted)}
+.anchor-mark svg{width:20px;height:20px}
+.dlg-x{position:absolute;top:16px;right:16px}
+.dlg.wide{position:relative}
+.app .dlg-x,.dlg .dlg-x{width:32px;height:32px;border:0;border-radius:4px;background:none;color:var(--muted);font-size:20px;line-height:1;display:grid;place-items:center}
+.dlg .dlg-x:hover{background:var(--card2);color:var(--fg)}
+/* мастер первого запуска */
+.wz{display:grid;gap:0}
+.wz-row{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wz-row:last-child{border-bottom:0}
+.wz-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wz-head b{font-weight:600;flex:1;min-width:160px;overflow-wrap:anywhere}
+.wz-ways{display:flex;flex-wrap:wrap;gap:4px}
+.pick-sp{display:grid;gap:4px;margin-top:4px}
+.job small.slot-l{display:flex;align-items:center;gap:6px}
+.pick-row{display:flex;flex-wrap:wrap;gap:4px}
+.app .ps{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:6px;border:1px solid var(--line);background:none;transition:border-color var(--fast) var(--ease)}
+.app .ps:hover{border-color:var(--muted)}
+.app .ps[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ad-colour{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ad-colour-f{flex:1 1 320px;display:grid;gap:8px;min-width:0}
+.ad-colour .lbl{font-size:13px;color:var(--muted)}
+.ad-prev{flex:none;display:grid;place-items:center;width:136px;height:136px;border-radius:8px;background:var(--card2)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.dlg .sw{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);transition:transform var(--fast) var(--ease)}
+.dlg .sw:hover{transform:scale(1.08)}
+.dlg .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+#adHex{width:96px;font-family:var(--mono,monospace)}
+.dlg .wz-ways button{padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.dlg .wz-ways button:hover{background:var(--card2)}
+.dlg .wz-ways button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:600}
+.wz-row .fields[hidden]{display:none}
+.wz-done{font-size:13px;color:var(--ok);font-weight:600}
+.dlg label.chk{display:flex;margin:0;font-size:14px;color:var(--fg)}
+.dlg label.chk input{margin:4px 0 0}
+/* остаток в левом списке калибровки */
+@media (max-width:640px){
+  .sc-head{grid-template-columns:minmax(0,1fr)}
+  .st-printer{margin-left:0;justify-items:start;text-align:left}
+  .st-printer .btns,.st-printer form{justify-content:flex-start}
+  .st-bar .drop{min-width:0;flex:1 1 140px}
+  .st-bar .btn{margin-left:0;flex:1 1 100%}
+  .sgrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+  .job{grid-template-columns:48px minmax(0,1fr)}
+  .job>.gr{grid-column:2}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .theme-switching *{transition:none!important}
 @media (max-width:1180px){.app{grid-template-columns:clamp(270px,30vw,310px) minmax(0,1fr);grid-template-areas:"top top" "side main" "right right" "foot foot"}.right{grid-template-columns:1fr 1fr}}
@@ -249,6 +448,10 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
 <div class="app">
   <header class="glass">
     <div class="logo"><!-- @@ICON@@ --></div><h1 id="title">Filament Lab</h1>
+    <nav class="tabs" role="tablist" aria-label="Раздел">
+      <button role="tab" id="tabCalib" data-tab="calib" aria-selected="true" aria-controls="content">Калибровка</button>
+      <button role="tab" id="tabStock" data-tab="stock" aria-selected="false" aria-controls="stock" tabindex="-1">Склад</button>
+    </nav>
 
     <span class="sp"></span>
     <span class="chip" id="printer"></span>
@@ -271,6 +474,21 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
   <main>
     <div class="glass banner" id="banner"><span id="bannerText"></span><button id="bannerX" aria-label="Скрыть">×</button></div>
     <div id="content" class="f"></div>
+    <div id="stock" class="s stock" role="tabpanel" aria-labelledby="tabStock">
+      <section class="glass st-top" id="stTop"></section>
+      <section class="glass st-note" id="stWizard" hidden></section>
+      <section class="glass card" id="stPending" hidden></section>
+      <section class="glass card" id="stJobs" hidden></section>
+      <div class="st-bar" id="stBar">
+        <select id="stMat" data-drop aria-label="Материал"></select>
+        <select id="stState" data-drop aria-label="Состояние катушек"></select>
+        <select id="stSort" data-drop aria-label="Порядок"></select>
+        <div class="seg sm" id="stGroup" role="group" aria-label="Показ катушек"><button type="button" data-g="1">По пластику</button><button type="button" data-g="">Все катушки</button></div>
+        <span class="st-count" id="stCount"></span>
+        <button class="btn pri" id="stAdd">Добавить катушку</button>
+      </div>
+      <div class="sgrid" id="stGrid"></div>
+    </div>
   </main>
 
   <div class="right f">
@@ -304,8 +522,10 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
   <div class="note" id="nPreview"></div>
   <div class="btns"><button class="btn pri" type="submit">Добавить</button><button class="btn" type="button" id="nCancel">Отмена</button></div>
 </form></div>
-<div class="toast glass" id="toast"></div>
+<div class="veil" id="sveil"><div class="glass dlg wide" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="sdlgTitle"></div></div>
+<div class="toast glass" id="toast" role="status"></div>
 
+<script>/* @@КАТУШКА_SVG@@ */</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -407,14 +627,17 @@ const wait=new Map(), log=[];
 function send(действие, extra){
   return new Promise(res=>{
     if(!HOST){res({ок:false,ошибка:'Панель открыта вне Orca, данных нет.'});return}
-    const id=++seq; wait.set(id,res); HOST.postMessage(Object.assign({id,действие},extra||{}));
+    const id=++seq; wait.set(id,res); HOST.postMessage(Object.assign({},extra||{},{id,действие}));
     // Срок большой: Orca может показать окно разрешения, и ответ придёт после него.
     setTimeout(()=>{if(wait.has(id)){wait.delete(id);res({ок:false,ошибка:'Orca не ответила за три минуты. Повторите действие.'})}},180000);
   });
 }
 if(HOST) HOST.onMessage(d=>{
   if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){return}}
-  if(d&&d.событие){ if(/Preset/.test(d.событие)) check(); return }
+  if(d&&d.событие){
+    if(d.событие==='СкладИзменён'){ if(d.склад) setStock(d.склад); return }
+    if(d.событие==='ВесПлиты'){ plateWeight(d); return }
+    if(/Preset/.test(d.событие)) check(); return }
   const r=d&&wait.get(d.id); if(r){wait.delete(d.id); r(d)}
 });
 // Плавные переходы браузера (view transitions) здесь отключены намеренно: они откладывают
@@ -460,7 +683,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)
 
 /* ── помощники ── */
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800)}
-function banner(text,kind){$('bannerText').textContent=text;$('banner').className='glass banner show '+(kind||'')}
+// topic помечает, о чём баннер: событие «вес плиты» убирает только свой баннер.
+function banner(text,kind,topic){$('bannerText').textContent=text;$('banner').className='glass banner show '+(kind||'');$('banner').dataset.topic=topic||''}
 $('bannerX').onclick=()=>$('banner').classList.remove('show');
 const spool=()=>S&&S.катушки.find(k=>k.имя===sel);
 const tests=k=>S.материалы[k.материал].тесты;
@@ -497,7 +721,6 @@ const materialColors=new Map(Object.entries({
   PLA:'#55b8f0', PETG:'#24c9ae', 'PETG-CF':'#239c7b', 'PETG-GF':'#8dbb44',
   ASA:'#f5ad4f', ABS:'#f17875', PA:'#a78bfa', TPU:'#df85c4'
 }));
-const materialBadge=material=>`<span class="material-badge" style="--material-color:${materialColors.get(material)||color(material)}">${esc(material)}</span>`;
 const trashIcon='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h13m-10 0V3h7v2.5m1.5 0-.8 11h-8.4l-.8-11M8 8.5v5m4-5v5"/></svg>';
 function renderSpools(){
   if(!S)return;
@@ -513,9 +736,10 @@ function renderSpools(){
   $('spools').innerHTML=results.slice(from,from+perPage).map(k=>`
     <div class="spool-row${k.имя===sel?' on':''}">
       <button class="spool" data-n="${esc(k.имя)}" aria-pressed="${k.имя===sel}" title="${esc(k.имя)}">
-        ${materialBadge(k.материал)}
+        <span class="spool-pic">${presetSpool(k,40,'list')}</span>
         <span class="spool-info"><b>${esc(k.имя)}</b>
-        <small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span>
+        ${colourLine(k)}<small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span>
+        ${stockGrams(k)}
       </button>
       <button class="spool-remove" data-n="${esc(k.имя)}" aria-label="Удалить ${esc(k.имя)}" title="Удалить катушку">${trashIcon}</button>
     </div>`).join('')||`<div class="note" style="padding:8px">${S.катушки.length?'Нет катушек из этого материала.':'Катушек пока нет.'}</div>`;
@@ -526,6 +750,7 @@ function renderSpools(){
   </div>`:'';
   if($('pagePrev'))$('pagePrev').onclick=()=>{spoolPage--;renderSpools();($('pagePrev').disabled?$('pageNext'):$('pagePrev')).focus()};
   if($('pageNext'))$('pageNext').onclick=()=>{spoolPage++;renderSpools();($('pageNext').disabled?$('pagePrev'):$('pageNext')).focus()};
+  animateFills($('spools'));
 }
 $('spoolFilter').onchange=()=>{spoolMaterial=$('spoolFilter').value;spoolPage=0;renderSpools()};
 $('spools').onclick=e=>{
@@ -563,14 +788,16 @@ function renderAll(){
   const T=tests(k), nk=nextKey(k), сушка=k.сушка||{};
   const extra=T.filter(t=>t.необязательный);
   $('content').innerHTML=`
-    <section class="glass hero">${materialBadge(k.материал)}
-      <div><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
-      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div></section>
+    <section class="glass hero"><span class="hero-pic fl-hover" id="heroPic"></span>
+      <div><span class="hero-mat" id="heroMat"></span><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
+      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div>
+      <div class="hero-stock" id="heroStock" hidden></div></section>
     <section class="chain" style="margin-top:16px">${T.filter(t=>!t.необязательный).map(t=>{const v=k.значения[t.ключ];return `<button class="glass step${t.ключ===tst?' on':''}" data-k="${esc(t.ключ)}">
       ${v?`<span class="st ${esc(v.статус)}" title="${esc(STATUS[v.статус]||v.статус)}"></span>`:(t.ключ===nk?'<span class="next">Следующий</span>':'<span class="st"></span>')}
       <div class="n">Тест ${t.номер}</div><div class="t">${esc(t.название)}</div>
       <div class="v">${v?esc(v.текст):'—'} <small>${v&&v.статус!=='ошибка'?esc(t.единица):''}</small></div></button>`}).join('')}</section>
     <section class="glass work" style="margin-top:16px" id="work" tabindex="-1"></section>`;
+  renderHeroStock();
   $('extraTests').hidden=!extra.length;
   $('extraItems').innerHTML=extra.map(t=>{
         const v=k.значения[t.ключ];
@@ -598,6 +825,7 @@ function renderAll(){
   const mx=Math.max(25,...mv.map(x=>x[1]));
   $('bars').innerHTML=mv.map(([x,v])=>`<div class="bar${x===k?' me':''}"><span title="${esc(x.имя)}">${esc(x.имя)}</span><span class="trk"><i style="width:${v/mx*100}%"></i></span><span>${v.toFixed(1)}</span></div>`).join('')||'<div class="note">Замеров расхода пока нет.</div>';
   renderWork(); diag();
+  if(W)renderStock();
 }
 
 /* ── другие сопла: оценка по замерам ── */
@@ -803,6 +1031,887 @@ $('dlg').onsubmit=async e=>{e.preventDefault();
   if(!r.ок){$('nPreview').textContent=r.ошибка;$('nPreview').style.color='var(--bad)';return}
   $('veil').classList.remove('show');sel=r.пресет.катушка;tst=null;done(r)};
 
+/* ── склад: физические катушки ──
+   W — вид склада из склад.py. Его приносит ответ каждого действия склада и событие
+   «СкладИзменён». «Пластик» в калибровке — это пресет, «катушка» здесь — бобина на полке;
+   связаны они именем пластика. Рисунок катушки — катушка_svg.js (FilamentSpool). */
+const FS=window.FilamentSpool||null;
+if(FS){const css=document.createElement('style');css.textContent=FS.SPOOL_CSS;document.head.appendChild(css)}
+const LOW=150, EMPTY=50, NB=' ';
+let W=null, stockFailed='', tab='calib';
+let stockMat='', stockState='work', stockSort='low', stockGroup=false, jobsShown=5, histShown=20;
+const fills=new Map();      // где нарисована катушка → показанный остаток, чтобы анимировать списание
+const thumbs=new Map();     // путь миниатюры → data-URL, null или ожидание ответа
+let sheet=null;             // открытое окно склада: {kind:'spool'|'add'|'wizard', id, from}
+let syncing=false, syncedAt=0, offline=null, editPrinter=false;
+
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_NOM=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const plural=(n,a,b,c)=>{const m=n%100,l=n%10;return m>10&&m<20?c:l===1?a:l>1&&l<5?b:c};
+const gram=v=>v==null||isNaN(v)?'—':(Math.abs(v)<10&&Math.round(v*10)%10?(+v).toFixed(1):String(Math.round(v)))+NB+'г';
+const money=v=>(v<10?(+v).toFixed(2):String(Math.round(v)))+NB+'₽';
+const lower=s=>String(s||'').toLowerCase();
+function asDate(s){if(!s)return null;const d=new Date(/^\d{4}-\d\d-\d\d$/.test(s)?s+'T00:00':s);return isNaN(d)?null:d}
+function day(s){const d=asDate(s);if(!d)return '';return d.getDate()+NB+MONTHS[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')}
+function moment(s){const d=asDate(s);if(!d)return '';const t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return d.toDateString()===new Date().toDateString()?'сегодня в '+t:day(s)+' в '+t}
+function isoDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const hostOf=a=>String(a||'').replace(/^https?:\/\//,'');
+const fileName=p=>String(p||'').split('/').pop().replace(/\.gcode$/i,'');
+
+// Пластик на складе связан с пресетом калибровки по имени. Правило то же, что в склад.py:
+// без хвостов «(…3mf)» плиты и « @0.6 nozzle» варианта под сопло, без регистра, а символы,
+// запрещённые в именах файлов, считаются «_».
+const plasticKey=s=>lower(String(s??'').trim().replace(/\([^()]*\.3mf\)$/,'').trim().replace(/\s@\d+(?:\.\d+)?\s*nozzle$/,'').trim()).replace(/[\/\\:*?"<>|]/g,'_');
+const samePlastic=(a,b)=>plasticKey(a)===plasticKey(b);
+const calibFor=name=>S&&S.катушки.find(c=>samePlastic(c.имя,name));
+const calibText=c=>!c?'Не калибровалась':c.готово===c.всего?'Откалибрована':c.готово?`${c.готово} из ${c.всего} тестов`:'Не калибровалась';
+const matOf=k=>(calibFor(k.пластик)||{}).материал||(FS&&FS.lookFromName(k.пластик).material)||'Другое';
+const counted=k=>k.остаток_г!=null&&(k.состояние==='открыта'||k.состояние==='запас');
+const fillOf=k=>k.состояние==='закончилась'?0:k.остаток_г==null?1:Math.max(0,Math.min(1,k.остаток_г/(k.номинал_г||1000)));
+const level=k=>k.состояние!=='открыта'||k.остаток_г==null?'':k.остаток_г<EMPTY?'bad':k.остаток_г<LOW?'low':'';
+const STATE_TEXT={запас:'В запасе',открыта:'Открыта',закончилась:'Закончилась',не_учитывать:'Не учитывается'};
+function gramText(k){
+  if(k.состояние==='закончилась')return{t:'Закончилась',c:'off'};
+  if(k.состояние==='не_учитывать'||k.остаток_г==null)return{t:'Не учитывается',c:'off'};
+  return{t:gram(k.остаток_г),c:level(k)};
+}
+// Название катушки в списках. Если катушек одного пластика несколько, их различает цвет или номер.
+function spoolName(k){
+  const twins=W.катушки.filter(x=>samePlastic(x.пластик,k.пластик));
+  return twins.length<2?k.пластик:k.пластик+', '+(k.название_цвета||'№'+Number(String(k.id).replace(/\D/g,'')));
+}
+// Тара по таблице производителей, как в склад.py: ключ, с которого начинается название.
+function tareFor(name){
+  const t=(W&&W.тары)||{}, key=Object.keys(t).filter(x=>x!=='по_умолчанию'&&lower(name).startsWith(lower(x))).sort((a,b)=>b.length-a.length)[0];
+  return t[key]??t.по_умолчанию??170;
+}
+
+/* Рисунок катушки. where различает места (сетка, карточка, список): в каждом своя
+   память о прошлом остатке. Если остаток изменился, катушка рисуется со старым, а
+   animateFills доводит её до нового: намотка плавно убывает. */
+function spoolPic(k,size,where){
+  const f=fillOf(k), key=where+'|'+k.id, was=fills.get(key);
+  fills.set(key,f);
+  const start=was!=null&&Math.abs(was-f)>0.001?was:f, label=k.пластик+', '+gramText(k).t;
+  if(!FS)return `<span class="spool-dot" style="--c:${esc(k.цвет||'#808080')};width:${size}px;height:${size}px" role="img" aria-label="${esc(label)}"></span>`;
+  const svg=FS.drawSpool({name:k.пластик,material:matOf(k),colors:[k.цвет||'#808080'],fill:start,maker:k.пластик,size,seed:k.id,title:label,
+    state:k.состояние==='закончилась'?'finished':k.состояние==='не_учитывать'?'untracked':'normal'});
+  return start!==f?svg.replace('<svg ',`<svg data-to="${f}" `):svg;
+}
+function animateFills(el){
+  if(!FS||!el)return;
+  const list=el.querySelectorAll('svg[data-to]');if(!list.length)return;
+  // Два кадра: сначала браузер рисует старый остаток, потом переход к новому.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>list.forEach(svg=>{FS.updateSpoolFill(svg,+svg.dataset.to);svg.removeAttribute('data-to')})));
+}
+/* Катушка пресета в калибровке. Калибровка одна на пресет и от цвета не зависит, а на
+   складе катушки по цветам. Рисуем одну: открытую (её цвет и остаток), иначе из запаса,
+   иначе цвет из пресета Orca, иначе цвет материала. */
+const stockOf=name=>W?W.катушки.filter(k=>samePlastic(k.пластик,name)):[];
+const live=k=>k.состояние==='открыта'||k.состояние==='запас';
+const byOpenFirst=(a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)||(a.остаток_г??1e9)-(b.остаток_г??1e9);
+const leadSpool=name=>stockOf(name).filter(live).sort(byOpenFirst)[0]||null;
+const presetColours=c=>[].concat(c.цвет||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x));
+function presetSpool(c,size,where){
+  const k=leadSpool(c.имя);
+  if(k)return spoolPic(k,size,where);
+  const colors=presetColours(c), base=colors.length?colors:[materialColors.get(c.материал)||color(c.материал)];
+  if(!FS)return `<span class="spool-dot" style="--c:${esc(base[0])};width:${size}px;height:${size}px" aria-hidden="true"></span>`;
+  return FS.drawSpool({name:c.имя,material:c.материал,colors:base,maker:c.имя,size,seed:c.имя,title:c.имя});
+}
+/* Цвета пресета на складе, по одному на цвет, открытые первыми. Под названием пресета —
+   материал и эти цвета: один цвет словом, несколько точками, больше пяти — пять точек и «+N». */
+function stockColours(name){
+  const m=new Map();
+  stockOf(name).filter(live).sort(byOpenFirst).forEach(k=>{const key=lower(k.цвет)+'|'+lower(k.название_цвета);m.set(key,(m.get(key)||[]).concat(k))});
+  return [...m.values()].map(g=>({k:g[0],g,name:g[0].название_цвета||String(g[0].цвет||'').toUpperCase()||'Без цвета',
+    gt:g.every(counted)?{t:gram(g.reduce((a,x)=>a+x.остаток_г,0)),c:level(g[0])}:gramText(g[0])}));
+}
+const colourDot=(x,quiet)=>{const t=x.name+', '+x.gt.t;
+  return `<i class="cdot" style="--c:${esc(x.k.цвет||'#808080')}"${quiet?' aria-hidden="true"':` role="img" title="${esc(t)}" aria-label="${esc(t)}"`}></i>`};
+function colourLine(c){
+  const list=W?stockColours(c.имя):null;
+  const tail=!list?'':!list.length?'<small>нет на складе</small>'
+    :list.length===1?`<small title="${esc(list[0].gt.t)}">${esc(list[0].name)}</small>`
+    :`<span class="cdots">${list.slice(0,5).map(x=>colourDot(x)).join('')}</span>${list.length>5?`<small>+${list.length-5}</small>`:''}`;
+  return `<span class="cline"><small>${esc(c.материал)}</small>${tail}</span>`;
+}
+// Граммы справа в строке списка: остаток открытой катушки, которая кончится первой.
+function stockGrams(c){
+  const k=stockOf(c.имя).filter(x=>x.состояние==='открыта').sort(byOpenFirst)[0];
+  if(!k)return '';
+  const gt=gramText(k);
+  return `<small class="stock-g ${gt.c}">${esc(gt.t)}</small>`;
+}
+
+/* Блок «На складе» в шапке калибровки: что есть этого пластика, по цветам. */
+function heroStockHtml(c){
+  if(!W)return '';
+  const all=stockOf(c.имя).filter(live), rows=stockColours(c.имя).filter(x=>x.k.состояние==='открыта');
+  const reserve=all.filter(k=>k.состояние==='запас').length;
+  if(!all.length)return `<span class="hs-k">На складе</span><span class="hs-none">Катушек этого пластика на складе нет.</span>
+    <button class="btn sm" data-hs-add>Добавить катушку на склад</button>`;
+  // Граммы по цвету считаются по открытым катушкам; запас — отдельной ссылкой.
+  return `<span class="hs-k">На складе</span>${rows.map(x=>{
+      const g=x.g.filter(k=>k.состояние==='открыта'), gt=g.every(counted)?{t:gram(g.reduce((a,k)=>a+k.остаток_г,0)),c:level(g[0])}:gramText(g[0]);
+      return `<button class="hs-c" data-hs-card="${esc(x.k.id)}">${colourDot(x,true)}<span>${esc(x.name)}</span><b class="${gt.c}">${esc(gt.t)}</b></button>`;
+    }).join('')}
+    ${reserve?`<button class="link" data-hs-reserve>${rows.length?'ещё ':''}${reserve} в запасе</button>`:''}
+    <button class="link" data-hs-add>Добавить цвет</button>`;
+}
+function renderHeroStock(){
+  const el=$('heroStock'), c=S&&spool();
+  if(!el||!c)return;
+  el.innerHTML=heroStockHtml(c);el.hidden=!el.innerHTML;
+  // Склад приходит позже калибровки и меняется сам: катушка в шапке рисуется здесь же.
+  $('heroPic').innerHTML=presetSpool(c,56,'hero-pic');
+  $('heroMat').innerHTML=colourLine(c);
+  animateFills(el.parentElement);
+}
+// Карточка катушки открывается поверх калибровки; «в запасе» ведёт на склад с фильтром.
+$('content').addEventListener('click',e=>{
+  const b=e.target.closest('[data-hs-card],[data-hs-add],[data-hs-reserve]'), c=spool();
+  if(!b||!c)return;
+  if(b.dataset.hsCard)openSheet('spool',{id:b.dataset.hsCard});
+  else if('hsAdd' in b.dataset)openSheet('add',{plastic:c.имя});
+  else{stockMat=c.материал;stockState='reserve';setTab('stock');$('stGrid').querySelector('[data-spool]')?.focus()}
+});
+// Из карточки склада в калибровку этого пластика.
+function openCalibration(name){
+  const c=calibFor(name);if(!c)return;
+  const back=sheet;sheet=null;$('sveil').classList.remove('show');$('sdlg').innerHTML='';
+  if(spoolMaterial&&c.материал!==spoolMaterial)spoolMaterial='';
+  const index=sortedSpools().filter(k=>!spoolMaterial||k.материал===spoolMaterial).findIndex(k=>k.имя===c.имя);
+  sel=c.имя;tst=null;draft=null;spoolPage=Math.floor(Math.max(0,index)/perPage);
+  setTab('calib');renderAll();
+  ($('spools').querySelector('.spool[aria-pressed=true]')||(back&&back.from))?.focus();
+}
+
+/* ── вкладки ── */
+function setTab(t,save){
+  tab=t==='stock'?'stock':'calib';
+  root.dataset.tab=tab;
+  document.querySelectorAll('.tabs [role=tab]').forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+  if(tab==='stock')renderStock();
+  if(save!==false){if(S)(S.настройки=S.настройки||{}).вкладка=tab;send('настройка',{ключ:'вкладка',значение:tab})}
+}
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[role=tab]');if(!b||b.dataset.tab===tab)return;
+  setTab(b.dataset.tab);if(tab==='stock')autoSync();
+});
+document.querySelector('.tabs').addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();const next=tab==='stock'?'calib':'stock';setTab(next);if(tab==='stock')autoSync();
+  document.querySelector(`.tabs [data-tab=${next}]`).focus();
+});
+
+/* ── данные склада ── */
+function setStock(v){
+  W=v;stockFailed='';
+  renderStock();
+  if(S){renderSpools();renderHeroStock()}
+  if(sheet&&(sheet.kind==='spool'||sheet.kind==='printers'))renderSheet();
+}
+async function stockDo(action,extra,errEl){
+  const r=await send(action,extra||{});
+  if(!r.ок){if(errEl)errEl.textContent=r.ошибка||'Действие не выполнено.';else fail(r);return null}
+  if(errEl)errEl.textContent='';
+  if(r.склад)setStock(r.склад);
+  return r;
+}
+function plateWeight(d){
+  const k=W&&d.катушка&&W.катушки.find(x=>x.id===d.катушка), name=k?spoolName(k):d.имя;
+  // Цвет плиты подошёл к нескольким катушкам: предупреждаем, только если не хватит ни одной.
+  const opts=W&&!d.катушка&&Array.isArray(d.варианты)?d.варианты.map(id=>W.катушки.find(x=>x.id===id)).filter(Boolean):[];
+  const short=opts.length&&opts.every(x=>counted(x)&&x.остаток_г<d.нужно_г);
+  if(d.хватает===false){
+    banner(`Для плиты нужно ${gram(d.нужно_г)}, на катушке${name?' «'+name+'»':''} ≈ ${gram(d.остаток_г)}. `
+      +'Поставьте другую катушку или взвесьте эту, если остаток под сомнением.','warn','plate');
+  }else if(short){
+    banner(`Для плиты нужно ${gram(d.нужно_г)}, а на каждой катушке «${d.имя||opts[0].пластик}» подходящего цвета меньше: `
+      +`больше всего ≈ ${gram(Math.max(...opts.map(x=>x.остаток_г)))}. Поставьте новую катушку или взвесьте эти, если остаток под сомнением.`,'warn','plate');
+  }else if($('banner').dataset.topic==='plate')$('banner').classList.remove('show');
+}
+
+/* ── синхронизация с принтером ── */
+// Принтеры: новый склад отдаёт список (принтеры), старый — один адрес (принтер).
+const PTYPE={moonraker:'Klipper / Moonraker',нет:'Без подключения'};
+const hasPrinters=()=>!!W&&Array.isArray(W.принтеры);
+const activePrinter=()=>hasPrinters()?W.принтеры.find(p=>p.активный)||null:null;
+const printerName=id=>((W&&W.принтеры||[]).find(p=>p.id===id)||{}).имя||id;
+// Можно ли читать историю с принтера: у старого склада есть адрес, у нового выбран принтер с Moonraker.
+function canSync(){if(!W)return false;if(!hasPrinters())return !!W.принтер;const p=activePrinter();return !!p&&p.тип==='moonraker'}
+const syncHost=()=>hostOf((activePrinter()||{}).адрес||W.принтер);
+function autoSync(){if(canSync()&&!syncing&&Date.now()-syncedAt>300000)sync(true)}
+async function sync(quiet){
+  if(syncing||!W)return;
+  syncing=true;renderTop();
+  const p=activePrinter(), r=await send('склад_синхронизировать',p?{принтер:p.id}:{});
+  syncing=false;syncedAt=Date.now();
+  if(!r.ок){renderTop();fail(r);return}
+  const s=r.синхронизация||{};
+  offline=s.в_сети?null:s;
+  setStock(r.склад);
+  if(!s.в_сети){
+    if(s.причина){log.unshift(s.причина);diag()}
+    if(!quiet)banner(`Склад не обновлён: принтер ${syncHost()} не ответил. Проверьте, что он включён и в той же сети, и синхронизируйте снова.`,'warn','sync');
+    return;
+  }
+  if($('banner').dataset.topic==='sync')$('banner').classList.remove('show');
+  const text=syncText(s);
+  if(!quiet||(s.списано||[]).length||(s.без_катушки||[]).length)toast(text);
+}
+function syncText(s){
+  const n=(s.списано||[]).length, free=(s.без_катушки||[]).filter(z=>z.код!=='до_открытия').length, out=[];
+  if(n)out.push(`Учтено ${n} ${plural(n,'печать','печати','печатей')}, списано ${gram(s.списано_г||0)}.`);
+  if(free)out.push(`Ждут катушку: ${free}.`);
+  return out.join(' ')||'Новых печатей нет.';
+}
+
+/* ── вид склада ── */
+function renderStock(){
+  if(tab!=='stock')return;
+  renderTop();
+  if(!W){['stWizard','stPending','stJobs'].forEach(id=>$(id).hidden=true);$('stBar').hidden=true;$('stGrid').innerHTML='';return}
+  renderWizardNote();renderPending();renderJobs();renderGrid();
+}
+function monthSpent(){
+  if(!Array.isArray(W.списания))return null;
+  const m=isoDay().slice(0,7);
+  return W.списания.filter(w=>String(w.дата).startsWith(m)&&!w.без_учёта).reduce((a,w)=>a+(+w.г||0),0);
+}
+function renderTop(){
+  const el=$('stTop');
+  if(!W){el.innerHTML=`<div class="note" style="margin:0">${esc(stockFailed||'Загрузка склада…')}</div>`;return}
+  const byMat=new Map();
+  W.катушки.filter(counted).forEach(k=>{const m=matOf(k);byMat.set(m,(byMat.get(m)||0)+k.остаток_г)});
+  const month=monthSpent(), reserve=W.катушки.filter(k=>k.состояние==='запас').length;
+  // Пустому складу сводка не нужна: остаётся только принтер.
+  el.innerHTML=!W.катушки.length?`<div class="st-printer alone">${printerHtml()}</div>`:`
+    <div class="sum"><span class="k">Пластик на складе</span><div class="mats">${[...byMat].sort((a,b)=>b[1]-a[1])
+      .map(([m,v])=>`<span class="mat"><b>${esc(m)}</b>${gram(v)}</span>`).join('')||'<span class="v">—</span>'}</div></div>
+    ${month==null?'':`<div class="sum"><span class="k">Потрачено за ${MONTHS_NOM[new Date().getMonth()]}</span><span class="v">${gram(month)}</span></div>`}
+    <div class="sum"><span class="k">В запасе</span><span class="v">${reserve} ${plural(reserve,'катушка','катушки','катушек')}</span></div>
+    <div class="st-printer">${printerHtml()}</div>`;
+  if($('prForm'))$('prForm').onsubmit=async e=>{
+    e.preventDefault();
+    const b=e.submitter||$('prForm').querySelector('[type=submit]');b.disabled=true;
+    const r=await stockDo('склад_принтер',{адрес:$('prAddr').value},$('prErr'));
+    b.disabled=false;
+    if(r){editPrinter=false;offline=null;renderTop();sync(false)}
+  };
+  if($('prCancel'))$('prCancel').onclick=()=>{editPrinter=false;renderTop()};
+  if($('prEdit'))$('prEdit').onclick=()=>{editPrinter=true;renderTop();$('prAddr').focus()};
+  if($('prSync'))$('prSync').onclick=()=>sync(false);
+  if($('prList'))$('prList').onclick=()=>openSheet('printers',{add:!W.принтеры.length});
+}
+function printerHtml(){
+  if(hasPrinters())return printersHtml();
+  if(!W.принтер||editPrinter)return `<span class="k">Принтер</span>
+    <form id="prForm"><input type="text" id="prAddr" aria-label="Адрес принтера" placeholder="http://printer.local" value="${esc(W.принтер||'')}" autocomplete="off">
+      <button class="btn pri sm" type="submit">${W.принтер?'Сохранить адрес':'Подключить принтер'}</button>
+      ${W.принтер?'<button class="btn sm" type="button" id="prCancel">Отмена</button>':''}</form>
+    <p class="err" id="prErr"></p>
+    ${W.принтер?'':'<span class="k">Адрес Moonraker. По истории печати панель списывает пластик с катушек.</span>'}`;
+  const state=syncState();
+  return `<span class="k">Принтер</span><span class="v">${esc(hostOf(W.принтер))}</span>
+    <span class="v ${state.c}">${esc(state.t)}</span>
+    <div class="btns"><button class="link" id="prEdit">Изменить адрес</button>
+      <button class="btn sm" id="prSync" ${syncing?'disabled':''}>${syncing?'Синхронизация…':'Синхронизировать'}</button></div>`;
+}
+function syncState(){
+  const s=W.синхронизация;
+  return offline?{t:'Не в сети'+(offline.данные_на?', данные на '+moment(offline.данные_на):''),c:'warn'}
+    :s?{t:'Данные на '+moment(s.дата),c:''}:{t:'Ещё не синхронизирован',c:''};
+}
+function printersHtml(){
+  const p=activePrinter(), n=W.принтеры.length;
+  if(!p)return `<span class="k">Принтер</span><span class="v">${n?'Принтер не выбран':'Принтер не добавлен'}</span>
+    <span class="v muted">Добавьте принтер, и панель будет списывать пластик после каждой печати.</span>
+    <div class="btns"><button class="btn pri sm" id="prList">${n?'Выбрать принтер':'Добавить принтер'}</button></div>`;
+  const link=`<button class="link" id="prList">${n>1?'Сменить принтер':'Настроить принтер'}</button>`;
+  if(p.тип!=='moonraker')return `<span class="k">Принтер</span><span class="v">${esc(p.имя)}</span>
+    <span class="v muted">Без подключения. Задания приходят из Orca и ждут вашего подтверждения.</span><div class="btns">${link}</div>`;
+  const st=syncState();
+  return `<span class="k">Принтер</span><span class="v">${esc(p.имя)}</span><span class="v ${st.c}">${esc(st.t)}</span>
+    <div class="btns">${link}<button class="btn sm" id="prSync" ${syncing?'disabled':''}>${syncing?'Синхронизация…':'Синхронизировать'}</button></div>`;
+}
+// Пластики из калибровки, для которых на складе нет ни одной катушки.
+const plasticsWithout=()=>S&&W?S.катушки.filter(c=>!W.катушки.some(k=>samePlastic(k.пластик,c.имя))):[];
+function renderWizardNote(){
+  const el=$('stWizard'), left=plasticsWithout(), hidden=(S&&S.настройки||{}).мастер_скрыт;
+  el.hidden=!W.катушки.length||!left.length||!!hidden;
+  if(el.hidden)return;
+  el.innerHTML=`<span>${left.length===1?`Пластика «${esc(left[0].имя)}» ещё нет на складе.`
+    :`${left.length} ${plural(left.length,'пластика','пластиков','пластиков')} из калибровки ещё нет на складе.`}</span>
+    <button class="btn sm" id="wzOpen">Завести катушки</button><button class="link" id="wzHide">Скрыть</button>`;
+  $('wzOpen').onclick=()=>openSheet('wizard');
+  $('wzHide').onclick=()=>{(S.настройки=S.настройки||{}).мастер_скрыт=true;send('настройка',{ключ:'мастер_скрыт',значение:true});renderWizardNote()};
+}
+
+/* «Ожидают подтверждения»: плиты, которые Orca отправила на принтер без подключения.
+   Пластик списывается, когда вы отметите, чем закончилась печать. Если пластик слота
+   подходит к нескольким катушкам (слоты[].варианты), катушку выбирают одним нажатием. */
+const pendPicks=new Map();   // задание → {слот: катушка}
+const ambiguous=x=>!x.катушка&&Array.isArray(x.варианты)&&x.варианты.length>0;
+const pendReady=j=>(j.слоты||[]).filter(ambiguous).every(x=>(pendPicks.get(j.id)||{})[x.слот]);
+function slotHtml(j,x){
+  const k=x.катушка&&W.катушки.find(c=>c.id===x.катушка);
+  if(!ambiguous(x))return `<small class="slot-l">${!k&&x.цвет?`<i class="cdot" style="--c:${esc(x.цвет)}" aria-hidden="true"></i>`:''}${esc(k?spoolName(k):x.пластик?x.пластик+', нет катушки':'Без катушки')}: ${gram(x.г)}</small>`;
+  const picked=(pendPicks.get(j.id)||{})[x.слот], list=x.варианты.map(id=>W.катушки.find(c=>c.id===id)).filter(Boolean);
+  const q=`${list.length?list[0].пластик+', ':''}${gram(x.г)}. С какой катушки списать?`;
+  return `<div class="pick-sp" role="group" aria-label="${esc(q)}"><small>${esc(q)}</small>
+    <span class="pick-row">${list.map(c=>{const t=spoolName(c)+', '+gramText(c).t;
+      return `<button type="button" class="ps fl-hover" data-pick="${esc(c.id)}" data-slot="${+x.слот||0}" aria-pressed="${c.id===picked}" title="${esc(t)}" aria-label="${esc(t)}">${spoolPic(c,32,'pick')}</button>`}).join('')}</span></div>`;
+}
+function renderPending(){
+  const el=$('stPending'), list=Array.isArray(W.ожидают)?W.ожидают:[];
+  el.hidden=!list.length;
+  if(!list.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="jobs-head"><h2 style="margin:0">Ожидают подтверждения</h2></div>
+    <p class="note" style="margin:0 0 4px">Orca отправила эти плиты на печать. Отметьте, чем закончилась печать, и пластик спишется с катушек.</p>
+    <div class="jobs">${list.map(j=>{
+      const slots=j.слоты||[], total=slots.reduce((a,x)=>a+(+x.г||0),0);
+      return `<div class="job pend" data-pend="${esc(j.id)}">
+        <div><b>${esc(fileName(j.файл)||'Задание '+j.id)}</b><small>${esc(moment(j.дата))}</small>${j.принтер?`<small>${esc(printerName(j.принтер))}</small>`:''}
+          ${slots.map(x=>slotHtml(j,x)).join('')}</div>
+        <span class="gr">${gram(total)}</span>
+        <div class="job-act"><button class="btn sm pri" data-ok ${pendReady(j)?'':'disabled'}>Напечаталось</button><button class="btn sm" data-part aria-expanded="false" ${pendReady(j)?'':'disabled'}>Отменена на …%</button>
+          <button class="btn sm" data-none>Не печаталась</button>
+          <form hidden><label>Прогресс при отмене, %<input type="number" min="1" max="99" step="1" required></label>
+            <button class="btn sm pri" type="submit">Списать часть</button></form></div>
+        <p class="err"></p></div>`}).join('')}</div>`;
+}
+// Сколько граммов уйдёт с катушек: слоты без катушки не списываются.
+const pendGrams=(id,share)=>{const j=(W.ожидают||[]).find(j=>j.id===id)||{слоты:[]}, p=pendPicks.get(id)||{};
+  return j.слоты.filter(x=>x.катушка||p[x.слот]).reduce((a,x)=>a+(+x.г||0)*share,0)};
+async function pendDo(row,action,extra,ok){
+  lockRow(row,true);
+  // Ключ «задание», а не «id»: id занят номером запроса к плагину.
+  const id=row.dataset.pend, picks=pendPicks.get(id);
+  if(picks&&action==='задание_подтвердить')extra=Object.assign({катушки:picks},extra);
+  const r=await stockDo(action,Object.assign({задание:id},extra),row.querySelector('.err'));
+  if(!r){if(row.isConnected){lockRow(row,false);pendLock(row)}return}
+  pendPicks.delete(id);
+  toast(ok);
+}
+// «Напечаталось» и «Отменена» ждут, пока для каждого неоднозначного слота выбрана катушка.
+function pendLock(row){
+  const j=(W.ожидают||[]).find(x=>x.id===row.dataset.pend);if(!j)return;
+  row.querySelectorAll('[data-ok],[data-part]').forEach(b=>b.disabled=!pendReady(j));
+}
+$('stPending').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const row=b.closest('.job');if(!row)return;
+  const id=row.dataset.pend;
+  if(b.dataset.pick){
+    pendPicks.set(id,Object.assign({},pendPicks.get(id),{[b.dataset.slot]:b.dataset.pick}));
+    b.parentElement.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    pendLock(row);return;
+  }
+  if('ok' in b.dataset)pendDo(row,'задание_подтвердить',{},`Списано ${gram(pendGrams(id,1))}`);
+  else if('none' in b.dataset)pendDo(row,'задание_отменить',{},'Отмечено, что печати не было');
+  else if('part' in b.dataset){const f=row.querySelector('form');f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)f.querySelector('input').focus()}
+});
+$('stPending').addEventListener('submit',e=>{
+  e.preventDefault();
+  const row=e.target.closest('.job'), pct=+e.target.querySelector('input').value;
+  pendDo(row,'задание_подтвердить',{доля:pct/100},`Списано ${gram(pendGrams(row.dataset.pend,pct/100))}`);
+});
+
+/* «Без катушки»: печать, которую не удалось списать само. */
+function jobWhy(z){
+  if(z.код==='не_filament_lab'&&z.пресет)return `Пресет «${z.пресет}» не из Filament Lab`;
+  if(z.код==='нет_открытой'&&z.пластик)return `Нет открытой катушки «${z.пластик}»`;
+  if(z.код==='несколько_открытых'&&z.пластик)return (z.варианты||[]).length?`Цвет подходит к нескольким катушкам «${z.пластик}»`:`Открыто несколько катушек «${z.пластик}»`;
+  return String(z.причина||'').replace(/\.$/,'');
+}
+const jobList=()=>(W.без_катушки||[]).filter(z=>z.код!=='до_открытия');
+function renderJobs(){
+  const el=$('stJobs'), list=jobList();
+  el.hidden=!list.length;
+  if(!list.length){el.innerHTML='';return}
+  const live=W.катушки.filter(k=>k.состояние!=='закончилась');
+  const foreign=list.filter(z=>z.код==='не_filament_lab');
+  el.innerHTML=`<div class="jobs-head"><h2 style="margin:0">Печать без катушки</h2>
+      ${foreign.length>1?`<button class="btn sm" id="jobsForeign">Пропустить чужие пресеты: ${foreign.length}</button>`:''}</div>
+    <p class="note" style="margin:0 0 4px">${list.length} ${plural(list.length,'печать ждёт','печати ждут','печатей ждут')} катушку. Выберите, с какой списать пластик, или пропустите печать чужим пластиком.</p>
+    <div class="jobs">${list.slice(0,jobsShown).map(z=>{
+      const same=live.filter(k=>z.пластик&&samePlastic(k.пластик,z.пластик)).sort((a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)).slice(0,2);
+      const opts=(Array.isArray(z.варианты)?z.варианты:[]).map(id=>W.катушки.find(k=>k.id===id)).filter(Boolean);
+      const rest=W.катушки.filter(k=>!same.includes(k)&&!opts.includes(k));
+      const pick=opts.length?`<span class="pick-row" role="group" aria-label="С какой катушки списать">${opts.map(k=>{const t='Списать с «'+spoolName(k)+'», '+gramText(k).t;
+        return `<button type="button" class="ps fl-hover" data-assign="${esc(k.id)}" title="${esc(t)}" aria-label="${esc(t)}">${spoolPic(k,32,'pick')}</button>`}).join('')}</span>`
+        :same.map((k,i)=>`<button class="btn sm${i?'':' pri'}" data-assign="${esc(k.id)}">Списать с «${esc(spoolName(k))}»</button>`).join('');
+      return `<div class="job" data-job="${esc(z.задача)}" data-slot="${+z.слот||0}"${z.принтер?` data-printer="${esc(z.принтер)}"`:''}>
+        ${thumbHtml(z.миниатюра)}
+        <div><b>${esc(fileName(z.файл)||'Задача '+z.задача)}</b><small>${esc(moment(z.дата))}</small><small>${esc(jobWhy(z))}</small></div>
+        <span class="gr">${gram(z.г)}</span>
+        <div class="job-act">${pick}
+          ${rest.length?`<select data-drop data-any aria-label="Списать с другой катушки"><option value="">${same.length||opts.length?'Другая катушка':'Выбрать катушку'}</option>${rest.map(k=>`<option value="${esc(k.id)}">${esc(spoolName(k))}</option>`).join('')}</select>`:''}
+          <button class="btn sm" data-skip>Пропустить</button></div></div>`}).join('')}</div>
+    ${list.length>jobsShown?`<button class="btn sm more" id="jobsMore">Показать ещё ${Math.min(10,list.length-jobsShown)}</button>`:''}`;
+  el.querySelectorAll('select[data-drop]').forEach(dropEnhance);
+  watchThumbs(el);
+}
+$('stJobs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='jobsMore'){jobsShown+=10;renderJobs();return}
+  if(b.id==='jobsForeign'){skipForeign(b);return}
+  const row=b.closest('.job');if(!row)return;
+  if(b.dataset.assign)assignJob(row,b.dataset.assign);
+  else if('skip' in b.dataset)skipJob(row);
+});
+$('stJobs').addEventListener('change',e=>{const s=e.target.closest('select[data-any]');if(s&&s.value)assignJob(s.closest('.job'),s.value)});
+// Задача, слот и принтер: номера задач у двух принтеров могут совпасть.
+const jobKey=(row,extra)=>Object.assign({задача:row.dataset.job,слот:+row.dataset.slot},row.dataset.printer?{принтер:row.dataset.printer}:{},extra||{});
+const lockRow=(row,on)=>row.querySelectorAll('button').forEach(b=>b.disabled=on);
+async function assignJob(row,id){
+  lockRow(row,true);
+  const k=W.катушки.find(x=>x.id===id), name=k?spoolName(k):'';
+  const r=await stockDo('катушка_назначить',jobKey(row,{катушка:id}));
+  if(!r){if(row.isConnected)lockRow(row,false);return}
+  toast(r.учтено===false?`Печать записана на «${name}». Она была раньше точки отсчёта и остаток не меняет.`:`Списано ${gram(r.списание&&r.списание.г)} с «${name}»`);
+}
+// Пропустить все печати с пресетами не из Filament Lab. Второе нажатие подтверждает.
+async function skipForeign(b){
+  const list=jobList().filter(z=>z.код==='не_filament_lab');
+  if(!b.classList.contains('arm')){
+    b.classList.add('arm');b.textContent=`Нажмите ещё раз, чтобы пропустить ${list.length}`;
+    clearTimeout(skipForeign.h);skipForeign.h=setTimeout(()=>{if(b.isConnected)renderJobs()},4000);return;
+  }
+  clearTimeout(skipForeign.h);b.disabled=true;b.textContent='Пропускаю…';
+  let last=null;
+  for(const z of list){const r=await send('задача_пропустить',Object.assign({задача:z.задача,слот:+z.слот||0},z.принтер?{принтер:z.принтер}:{}));if(!r.ок){fail(r);break}last=r}
+  if(last)setStock(last.склад);else renderJobs();
+}
+async function skipJob(row){
+  lockRow(row,true);
+  if(!await stockDo('задача_пропустить',jobKey(row))&&row.isConnected)lockRow(row,false);
+}
+
+/* Миниатюры деталей: по запросу, когда строка видна, и один раз за сеанс. */
+const IMG=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+const thumbHtml=p=>p?`<span class="thumb" data-thumb="${esc(p)}"></span>`:'<span class="thumb"></span>';
+const thumbSeen='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){thumbSeen.unobserve(e.target);showThumb(e.target)}}),{rootMargin:'200px'}):null;
+function getThumb(p){
+  if(!thumbs.has(p))thumbs.set(p,send('склад_миниатюра',{путь:p}).then(r=>{const v=r.ок&&IMG.test(r.данные||'')?r.данные:null;thumbs.set(p,v);return v}));
+  return thumbs.get(p);
+}
+function putThumb(t,v,fade){const i=new Image();i.alt='';i.decoding='async';if(fade)i.onload=()=>i.classList.add('on');else i.className='on';i.src=v;t.replaceChildren(i)}
+async function showThumb(t){const v=await getThumb(t.dataset.thumb);if(v&&t.isConnected)putThumb(t,v,true)}
+function watchThumbs(el){
+  el.querySelectorAll('.thumb[data-thumb]').forEach(t=>{
+    const v=thumbs.get(t.dataset.thumb);
+    if(typeof v==='string')putThumb(t,v,false);
+    else if(v!==null)thumbSeen?thumbSeen.observe(t):showThumb(t);
+  });
+}
+
+/* Сетка катушек. */
+const STATES={work:'Не закончились',open:'Открытые',reserve:'В запасе',untracked:'Не учитываются',finished:'Закончились',all:'Все катушки'};
+const inState=(k,s)=>s==='all'||(s==='work'?k.состояние!=='закончилась':s==='open'?k.состояние==='открыта'
+  :s==='reserve'?k.состояние==='запас':s==='untracked'?k.состояние==='не_учитывать':k.состояние==='закончилась');
+const RANK={открыта:0,запас:1,не_учитывать:2,закончилась:3};
+const SORTS={low:'Кончается первым',name:'По названию',new:'Новые первыми'};
+const SORT_FN={
+  low:(a,b)=>(RANK[a.состояние]??4)-(RANK[b.состояние]??4)||(a.остаток_г??1e9)-(b.остаток_г??1e9)||spoolOrder.compare(a.пластик,b.пластик),
+  name:(a,b)=>spoolOrder.compare(a.пластик,b.пластик)||spoolOrder.compare(a.название_цвета||'',b.название_цвета||''),
+  new:(a,b)=>spoolOrder.compare(String(b.id),String(a.id)),
+};
+$('stState').innerHTML=Object.entries(STATES).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('stSort').innerHTML=Object.entries(SORTS).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('stMat').onchange=()=>{stockMat=$('stMat').value;renderGrid()};
+$('stState').onchange=()=>{stockState=$('stState').value;renderGrid()};
+$('stSort').onchange=()=>{stockSort=$('stSort').value;renderGrid()};
+$('stAdd').onclick=()=>openSheet('add');
+$('stGroup').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!!b.dataset.g===stockGroup)return;
+  stockGroup=!!b.dataset.g;if(S)(S.настройки=S.настройки||{}).склад_по_пластику=stockGroup;
+  send('настройка',{ключ:'склад_по_пластику',значение:stockGroup});renderGrid()};
+function renderGrid(){
+  const all=W.катушки, mats=[...new Set(all.map(matOf))].sort(spoolOrder.compare);
+  if(!mats.includes(stockMat))stockMat='';
+  $('stMat').innerHTML=['',...mats].map(m=>`<option value="${esc(m)}">${esc(m||'Все материалы')}</option>`).join('');
+  $('stMat').value=stockMat;$('stState').value=stockState;$('stSort').value=stockSort;
+  [$('stMat'),$('stState'),$('stSort')].forEach(dropRefresh);
+  $('stBar').hidden=!all.length;
+  if(!all.length){
+    const plastics=S?S.катушки.length:0;
+    $('stGrid').innerHTML=`<div class="glass st-empty" style="grid-column:1/-1"><h3>На складе нет катушек</h3>
+      <p>${plastics?'Заведите катушки, которые уже открыты, и панель будет следить за остатком после каждой печати.':'Добавьте катушку, и панель будет следить за остатком после каждой печати.'}</p>
+      <div class="btns"><button class="btn pri" id="stFirst">${plastics?'Завести открытые катушки':'Добавить катушку'}</button></div></div>`;
+    $('stFirst').onclick=()=>openSheet(plastics?'wizard':'add');
+    return;
+  }
+  const list=all.filter(k=>(!stockMat||matOf(k)===stockMat)&&inState(k,stockState)).sort(SORT_FN[stockSort]);
+  $('stCount').textContent=list.length===all.length?'':`Показано ${list.length} из ${all.length}`;
+  $('stGroup').querySelectorAll('button').forEach(b=>{const on=!!b.dataset.g===stockGroup;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  $('stGrid').classList.toggle('grouped',stockGroup&&!!list.length);
+  if(stockGroup&&list.length){$('stGrid').innerHTML=groupsHtml(list);animateFills($('stGrid'));return}
+  $('stGrid').innerHTML=list.map(k=>{
+    const gt=gramText(k), run=k.ожидаемо_г>0;
+    const sub=run?`Печатается, уйдёт ≈ ${gram(k.ожидаемо_г)}`:k.состояние==='запас'?'В запасе':k.название_цвета||'';
+    const c=calibFor(k.пластик), raw=k.состояние!=='закончилась'&&S&&!(c&&c.готово===c.всего);
+    return `<button class="tile fl-hover" data-spool="${esc(k.id)}">${spoolPic(k,96,'tile')}
+      <span class="gr ${gt.c}">${esc(gt.t)}</span><span class="nm">${esc(k.пластик)}</span>${sub?`<span class="sub${run?' run':''}">${esc(sub)}</span>`:''}${raw?'<span class="sub raw">Не откалибрована</span>':''}</button>`;
+  }).join('')||`<div class="glass empty" style="grid-column:1/-1">Нет катушек, которые подходят под фильтр. <button class="link" id="stReset">Показать все</button></div>`;
+  if($('stReset'))$('stReset').onclick=()=>{stockMat='';stockState='all';renderGrid()};
+  animateFills($('stGrid'));
+}
+// По пластику: одна карточка на пресет, катушки разных цветов рядом. Порядок — по первой
+// катушке группы в выбранной сортировке.
+function groupsHtml(list){
+  const groups=new Map();
+  list.forEach(k=>{const key=plasticKey(k.пластик);groups.set(key,(groups.get(key)||[]).concat(k))});
+  return [...groups.values()].map(g=>{
+    const name=g[0].пластик, c=calibFor(name), raw=S&&!(c&&c.готово===c.всего)&&g.some(k=>k.состояние!=='закончилась');
+    const sum=g.filter(counted).reduce((a,k)=>a+k.остаток_г,0);
+    return `<div class="group"><div class="group-head"><div><b>${esc(name)}</b><small>${esc(matOf(g[0]))}${raw?', не откалибрована':''}</small></div>${sum?`<span class="gr">${gram(sum)}</span>`:''}</div>
+      <div class="group-spools">${g.map(k=>{const gt=gramText(k);
+        return `<button class="gs fl-hover" data-spool="${esc(k.id)}">${spoolPic(k,64,'group')}<span class="gr ${gt.c}">${esc(gt.t)}</span>
+          <small>${esc(k.ожидаемо_г>0?'Печатается':k.состояние==='запас'?'В запасе':k.название_цвета||'')}</small></button>`}).join('')}
+        <button class="gs plus" data-add-plastic="${esc(name)}" aria-label="Добавить катушку другого цвета: ${esc(name)}">+ Цвет</button></div></div>`;
+  }).join('');
+}
+$('stGrid').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add-plastic]');if(a){openSheet('add',{plastic:a.dataset.addPlastic});return}
+  const t=e.target.closest('[data-spool]');if(t)openSheet('spool',{id:t.dataset.spool});
+});
+
+/* ── окно склада: карточка катушки, новая катушка, мастер ── */
+function openSheet(kind,o){
+  sheet=Object.assign({kind,from:document.activeElement},o||{});
+  $('sdlg').innerHTML='';renderSheet();
+  $('sveil').classList.add('show');
+  const first=[...$('sdlg').querySelectorAll('.drop-btn,input,.wz-ways button')].find(x=>x.offsetParent);(first||$('sx')).focus();
+}
+function closeSheet(){
+  if(!sheet)return;
+  const s=sheet;sheet=null;
+  $('sveil').classList.remove('show');$('sdlg').innerHTML='';
+  const back=s.from&&s.from.isConnected?s.from:s.id&&$('stGrid').querySelector(`[data-spool="${CSS.escape(s.id)}"]`);
+  if(back)back.focus();
+}
+$('sveil').addEventListener('mousedown',e=>{if(e.target===$('sveil'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&!e.defaultPrevented)closeSheet()});
+$('sdlg').addEventListener('click',e=>{if(e.target.closest('#sx,[data-close]'))closeSheet()});
+function renderSheet(){
+  if(!sheet)return;
+  if(sheet.kind==='spool')return sheetSpool();
+  if(sheet.kind==='add')return sheetAdd();
+  if(sheet.kind==='wizard')return sheetWizard();
+  if(sheet.kind==='printers')return sheetPrinters();
+}
+const X='<button type="button" class="dlg-x" id="sx" aria-label="Закрыть">×</button>';
+
+/* Карточка катушки. Голову и историю можно перерисовать, форму действия — нет:
+   событие от Orca не должно стирать то, что вводят. */
+function sheetSpool(){
+  const k=W.катушки.find(x=>x.id===sheet.id);
+  if(!k){closeSheet();return}
+  if(!$('scHead'))$('sdlg').innerHTML=X+'<div id="scHead"></div><form class="sc-form" id="scForm" hidden></form><div class="hist" id="scHist"></div>';
+  const c=calibFor(k.пластик), gt=gramText(k), pt=k.точка, ANCHOR={новая:'Новая',взвешена:'Взвешена',вручную:'Поправлена'};
+  const facts=[
+    ['Состояние',STATE_TEXT[k.состояние]+(k.состояние==='открыта'&&k.открыта?' '+day(k.открыта):k.состояние==='закончилась'&&k.закончилась?' '+day(k.закончилась):'')],
+    counted(k)&&pt?['Точка отсчёта',`${ANCHOR[pt.как]||'Задана'} ${day(pt.дата)}, ${gram(pt.остаток_г)}`]:null,
+    counted(k)&&k.списано_г?['Списано с тех пор',gram(k.списано_г)]:null,
+    ['Номинал',gram(k.номинал_г)],
+    ['Пустая бобина',gram(k.тара_эффективная_г)+(k.тара_г==null?' по таблице':'')],
+    k.цена!=null?['Цена',money(k.цена)]:null,
+    k.заметка?['Заметка',k.заметка]:null,
+  ].filter(Boolean);
+  const B=(act,text,pri)=>`<button type="button" class="btn sm${pri?' pri':''}" data-act="${act}">${text}</button>`;
+  const acts={
+    открыта:B('weigh','Взвесить',1)+B('fix','Поправить остаток')+B('finish','Закончилась')+B('untrack','Не учитывать'),
+    запас:B('open','Открыть катушку',1)+B('finish','Закончилась'),
+    не_учитывать:B('weigh','Взвесить',1)+B('since','Знаю дату вскрытия')+B('finish','Закончилась'),
+    закончилась:k.тара_г==null?B('tare','Взвесить пустую бобину'):'',
+  }[k.состояние]||'';
+  $('scHead').innerHTML=`<div class="sc-head">
+    <div class="sc-pic"><span class="fl-hover">${spoolPic(k,160,'sheet')}</span>
+      <span class="gr ${gt.c}">${esc(gt.t)}</span>${counted(k)?`<small>из ${gram(k.номинал_г)}</small>`:''}</div>
+    <div class="sc-info"><h4 id="sdlgTitle">${esc(k.пластик)}</h4>${k.название_цвета?`<div class="note" style="margin:0">${esc(k.название_цвета)}</div>`:''}
+      <div class="sc-calib"><span class="${c&&c.готово===c.всего?'full':''}">${calibText(c)}</span>${c?'<button type="button" class="link" id="scCalib">Открыть калибровку</button>':''}</div>
+      ${k.ожидаемо_г>0?`<div class="calcline" style="color:var(--acc-text)">Сейчас печатается, уйдёт ≈ ${gram(k.ожидаемо_г)}</div>`:''}
+      ${k.расчётный_г!=null&&k.расчётный_г<0?`<div class="calcline" style="color:var(--warn)">По расчёту ушло на ${gram(-k.расчётный_г)} больше, чем было. Взвесьте катушку, чтобы уточнить остаток.</div>`:''}
+      <div class="facts">${facts.map(([a,b])=>`<div><span>${esc(a)}</span>${esc(b)}</div>`).join('')}</div>
+      <div class="btns">${acts}${B('edit','Изменить')}</div></div></div>
+    <p class="err" id="scErr"></p>`;
+  $('scHead').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>spoolAction(k.id,b.dataset.act));
+  if($('scCalib'))$('scCalib').onclick=()=>openCalibration(k.пластик);
+  $('scHist').innerHTML=histHtml(k);
+  if($('histMore'))$('histMore').onclick=()=>{histShown+=30;$('scHist').innerHTML=histHtml(k);watchThumbs($('scHist'))};
+  watchThumbs($('scHist'));
+  animateFills($('scHead'));
+}
+function histHtml(k){
+  if(!Array.isArray(W.списания))return '';
+  const rows=W.списания.filter(w=>w.катушка===k.id).map(w=>({w,d:w.дата}))
+    .concat([...(k.точки_ранее||[]),k.точка].filter(Boolean).map(p=>({p,d:p.дата})))
+    .sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  if(!rows.length)return '<h5>История</h5><div class="note">Списаний пока нет. Они появятся после синхронизации с принтером.</div>';
+  const pin='<span class="anchor-mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></span>';
+  const TEXT={новая:'Новая катушка',взвешена:'Взвешена',вручную:'Остаток поправлен'};
+  return '<h5>История</h5>'+rows.slice(0,histShown).map(({w,p})=>{
+    if(p)return `<div class="hrow">${pin}<div><b>${esc(TEXT[p.как]||'Точка отсчёта')}</b><small>${esc(moment(p.дата))}</small></div><span class="gr">${gram(p.остаток_г)}</span></div>`;
+    const st=w.статус==='completed'||!w.статус?'':w.статус==='cancelled'?'Отменена':'Прервана';
+    const cost=k.цена&&k.номинал_г&&!w.без_учёта?money(w.г*k.цена/k.номинал_г):'';
+    return `<div class="hrow">${thumbHtml(w.миниатюра)}<div><b>${esc(fileName(w.файл)||'Задача '+w.задача)}</b>
+      <small>${esc(moment(w.дата))}</small>${st?`<small>${st}</small>`:''}${w.вручную?'<small>Назначено вручную</small>':''}</div>
+      <span class="gr">−${gram(w.г)}${cost?`<small>${cost}</small>`:''}</span></div>`;
+  }).join('')+(rows.length>histShown?`<button type="button" class="btn sm more" id="histMore">Показать ещё</button>`:'');
+}
+// Формы действий в карточке катушки.
+function spoolAction(id,act){
+  const k=W.катушки.find(x=>x.id===id), f=$('scForm');
+  if(act==='open')return run('катушка_открыть',{катушка:id},'Катушка открыта');
+  const num=(fid,label,val,ph)=>`<label>${label}<input type="number" id="${fid}" min="0" step="1" inputmode="decimal" ${val!=null?`value="${esc(val)}"`:''} ${ph?`placeholder="${esc(ph)}"`:''}></label>`;
+  const txt=(fid,label,val,ph)=>`<label class="grow">${label}<input type="text" id="${fid}" value="${esc(val||'')}" ${ph?`placeholder="${esc(ph)}"`:''}></label>`;
+  const save=(t)=>`<div class="btns"><button class="btn pri" type="submit">${t}</button><button class="btn" type="button" data-cancel>Отмена</button></div>`;
+  const FORMS={
+    weigh:()=>`<h5>Взвесить катушку</h5><p>Положите катушку с пластиком на весы. Остаток равен весу без пустой бобины.</p>
+      <div class="fields">${num('fGross','Вес с катушкой, г')}${num('fTare','Пустая бобина, г',k.тара_эффективная_г)}</div>
+      <div class="calcline" id="fCalc"></div>${save('Сохранить вес')}`,
+    fix:()=>`<h5>Поправить остаток</h5><p>Введите, сколько пластика осталось. Дальше панель будет считать от этого числа.</p>
+      <div class="fields">${num('fLeft','Остаток, г',k.остаток_г!=null?Math.round(k.остаток_г):null)}</div>${save('Сохранить остаток')}`,
+    finish:()=>`<h5>Катушка закончилась</h5><p>Взвесьте пустую бобину, и панель запомнит её вес для следующих катушек этого производителя. Поле можно оставить пустым.</p>
+      <div class="fields">${num('fEmpty','Пустая бобина, г',null,String(k.тара_эффективная_г))}</div>${save('Отметить пустой')}`,
+    tare:()=>`<h5>Взвесить пустую бобину</h5><p>Панель запомнит её вес для следующих катушек этого производителя.</p>
+      <div class="fields">${num('fEmpty','Пустая бобина, г')}</div>${save('Сохранить вес бобины')}`,
+    untrack:()=>`<h5>Не учитывать остаток</h5><p>Катушка останется на складе без остатка. Чтобы вернуть учёт, взвесьте её.</p>${save('Не учитывать')}`,
+    since:()=>`<h5>Знаю дату вскрытия</h5><p>Остаток равен номиналу минус всё, что принтер напечатал этим пластиком с этой даты.</p>
+      <div class="fields"><label>Дата вскрытия<input type="date" id="fSince" max="${isoDay()}" value="${esc(String(k.открыта||'').slice(0,10))}"></label></div>${save('Посчитать остаток')}`,
+    edit:()=>`<h5>Изменить катушку</h5>
+      <div class="fields">${txt('fName','Пластик',k.пластик)}</div>
+      <div class="fields"><label>Цвет<input type="color" id="fColor" value="${esc(k.цвет||'#808080')}"></label>${txt('fColorName','Название цвета',k.название_цвета,'белый')}</div>
+      <div class="fields">${num('fNominal','Номинал, г',k.номинал_г)}${num('fTareOwn','Пустая бобина, г',k.тара_г,String(tareFor(k.пластик)))}${num('fPrice','Цена, ₽',k.цена)}</div>
+      <div class="fields">${txt('fNote','Заметка',k.заметка)}</div>${save('Сохранить изменения')}`,
+  };
+  f.dataset.act=act;f.hidden=false;f.innerHTML=FORMS[act]();
+  f.querySelector('[data-cancel]').onclick=()=>{f.hidden=true;f.innerHTML='';$('scErr').textContent=''};
+  const calc=()=>{const g=parseFloat($('fGross').value), t=parseFloat($('fTare').value);
+    $('fCalc').innerHTML=isNaN(g)||isNaN(t)?'':`Остаток ≈ <b>${gram(Math.max(0,g-t))}</b>`};
+  if(act==='weigh'){$('fGross').oninput=$('fTare').oninput=calc}
+  f.onsubmit=e=>{e.preventDefault();
+    const v=x=>$(x).value.trim();
+    if(act==='weigh'){const ex={катушка:id,брутто_г:v('fGross')};if(+v('fTare')!==k.тара_эффективная_г)ex.тара_г=v('fTare');
+      return run('катушка_взвесить',ex,'Вес сохранён')}
+    if(act==='fix')return run('катушка_остаток',{катушка:id,остаток_г:v('fLeft')},'Остаток сохранён');
+    if(act==='finish'||act==='tare')return run('катушка_закончилась',{катушка:id,пустая_г:v('fEmpty')},act==='tare'?'Вес бобины сохранён':'Катушка отмечена пустой');
+    if(act==='untrack')return run('катушка_не_учитывать',{катушка:id},'Остаток больше не считается');
+    if(act==='since')return run('катушка_с_даты',{катушка:id,дата:v('fSince')},'Остаток посчитан');
+    if(act==='edit')return run('катушка_изменить',{катушка:id,пластик:v('fName'),цвет:$('fColor').value.toUpperCase(),название_цвета:v('fColorName'),
+      номинал_г:v('fNominal'),тара_г:v('fTareOwn'),цена:v('fPrice'),заметка:v('fNote')},'Изменения сохранены');
+  };
+  (f.querySelector('input')||f.querySelector('[type=submit]')).focus();
+  async function run(action,extra,ok){
+    const b=f.querySelector('[type=submit]');if(b)b.disabled=true;
+    const r=await stockDo(action,extra,$('scErr'));
+    if(b)b.disabled=false;
+    if(!r)return;
+    f.hidden=true;f.innerHTML='';toast(ok);
+  }
+}
+
+/* Новая катушка. */
+const WAYS={новая:'Новая, полная',запас:'В запасе',взвесить:'Открыта, взвешу',с_даты:'Открыта, знаю дату',не_учитывать:'Не учитывать'};
+function sheetAdd(){
+  const names=S?sortedSpools().map(c=>c.имя):[];
+  const pick=sheet.plastic||names[0]||'';
+  $('sdlg').innerHTML=X+`<form id="adForm" style="display:grid;gap:16px"><h4 id="sdlgTitle">Новая катушка</h4>
+    <div class="fields">
+      ${names.length?`<div class="combo-field" style="flex:1 1 260px"><span id="adPlLabel">Пластик</span><select id="adPlastic" data-drop aria-labelledby="adPlLabel">
+        ${names.map(n=>`<option${n===pick?' selected':''}>${esc(n)}</option>`).join('')}<option value="">Другой пластик</option></select></div>`:''}
+      <label id="adOwnWrap" style="flex:1 1 260px"${names.length?' hidden':''}>Название пластика<input type="text" id="adOwn" placeholder="Brand PETG"></label></div>
+    <div class="ad-colour"><div class="ad-colour-f">
+      <span class="lbl" id="adSwLabel">Цвет</span>
+      <div class="swatches" id="adSw" role="group" aria-labelledby="adSwLabel"></div>
+      <div class="fields"><label>Свой цвет<input type="color" id="adColor" value="#808080"></label>
+        <label>HEX<input type="text" id="adHex" value="#808080" maxlength="7" spellcheck="false" autocomplete="off"></label>
+        <label class="grow">Название цвета<input type="text" id="adColorName" placeholder="белый"></label></div></div>
+      <div class="ad-prev fl-hover" id="adPrev" aria-hidden="true"></div></div>
+    <div class="fields"><label>Номинал, г<input type="number" id="adNominal" value="1000" min="10" step="1"></label><label>Цена, ₽<input type="number" id="adPrice" min="0" step="1"></label></div>
+    <div class="combo-field"><span>Остаток</span><div class="wz-ways" id="adWay" role="group" aria-label="Остаток">${Object.entries(WAYS).map(([v,t])=>
+      `<button type="button" data-way="${v}" aria-pressed="${v==='новая'}">${t}</button>`).join('')}</div></div>
+    <div class="fields" id="adGrossWrap" hidden><label>Вес с катушкой, г<input type="number" id="adGross" min="1" step="1"></label><span class="note" id="adTare" style="margin:0 0 12px"></span></div>
+    <div class="fields" id="adDateWrap" hidden><label>Дата вскрытия<input type="date" id="adDate" max="${isoDay()}"></label></div>
+    <label class="chk" id="adReplaceWrap" hidden><input type="checkbox" id="adReplace"><span id="adReplaceText"></span></label>
+    <p class="err" id="adErr"></p>
+    <div class="btns"><button class="btn pri" type="submit">Добавить катушку</button><button class="btn" type="button" data-close>Отмена</button></div></form>`;
+  if($('adPlastic'))dropEnhance($('adPlastic'));
+  let way='новая';
+  const plastic=()=>$('adPlastic')&&$('adPlastic').value?$('adPlastic').value:$('adOwn').value.trim();
+  // Цвет: образцы из пресета и со склада, свой цвет, HEX и название; рядом живой рисунок.
+  const HEX=/^#?([0-9a-f]{6})$/i;
+  const setColour=(hex,name)=>{const m=HEX.exec(hex||'');if(!m)return;hex='#'+m[1].toUpperCase();
+    $('adColor').value=hex.toLowerCase();if(document.activeElement!==$('adHex'))$('adHex').value=hex;
+    if(name!=null)$('adColorName').value=name;
+    $('adSw').querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hex===hex&&(name==null||b.dataset.name===name))));
+    preview()};
+  const preview=()=>{const hex=$('adColor').value, pl=plastic()||'Пластик';
+    $('adPrev').innerHTML=FS?FS.drawSpool({name:pl,material:matOf({пластик:pl}),colors:[hex],maker:pl,size:120,seed:'add',
+      state:way==='не_учитывать'?'untracked':'normal',title:pl}):`<span class="spool-dot" style="--c:${esc(hex)};width:96px;height:96px"></span>`};
+  const swatches=()=>{
+    const c=calibFor(plastic()), seen=new Set(), list=[];
+    const add=(hex,name,from)=>{const m=HEX.exec(hex||'');if(!m)return;const h='#'+m[1].toUpperCase(), key=h+'|'+lower(name);
+      if(seen.has(key)||list.length>=12)return;seen.add(key);list.push({h,name:name||'',from})};
+    (c?presetColours(c):[]).forEach(h=>add(h,'','Цвет из пресета'));
+    W.катушки.slice().sort((a,b)=>spoolOrder.compare(String(b.id),String(a.id))).forEach(k=>add(k.цвет,k.название_цвета,k.пластик));
+    $('adSw').innerHTML=list.map(x=>{const t=(x.name||x.h)+', '+x.from;
+      return `<button type="button" class="sw" data-hex="${x.h}" data-name="${esc(x.name)}" style="--c:${x.h}" aria-pressed="false" aria-label="${esc(t)}" title="${esc(t)}"></button>`}).join('')
+      ||'<span class="note" style="margin:0">Недавних цветов пока нет.</span>';
+  };
+  $('adSw').onclick=e=>{const b=e.target.closest('.sw');if(b)setColour(b.dataset.hex,b.dataset.name)};
+  $('adColor').oninput=()=>setColour($('adColor').value);
+  $('adHex').oninput=()=>setColour($('adHex').value);
+  $('adHex').onblur=()=>{$('adHex').value=$('adColor').value.toUpperCase()};
+  let shownFor=null;
+  const update=()=>{
+    if($('adPlastic'))$('adOwnWrap').hidden=!!$('adPlastic').value;
+    // Новый пластик: образцы заново, цвет из пресета, если такого пластика на складе ещё нет.
+    if(shownFor!==plastic()){shownFor=plastic();swatches();
+      const c=calibFor(plastic()), own=c&&presetColours(c)[0];
+      if(own&&!stockOf(plastic()).some(live))setColour(own,'');else setColour($('adColor').value)}
+    else preview();
+    $('adGrossWrap').hidden=way!=='взвесить';$('adDateWrap').hidden=way!=='с_даты';
+    $('adTare').textContent=`Пустая бобина по таблице: ${gram(tareFor(plastic()))}`;
+    const old=W.катушки.find(k=>k.состояние==='открыта'&&samePlastic(k.пластик,plastic()));
+    $('adReplaceWrap').hidden=!old||way==='запас';
+    if(old){$('adReplace').value=old.id;$('adReplaceText').textContent=`Заменяет катушку «${spoolName(old)}»: она закончилась`}
+  };
+  $('adWay').onclick=e=>{const b=e.target.closest('[data-way]');if(!b)return;way=b.dataset.way;
+    $('adWay').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()};
+  if($('adPlastic'))$('adPlastic').onchange=update;
+  $('adOwn').oninput=update;update();
+  $('adForm').onsubmit=async e=>{e.preventDefault();
+    const b=$('adForm').querySelector('[type=submit]');b.disabled=true;
+    const ex={пластик:plastic(),цвет:$('adColor').value.toUpperCase(),название_цвета:$('adColorName').value.trim(),номинал_г:$('adNominal').value,цена:$('adPrice').value};
+    if(way==='запас')ex.запас=true;else ex.учёт=way;
+    if(way==='взвесить')ex.брутто_г=$('adGross').value;
+    if(way==='с_даты')ex.дата=$('adDate').value;
+    if(!$('adReplaceWrap').hidden&&$('adReplace').checked)ex.заменяет=$('adReplace').value;
+    const r=await stockDo('катушка_добавить',ex,$('adErr'));
+    b.disabled=false;if(!r)return;
+    toast('Катушка добавлена');
+    // Заменённая катушка закончилась: предложить взвесить пустую бобину, чтобы узнать тару.
+    if(r.пустая_бобина){openSheet('spool',{id:r.пустая_бобина});spoolAction(r.пустая_бобина,'tare')}
+    else closeSheet();
+  };
+}
+
+/* Мастер первого запуска: катушки, которые уже открыты. Для каждого пластика из
+   калибровки — один из трёх путей: взвесить, посчитать с даты вскрытия, не учитывать. */
+const WZ={взвесить:'Взвесить',с_даты:'Знаю дату вскрытия',не_учитывать:'Не учитывать',нет:'Не заводить'};
+function sheetWizard(){
+  const list=plasticsWithout();
+  $('sdlg').innerHTML=X+`<form id="wzForm" style="display:grid;gap:16px"><h4 id="sdlgTitle">Катушки, которые уже открыты</h4>
+    <p class="note" style="margin:0">Выберите для каждого пластика, как узнать остаток. Взвешивание точнее всего: ошибка около 15 г.</p>
+    <div class="wz">${list.map((c,i)=>`<div class="wz-row" data-i="${i}">
+      <div class="wz-head">${presetSpool(c,32,'wz')}<b>${esc(c.имя)}</b></div>
+      <div class="wz-ways" role="group" aria-label="${esc(c.имя)}">${Object.entries(WZ).map(([v,t])=>`<button type="button" data-way="${v}" aria-pressed="${v==='нет'}">${t}</button>`).join('')}</div>
+      <div class="fields" hidden>
+        <label data-for="взвесить">Вес с катушкой, г<input type="number" data-f="брутто" min="1" step="1" placeholder="${tareFor(c.имя)+600}"></label>
+        <label data-for="с_даты">Дата вскрытия<input type="date" data-f="дата" max="${isoDay()}"></label>
+        <label>Цвет<input type="color" data-f="цвет" value="#808080"></label>
+        <label style="flex:1 1 140px">Название цвета<input type="text" data-f="название" placeholder="белый"></label>
+      </div><p class="err"></p></div>`).join('')}</div>
+    ${list.length?'':'<div class="note">Все пластики из калибровки уже на складе.</div>'}
+    <p class="note" style="margin:0" id="wzHint"></p>
+    <div class="btns"><button class="btn pri" type="submit" id="wzGo" disabled>Завести катушки</button><button class="btn" type="button" data-close>Отмена</button>
+      <button class="link" type="button" id="wzOther">Добавить другую катушку</button></div></form>`;
+  const rows=[...$('sdlg').querySelectorAll('.wz-row')];
+  const wayOf=row=>row.querySelector('[aria-pressed=true]').dataset.way;
+  const update=()=>{
+    rows.forEach(row=>{const w=wayOf(row), f=row.querySelector('.fields');f.hidden=w==='нет';
+      f.querySelectorAll('[data-for]').forEach(l=>l.hidden=l.dataset.for!==w)});
+    $('wzGo').disabled=!rows.some(r=>wayOf(r)!=='нет');
+    $('wzHint').textContent=rows.some(r=>wayOf(r)==='с_даты')&&!canSync()
+      ?'Чтобы посчитать остаток с даты, подключите принтер с Klipper и Moonraker: расход берётся из истории печати.':'';
+  };
+  $('sdlg').querySelector('.wz').addEventListener('click',e=>{const b=e.target.closest('[data-way]');if(!b)return;
+    b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()});
+  $('wzOther').onclick=()=>openSheet('add');
+  update();
+  $('wzForm').onsubmit=async e=>{e.preventDefault();
+    $('wzGo').disabled=true;
+    // Для подсчёта с даты нужна история принтера: сначала синхронизация.
+    if(rows.some(r=>wayOf(r)==='с_даты')&&canSync()&&!W.синхронизация)await sync(true);
+    let added=0, failed=0;
+    for(const row of rows){
+      const w=wayOf(row);if(w==='нет'||row.dataset.done)continue;
+      const c=list[+row.dataset.i], val=f=>row.querySelector(`[data-f=${f}]`).value.trim();
+      const ex={пластик:c.имя,учёт:w,цвет:val('цвет').toUpperCase(),название_цвета:val('название')};
+      if(w==='взвесить')ex.брутто_г=val('брутто');
+      if(w==='с_даты')ex.дата=val('дата');
+      const r=await stockDo('катушка_добавить',ex,row.querySelector('.err'));
+      if(!sheet||sheet.kind!=='wizard')return;
+      if(r){added++;row.dataset.done='1';row.querySelector('.wz-ways').innerHTML='<span class="wz-done">Заведена</span>';row.querySelector('.fields').hidden=true}
+      else failed++;
+    }
+    if(added)toast(`Заведено ${added} ${plural(added,'катушка','катушки','катушек')}`);
+    if(!failed)closeSheet();else $('wzGo').disabled=false;
+  };
+}
+
+/* Принтеры: список, выбор, добавление и правка. Перерисовывается только список:
+   форма, которую заполняют, остаётся. */
+const PTEXT={moonraker:'Панель читает историю печати по этому адресу и списывает пластик сама.',
+  нет:'Принтер не подключён к панели. Когда вы отправите плиту из Orca, задание появится в списке «Ожидают подтверждения». Пластик спишется, когда вы отметите, чем закончилась печать.'};
+function sheetPrinters(){
+  if(!$('prRows')){
+    $('sdlg').innerHTML=X+`<h4 id="sdlgTitle">Принтеры</h4>
+      <p class="note" style="margin:0">Принтер с Klipper и Moonraker сам сообщает, что напечатано. С другими принтерами панель берёт задания из Orca и списывает пластик после вашего подтверждения.</p>
+      <div id="prRows"></div><p class="err" id="prSheetErr"></p>
+      <form class="sc-form" id="prEditForm" hidden></form>
+      <div class="btns" id="prAddWrap"><button type="button" class="btn" id="prAddBtn">Добавить принтер</button></div>`;
+    $('prAddBtn').onclick=()=>printerForm(null);
+    if(sheet.add)printerForm(null);
+  }
+  const list=W.принтеры||[];
+  $('prRows').innerHTML=list.map(p=>`<div class="prow"><button type="button" class="pick-p" data-pick="${esc(p.id)}" aria-pressed="${!!p.активный}">
+      <i aria-hidden="true"></i><span><b>${esc(p.имя)}</b><small>${esc(PTYPE[p.тип]||p.тип)}${p.тип==='moonraker'&&p.адрес?', '+esc(hostOf(p.адрес)):''}${p.профиль?', '+esc(p.профиль):''}</small></span></button>
+      <button type="button" class="btn sm" data-edit="${esc(p.id)}">Изменить</button></div>`).join('')
+    ||'<div class="note">Принтеров пока нет.</div>';
+  $('prRows').querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{
+    if(b.getAttribute('aria-pressed')==='true')return;
+    const r=await stockDo('склад_принтер',{принтер:b.dataset.pick,активный:true},$('prSheetErr'));
+    if(r){offline=null;toast(`Выбран принтер «${printerName(b.dataset.pick)}»`);if(canSync())sync(true)}
+  });
+  $('prRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>printerForm(list.find(p=>p.id===b.dataset.edit)));
+}
+function printerForm(p){
+  const f=$('prEditForm');let type=p?p.тип:'moonraker';
+  $('prAddWrap').hidden=true;f.hidden=false;
+  f.innerHTML=`<h5>${p?'Изменить принтер':'Новый принтер'}</h5>
+    <div class="fields"><label class="grow">Название<input type="text" id="pfName" value="${esc(p?p.имя:'')}" placeholder="Принтер в мастерской" required></label></div>
+    <div class="combo-field"><span>Подключение</span><div class="wz-ways" id="pfType" role="group" aria-label="Подключение">${Object.entries(PTYPE).map(([v,t])=>
+      `<button type="button" data-type="${v}" aria-pressed="${v===type}">${t}</button>`).join('')}</div></div>
+    <div class="fields" id="pfAddrWrap"><label class="grow">Адрес Moonraker<input type="text" id="pfAddr" value="${esc(p&&p.адрес||'')}" placeholder="http://printer.local" autocomplete="off"></label></div>
+    <div class="fields"><label class="grow">Профиль принтера в Orca<input type="text" id="pfProfile" value="${esc(p&&p.профиль||'')}" placeholder="${esc(S&&S.принтер||'')}" autocomplete="off"></label></div>
+    <p class="note" style="margin:0">По профилю плита из Orca находит свой принтер. Если принтер один, поле можно не заполнять: профиль запомнится с первой плиты.</p>
+    <p id="pfText"></p><p class="err" id="pfErr"></p>
+    <div class="btns"><button class="btn pri" type="submit">Сохранить принтер</button><button class="btn" type="button" id="pfCancel">Отмена</button></div>`;
+  const update=()=>{$('pfAddrWrap').hidden=type!=='moonraker';$('pfText').textContent=PTEXT[type];
+    $('pfType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)))};
+  $('pfType').onclick=e=>{const b=e.target.closest('[data-type]');if(b){type=b.dataset.type;update()}};
+  $('pfCancel').onclick=()=>{f.hidden=true;f.innerHTML='';$('prAddWrap').hidden=false};
+  update();$('pfName').focus();
+  f.onsubmit=async e=>{e.preventDefault();
+    const b=f.querySelector('[type=submit]');b.disabled=true;
+    const ex={имя:$('pfName').value.trim(),тип:type};
+    if(p)ex.принтер=p.id;  // не «id»: он занят номером запроса
+    if(type==='moonraker')ex.адрес=$('pfAddr').value.trim();
+    if(p||$('pfProfile').value.trim())ex.профиль=$('pfProfile').value.trim();
+    const r=await stockDo('склад_принтер',ex,$('pfErr'));
+    b.disabled=false;if(!r)return;
+    f.hidden=true;f.innerHTML='';$('prAddWrap').hidden=false;offline=null;
+    toast(p?'Принтер сохранён':'Принтер добавлен');
+    if(canSync())sync(false);
+  };
+}
+
 let hostInfo={};
 function diag(){
   $('diagText').textContent=JSON.stringify({хост:hostInfo,пути:S&&S.пути,базы_известны:S&&S.базы_известны,беды:S&&S.беды,ошибки:log.slice(0,3)},null,1);
@@ -815,8 +1924,14 @@ function diag(){
   S=r.состояние; hostInfo=r.хост||{};
   if(THEMES.includes((S.настройки||{}).тема)){theme=S.настройки.тема;applyTheme()}
 
+  stockGroup=!!(S.настройки||{}).склад_по_пластику;
+  setTab((S.настройки||{}).вкладка==='stock'?'stock':'calib',false);
   followOrcaSpool(r.выбор);
   renderAll(); check();
+  const st=await send('склад');
+  if(st.ок)setStock(st.склад);
+  else{stockFailed=st.ошибка||'Склад не прочитан.';renderStock()}
+  if(tab==='stock')autoSync();
 })();
 </script>
 </body>
