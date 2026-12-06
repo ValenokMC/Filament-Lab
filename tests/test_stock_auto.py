@@ -595,3 +595,36 @@ def test_full_history_maps_every_filament_lab_slot_and_nothing_else(tmp_path):
     s.д['последняя_задача'] = None
     s.синхронизировать(ADDRESS, printer.get)
     assert (len(s.д['списания']), len(s.д['задачи_без_катушки'])) == (written, unmatched)
+
+
+# ── списания в виде для страницы ─────────────────────────────────────────────
+
+def test_view_lists_write_offs_newest_first(tmp_path):
+    s = stock.Склад(str(tmp_path))
+    spool = s.создать(B_PETG, дата='2000-01-01')
+    s.синхронизировать(ADDRESS, Printer().get)
+    view = s.вид()['списания']
+    assert len(view) == len(s.д['списания']) > 5
+    dates = [w['дата'] for w in view]
+    assert dates == sorted(dates, reverse=True)
+    assert {w['задача'] for w in view} == {w['задача'] for w in s.д['списания']}
+    first = view[0]
+    assert first['катушка'] == spool['id']
+    assert {'задача', 'слот', 'катушка', 'г', 'дата', 'файл', 'статус', 'миниатюра'} <= set(first)
+    # Same date: the higher job number and slot come first.
+    s.д['списания'] = [dict(first, задача='000010', слот=0), dict(first, задача='000011', слот=0),
+                       dict(first, задача='000011', слот=1)]
+    assert [(w['задача'], w['слот']) for w in s.вид()['списания']] == [('000011', 1), ('000011', 0), ('000010', 0)]
+
+
+def test_view_caps_write_offs_at_the_last_thousand(tmp_path):
+    s = stock.Склад(str(tmp_path))
+    spool = s.создать(B_PETG, дата='2000-01-01')
+    base = {'слот': 0, 'катушка': spool['id'], 'г': 1.0, 'файл': 'm.gcode', 'статус': 'completed', 'миниатюра': None}
+    s.д['списания'] = [dict(base, задача='{:06X}'.format(n),
+                            дата=stock._склад_время(1_700_000_000 + n * 60)) for n in range(1, 1201)]
+    view = s.вид()['списания']
+    assert len(view) == 1000
+    assert view[0]['задача'] == '0004B0' and view[-1]['задача'] == '0000C9'     # 1200 … 201
+    assert len(s.д['списания']) == 1200                     # the file keeps everything
+    assert s.остаток(s.вид()['катушки'][0])['списано_г'] == 1200.0
