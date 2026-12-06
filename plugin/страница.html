@@ -165,6 +165,7 @@ body tr:hover td{background:none}
 .bar .trk{background:var(--card2);border-radius:9px}
 .bar.me span:first-child{color:var(--fg);font-weight:600}
 .note{font-size:13px;color:var(--muted);margin-top:8px}
+h5 .when{margin-left:8px;font-weight:400}
 .msg{display:flex;gap:8px;font-size:14px;margin:8px 0;align-items:flex-start}
 .msg::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;margin-top:8px;background:var(--muted)}
 .msg.хорошо::before{background:var(--ok)}.msg.внимание::before{background:var(--warn)}.msg.плохо::before{background:var(--bad)}
@@ -256,7 +257,7 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
   <aside class="glass f"><h2>Катушки</h2>
     <div class="spool-filter"><select id="spoolFilter" data-drop aria-label="Фильтр по материалу"></select></div>
     <div id="spools"></div><nav id="spoolPages" aria-label="Страницы списка катушек"></nav>
-    <button class="spool new" id="add">+ Новая катушка</button></aside>
+    <button class="spool new" id="add">Добавить катушку</button></aside>
   <dialog id="removeDialog" class="glass" aria-labelledby="removeTitle">
     <form class="dlg" method="dialog">
       <h4 id="removeTitle">Удалить катушку?</h4>
@@ -281,9 +282,9 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
     <section class="glass card" id="nozzleCard"><h2 style="margin-left:0">Другие сопла</h2>
       <table id="nozzles"></table><div class="note" id="nozzleNote"></div>
       <div class="btns" id="nozzleBtn"></div></section>
-    <section class="glass card"><h2 style="margin-left:0">Сейчас выбрано в Orca</h2>
-      <div id="check"><div class="note">Проверяю…</div></div></section>
-    <section class="glass card"><h2 style="margin-left:0">Макс. расход, мм³/с</h2><div id="bars"></div></section>
+    <section class="glass card"><h2 style="margin-left:0">Выбрано в Orca</h2>
+      <div id="check"><div class="note">Проверка…</div></div></section>
+    <section class="glass card"><h2 style="margin-left:0">Максимальный расход, мм³/с</h2><div id="bars"></div></section>
   </div>
 
   <footer><details id="diag"><summary>Диагностика</summary><pre id="diagText"></pre></details></footer>
@@ -300,7 +301,7 @@ body pre{background:none;color:var(--muted);white-space:pre-wrap;overflow-wrap:a
       <ul class="combo-list" id="vendorList" role="listbox" aria-label="Производители" hidden></ul></div></div>
   <label>Название с этикетки<input type="text" id="nName" placeholder="Matte PLA" required></label>
   <div class="note" id="nPreview"></div>
-  <div class="btns"><button class="btn pri" type="submit">Завести</button><button class="btn" type="button" id="nCancel">Отмена</button></div>
+  <div class="btns"><button class="btn pri" type="submit">Добавить</button><button class="btn" type="button" id="nCancel">Отмена</button></div>
 </form></div>
 <div class="toast glass" id="toast"></div>
 
@@ -404,10 +405,10 @@ const wait=new Map(), log=[];
 
 function send(действие, extra){
   return new Promise(res=>{
-    if(!HOST){res({ок:false,ошибка:'Страница открыта без Orca и без dev_server.py — данных нет.'});return}
+    if(!HOST){res({ок:false,ошибка:'Панель открыта вне Orca, данных нет.'});return}
     const id=++seq; wait.set(id,res); HOST.postMessage(Object.assign({id,действие},extra||{}));
     // Срок большой: Orca может показать окно разрешения, и ответ придёт после него.
-    setTimeout(()=>{if(wait.has(id)){wait.delete(id);res({ок:false,ошибка:'Нет ответа на «'+действие+'»'})}},180000);
+    setTimeout(()=>{if(wait.has(id)){wait.delete(id);res({ок:false,ошибка:'Orca не ответила за три минуты. Повторите действие.'})}},180000);
   });
 }
 if(HOST) HOST.onMessage(d=>{
@@ -465,9 +466,10 @@ const tests=k=>S.материалы[k.материал].тесты;
 const test=()=>{const k=spool();return k&&tests(k).find(t=>t.ключ===tst)};
 const nextKey=k=>tests(k).find(t=>!t.необязательный&&(!k.значения[t.ключ]||k.значения[t.ключ].статус==='ошибка'))?.ключ;
 const fmt=(v,d)=>Number(v).toFixed(d);
-function fail(r){ if(r.след) log.unshift(r.след); banner(r.ошибка||'Не получилось','bad'); diag() }
+function fail(r){ if(r.след) log.unshift(r.след); banner(r.ошибка||'Действие не выполнено. Подробности в разделе «Диагностика».','bad'); diag() }
 
 /* ── список, шапка, дорожка ── */
+const STATUS={'замер':'Измерено','вручную':'Задано вручную','ошибка':'Ошибка замера'};
 const perPage=8;
 let spoolPage=0, spoolMaterial='', removeTarget=null;
 const spoolOrder=new Intl.Collator('ru',{numeric:true,sensitivity:'base'});
@@ -512,10 +514,10 @@ function renderSpools(){
       <button class="spool" data-n="${esc(k.имя)}" aria-pressed="${k.имя===sel}" title="${esc(k.имя)}">
         ${materialBadge(k.материал)}
         <span class="spool-info"><b>${esc(k.имя)}</b>
-        <small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Готово':k.готово+' из '+k.всего}</small></span>
+        <small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span>
       </button>
       <button class="spool-remove" data-n="${esc(k.имя)}" aria-label="Удалить ${esc(k.имя)}" title="Удалить катушку">${trashIcon}</button>
-    </div>`).join('')||`<div class="note" style="padding:8px">${S.катушки.length?'Катушки не найдены.':'Пока ни одной катушки.'}</div>`;
+    </div>`).join('')||`<div class="note" style="padding:8px">${S.катушки.length?'Нет катушек из этого материала.':'Катушек пока нет.'}</div>`;
   $('spoolPages').innerHTML=pages>1?`<div class="spool-pages">
     <button class="btn" id="pagePrev" aria-label="Предыдущая страница" ${spoolPage===0?'disabled':''}>‹</button>
     <span>${from+1}–${Math.min(from+perPage,results.length)} из ${results.length}</span>
@@ -530,7 +532,7 @@ $('spools').onclick=e=>{
   if(!button)return;
   if(button.classList.contains('spool-remove')){
     removeTarget=button.dataset.n;
-    $('removeText').textContent=`«${removeTarget}» исчезнет из списка. Замеры и пресеты сохранятся в архиве.`;
+    $('removeText').textContent=`Катушка «${removeTarget}» пропадёт из списка. Замеры и пресеты останутся в архиве плагина.`;
     $('removeDialog').showModal();
     return;
   }
@@ -551,27 +553,27 @@ $('doRemove').onclick=async()=>{
 };
 function renderAll(){
   if(!S) return;
-  $('printer').textContent=S.принтер||'принтер не задан';
+  $('printer').textContent=S.принтер||'Принтер не выбран';
   if(!sel||!spool()) sel=(sortedSpools().find(k=>!spoolMaterial||k.материал===spoolMaterial)||sortedSpools()[0])?.имя??null;
   const k=spool();
   if(k&&(!tst||!test())) tst=nextKey(k)||tests(k)[0].ключ;
   renderSpools();
-  if(!k){$('content').innerHTML='<div class="glass empty">Заведи первую катушку — кнопка слева.</div>';$('preset').innerHTML='';$('home').textContent='';$('bars').innerHTML='';$('extraTests').hidden=true;return}
+  if(!k){$('content').innerHTML='<div class="glass empty">Катушек пока нет. Добавьте первую кнопкой «Добавить катушку».</div>';$('preset').innerHTML='';$('home').textContent='';$('bars').innerHTML='';$('extraTests').hidden=true;return}
   const T=tests(k), nk=nextKey(k), сушка=k.сушка||{};
   const extra=T.filter(t=>t.необязательный);
   $('content').innerHTML=`
     <section class="glass hero">${materialBadge(k.материал)}
-      <div><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушить: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
-      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего}</b><i style="--k:${k.готово/k.всего}"></i></div></section>
+      <div><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
+      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div></section>
     <section class="chain" style="margin-top:16px">${T.filter(t=>!t.необязательный).map(t=>{const v=k.значения[t.ключ];return `<button class="glass step${t.ключ===tst?' on':''}" data-k="${esc(t.ключ)}">
-      ${v?`<span class="st ${esc(v.статус)}" title="${esc(v.статус)}"></span>`:(t.ключ===nk?'<span class="next">дальше</span>':'<span class="st"></span>')}
-      <div class="n">тест ${t.номер}</div><div class="t">${esc(t.название)}</div>
+      ${v?`<span class="st ${esc(v.статус)}" title="${esc(STATUS[v.статус]||v.статус)}"></span>`:(t.ключ===nk?'<span class="next">Следующий</span>':'<span class="st"></span>')}
+      <div class="n">Тест ${t.номер}</div><div class="t">${esc(t.название)}</div>
       <div class="v">${v?esc(v.текст):'—'} <small>${v&&v.статус!=='ошибка'?esc(t.единица):''}</small></div></button>`}).join('')}</section>
     <section class="glass work" style="margin-top:16px" id="work" tabindex="-1"></section>`;
   $('extraTests').hidden=!extra.length;
   $('extraItems').innerHTML=extra.map(t=>{
         const v=k.значения[t.ключ];
-        const status=v?({'замер':'Измерен','вручную':'Задан вручную','ошибка':'Ошибка замера'}[v.статус]||'Сохранён'):'Нет замера';
+        const status=v?(STATUS[v.статус]||'Сохранено'):'Нет замера';
         const result=v&&v.статус!=='ошибка'?`${esc(v.текст)} ${esc(t.единица)}`:'—';
         return `<button class="extra-test" data-k="${esc(t.ключ)}" aria-pressed="${t.ключ===tst}" aria-controls="work">
           <span><strong>${esc(t.название)}</strong><small>${status}</small></span>
@@ -585,15 +587,15 @@ function renderAll(){
     renderAll();
     $('work').focus({preventScroll:!matchMedia('(max-width:1180px)').matches});
   });
-  $('preset').innerHTML='<tr><th></th><th>заводское</th><th>твоё</th></tr>'+T.map(t=>{const f=t.поля[0];
+  $('preset').innerHTML='<tr><th></th><th>База</th><th>Пресет</th></tr>'+T.map(t=>{const f=t.поля[0];
     return `<tr><td>${esc(t.название)}</td><td>${esc(k.база_поля[f]??'—')}</td><td><b>${esc(k.поля[f]??'—')}</b></td></tr>`}).join('');
   $('home').textContent=(k.дом==='пользовательский'
-    ?'Эта катушка заведена до плагина: после замера Orca нужно перезапустить.'
-    :'Orca подхватывает изменения сразу, без перезапуска.')+' Замеры сделаны на сопле '+S.сопло+'.';
+    ?'Пресет создан до плагина, поэтому после замера Orca нужно перезапустить.'
+    :'Orca применяет изменения сразу.')+' Замеры сделаны на сопле '+S.сопло+' мм.';
   renderNozzles(k,T);
   const mv=S.катушки.filter(x=>x.поля.filament_max_volumetric_speed).map(x=>[x,parseFloat(x.поля.filament_max_volumetric_speed)]).sort((a,b)=>b[1]-a[1]);
   const mx=Math.max(25,...mv.map(x=>x[1]));
-  $('bars').innerHTML=mv.map(([x,v])=>`<div class="bar${x===k?' me':''}"><span title="${esc(x.имя)}">${esc(x.имя)}</span><span class="trk"><i style="width:${v/mx*100}%"></i></span><span>${v.toFixed(1)}</span></div>`).join('')||'<div class="note">Пока нет замеров.</div>';
+  $('bars').innerHTML=mv.map(([x,v])=>`<div class="bar${x===k?' me':''}"><span title="${esc(x.имя)}">${esc(x.имя)}</span><span class="trk"><i style="width:${v/mx*100}%"></i></span><span>${v.toFixed(1)}</span></div>`).join('')||'<div class="note">Замеров расхода пока нет.</div>';
   renderWork(); diag();
 }
 
@@ -606,8 +608,8 @@ function renderNozzles(k,T){
   $('nozzles').innerHTML=rows.length?'<tr><th></th>'+ns.map(n=>`<th>${esc(n)}</th>`).join('')+'</tr>'
     +rows.map(t=>`<tr><td>${esc(t.название)}</td>${ns.map(n=>`<td>${esc((k.сопла[n]||{})[t.поля[0]]??'—')}</td>`).join('')}</tr>`).join(''):'';
   $('nozzleNote').textContent=rows.length
-    ?'Это оценка, а не замер. Остальные значения перенесены с сопла '+S.сопло+'. После смены сопла проверь выбранный профиль пластика в Orca.'
-    :'Появятся после тестов «Pressure Advance» и «Макс. расход».';
+    ?'Оценка по замерам на сопле '+S.сопло+' мм. Остальные параметры перенесены без изменений. После смены сопла проверьте профиль пластика в Orca.'
+    :'Оценка появится после тестов «Pressure Advance» и «Макс. расход».';
   $('nozzleBtn').innerHTML=k.варианты_есть?'':'<button class="btn" id="mkNozzles">Создать пресеты под сопла</button>';
   if($('mkNozzles'))$('mkNozzles').onclick=async()=>done(await send('сопла',{катушки:[k.имя]}));
 }
@@ -621,34 +623,34 @@ function renderWork(){
   let input='';
   if(t.ввод==='прямое'&&p.шаг){ const dec=Math.abs(p.шаг)<0.01?3:(Math.abs(p.шаг)<1?2:0);
     input=`<div class="pick">${range(p.старт,p.конец,Math.abs(p.шаг)).map(x=>`<button data-v="${x}">${fmt(x,dec)}</button>`).join('')}</div>
-      <div class="row"><span class="note" style="margin:0">или своё число</span><input type="number" id="num" step="${Math.abs(p.шаг)/(dec?5:1)}"></div>`;
+      <div class="row"><span class="note" style="margin:0">Другое значение</span><input type="number" id="num" step="${Math.abs(p.шаг)/(dec?5:1)}"></div>`;
   } else if(t.ввод==='сдвиг'){
     input=`<div class="pick">${range(-p.предел,p.предел,p.шаг).map(x=>`<button data-v="${x}">${x>0?'+':x<0?'−':''}${Math.abs(x).toFixed(2)}</button>`).join('')}</div>`
-      +(canRepeat?`<label class="chk"><input type="checkbox" id="rep" ${repeat?'checked':''}><span>Это повторная печать: поправка прибавится к уже найденному потоку. Сними галочку, если исправляешь прошлый ввод.</span></label>`:'');
+      +(canRepeat?`<label class="chk"><input type="checkbox" id="rep" ${repeat?'checked':''}><span>Это повторная печать. Поправка прибавится к уже найденному потоку. Снимите отметку, если исправляете прошлый ввод.</span></label>`:'');
   } else {
     const max=t.ввод==='высота_непрерывно'?Math.ceil((p.конец-p.старт)/p.шаг_на_мм)+2:t.ввод==='таблица'?p.таблица[p.таблица.length-1][0]:0;
     input=`<div class="row"><input type="number" id="num" step="${t.ввод==='размер'?0.01:0.1}" placeholder="${t.ввод==='размер'?'100.03':'0.0'}"><span class="note" style="margin:0">мм</span>
       ${max?`<input type="range" id="rng" min="0" max="${max}" step="0.1" value="0">`:''}</div>`;
   }
   const печать=плита
-    ?`<p>Плита уже настроена под этот пластик. Она откроется во вкладке «Подготовка» — там нажми «Нарезать», потом «Печать».</p>`
-    :`<p>Открой в Orca <b>«Калибровка → Откат»</b> и введи значения для этой катушки.</p>
-      <p>Начало: <b>${esc(p.старт?.toLocaleString('ru-RU')??'—')} мм</b> · Конец: <b>${esc(p.конец?.toLocaleString('ru-RU')??'—')} мм</b> · Шаг: <b>${esc(p.шаг?.toLocaleString('ru-RU')??'—')} мм</b></p>
-      <p>Нарежь башню в Orca. После печати введи ниже высоту первого участка без нитей.</p>`;
+    ?`<p>Плита настроена под этот пластик и откроется во вкладке «Подготовка». Нажмите там «Нарезать», затем «Печать».</p>`
+    :`<p>Откройте в Orca <b>«Калибровка → Откат»</b> и введите эти значения.</p>
+      <p>Начало: <b>${esc(p.старт?.toLocaleString('ru-RU')??'—')} мм</b><br>Конец: <b>${esc(p.конец?.toLocaleString('ru-RU')??'—')} мм</b><br>Шаг: <b>${esc(p.шаг?.toLocaleString('ru-RU')??'—')} мм</b></p>
+      <p>Нарежьте и напечатайте башню. Затем введите высоту первого участка без нитей.</p>`;
   $('work').innerHTML=`
     <h4>${esc(t.название)}</h4>
-    <div class="stage"><div class="num">1</div><div><h5>Печать${t.время?` <span class="note">· ${esc(t.время)}</span>`:''}</h5>${печать}
+    <div class="stage"><div class="num">1</div><div><h5>Печать${t.время?` <span class="note when">${esc(t.время)}</span>`:''}</h5>${печать}
       <div class="btns">${плита?`<button class="btn ${v?'':'pri'}" id="open">Загрузить плиту</button>`:'<button class="btn" id="selectSpool">Выбрать катушку в Orca</button>'}
         <span class="done" id="was">${was?'Плита загружена':''}</span></div>
     </div></div>
-    <div class="stage"><div class="num">2</div><div><h5>Смотрим</h5><p>${esc(t.смотреть||t.вопрос)}</p>
+    <div class="stage"><div class="num">2</div><div><h5>Оценка результата</h5><p>${esc(t.смотреть||t.вопрос)}</p>
       <details class="note"><summary>Подробнее</summary>${esc(t.подсказка)}</details>
-      ${t.не_выверено?'<p style="color:var(--warn)">Шкала этого теста ещё не выверена на живой печати.</p>':''}</div></div>
+      ${t.не_выверено?'<p style="color:var(--warn)">Шкала этого теста ещё не проверена на реальной печати.</p>':''}</div></div>
     <div class="stage"><div class="num">3</div><div><h5>${esc(t.вопрос)}</h5>${input}
       <div class="calc" id="calc"><div class="big" id="res">${v?esc(v.текст)+' '+(v.статус!=='ошибка'?esc(t.единица):''):'—'}</div>
-        <div class="why" id="why">${v?esc(v.пояснение||''):'пока стоит заводское значение'}</div></div>
-      <div class="btns"><button class="btn pri" id="save" disabled>Сохранить</button>
-        ${v?'<button class="btn" id="clear">Стереть замер</button>':''}</div></div></div>`;
+        <div class="why" id="why">${v?esc(v.пояснение||''):'Сейчас в пресете базовое значение'}</div></div>
+      <div class="btns"><button class="btn pri" id="save" disabled>Сохранить замер</button>
+        ${v?'<button class="btn" id="clear">Удалить замер</button>':''}</div></div></div>`;
   const setDraft=(x,from)=>{draft=(x===''||x==null||isNaN(x))?null:+x;
     document.querySelectorAll('#work .pick button').forEach(b=>b.classList.toggle('on',draft!=null&&Math.abs(+b.dataset.v-draft)<1e-9));
     const n=$('num'), r=$('rng'); if(n&&from!=='num')n.value=draft??''; if(r&&from!=='rng'&&draft!=null)r.value=draft; preview()};
@@ -669,7 +671,7 @@ function renderWork(){
   if($('open'))$('open').onclick=async()=>{const key=sel+'|'+tst, r=await send('плита',{катушка:sel,тест:tst,открыть:true});
     if(!r.ок)return fail(r);
     if(r.открыто===true){loaded[key]=true; if($('was'))$('was').textContent='Плита загружена'}
-    else banner('Не получилось загрузить плиту в окно Orca'+(r.открыто?': '+r.открыто:'')+'. Открой файл через «Файл → Открыть проект»: '+r.путь,'warn')};
+    else banner('Плиту не удалось открыть в Orca'+(r.открыто?': '+r.открыто:'')+'. Откройте её через «Файл → Открыть проект»: '+r.путь,'warn')};
   if(draft!=null) setDraft(draft);
 }
 let pv=0;
@@ -693,14 +695,14 @@ async function save(){
 function done(r,advance){
   if(!r.ок)return fail(r);
   S=r.состояние; draft=null; repeat=true;
-  const p=r.пресет||{}; toast(p.сообщение||'Готово');
+  const p=r.пресет||{}; toast(p.сообщение||'Сохранено');
   if(p.катушка){
     sel=p.катушка;spoolMaterial='';
     spoolPage=Math.max(0,Math.floor(sortedSpools().findIndex(k=>k.имя===sel)/perPage));
   }
-  if(p.дом==='пользовательский')banner('Сохранено. Эта катушка заведена до плагина — перезапусти Orca, прежде чем печатать следующий тест.','warn');
-  else if(p.перечитано===true)banner('Сохранено. Orca уже видит новое значение.');
-  else if(p.перечитано)banner('Сохранено, но Orca не перечитала пресет: '+p.перечитано+' Перезапусти Orca.','warn');
+  if(p.дом==='пользовательский')banner('Замер сохранён. Пресет создан до плагина, поэтому перед следующим тестом перезапустите Orca.','warn');
+  else if(p.перечитано===true)banner('Замер сохранён, Orca уже использует новое значение.');
+  else if(p.перечитано)banner('Замер сохранён, но Orca не перечитала пресет: '+p.перечитано+' Перезапустите Orca.','warn');
   else $('banner').classList.remove('show');
   if(advance&&!test()?.необязательный){const k=spool(), n=k&&nextKey(k); if(n)tst=n}
   smooth(renderAll);
@@ -715,7 +717,7 @@ async function check(){
   const request=++checkRequest;
   const r=await send('выбор');
   if(request!==checkRequest)return;
-  if(!r.ок){$('check').innerHTML=`<div class="note">${esc(r.ошибка||'Недоступно')}</div>`;return}
+  if(!r.ок){$('check').innerHTML=`<div class="note">${esc(r.ошибка||'Orca не ответила')}</div>`;return}
   if(followOrcaSpool(r.выбор))renderAll();
   $('check').innerHTML=`<div class="note" style="margin:0 0 6px">${esc(r.выбор.принтер||'')}<br>${esc(r.выбор.процесс||'')}</div>`
     +(r.замечания.map(m=>`<div class="msg ${esc(m.уровень)}">${esc(m.текст)}</div>`).join('')||'<div class="note">Замечаний нет.</div>');
@@ -733,14 +735,14 @@ async function loadBases(){
   if(!r.ок){$('nBaseInfo').textContent=r.ошибка;return}
   $('nBase').innerHTML=r.базы.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
   $('dlg').querySelector('[type=submit]').disabled=!r.базы.length;
-  $('nBaseInfo').textContent=r.базы.length?'Профиль выбран автоматически. При необходимости его можно изменить.':'Нет совместимых профилей этого материала. Добавь такой профиль в Orca.';
+  $('nBaseInfo').textContent=r.базы.length?'Подобран подходящий профиль, его можно заменить.':'В Orca нет профиля для этого материала. Добавьте его в Orca и откройте это окно снова.';
 }
 $('nMat').onchange=loadBases;
 $('add').onclick=()=>{ if(!S)return;
   $('nMat').innerHTML=(S.порядок||Object.keys(S.материалы)).map(m=>`<option>${esc(m)}</option>`).join('');
   vendors.items=(S.производители||[]).slice();vendorOpen(false);
   $('nVendor').value='';$('nName').value='';$('nPreview').textContent='';$('nPreview').style.color='';$('veil').classList.add('show');$('nVendor').focus();loadBases()};
-const nPrev=()=>{$('nPreview').style.color='';$('nPreview').textContent=($('nVendor').value||$('nName').value)?'В Orca пластик будет называться «'+($('nVendor').value+' '+$('nName').value).trim()+'»':''};
+const nPrev=()=>{$('nPreview').style.color='';$('nPreview').textContent=($('nVendor').value||$('nName').value)?'Имя пресета в Orca: «'+($('nVendor').value+' '+$('nName').value).trim()+'»':''};
 $('nVendor').oninput=$('nName').oninput=nPrev;
 
 /* Производитель: свой список вместо <datalist>. Можно выбрать из списка или
