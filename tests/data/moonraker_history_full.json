@@ -1,0 +1,6378 @@
+{
+ "_note": "Full Moonraker history (185 jobs, two pages) from a real printer, anonymised: plastic and brand names, file names and thumbnail paths replaced; host, user and UUIDs removed.",
+ "result": {
+  "count": 185,
+  "jobs": [
+   {
+    "job_id": "0000B9",
+    "filename": "model-0000B9.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796585677.8213851,
+    "end_time": 1796590413.0156555,
+    "filament_used": 8471.160940014204,
+    "print_duration": 4242.694852565008,
+    "total_duration": 4735.3038235500135,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Matte PLA",
+     "filament_total": 8443.71,
+     "filament_weights": [
+      25.39
+     ],
+     "filament_weight_total": 25.39,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1215,
+       "relative_path": ".thumbs/model-0000B9-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4853,
+       "relative_path": ".thumbs/model-0000B9-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B8",
+    "filename": "model-0000B8.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796564073.1484418,
+    "end_time": 1796575930.315622,
+    "filament_used": 27276.1510900867,
+    "print_duration": 11619.412726832998,
+    "total_duration": 11857.416824196,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand Q Rapid PETG",
+     "filament_total": 27249.51,
+     "filament_weights": [
+      81.93
+     ],
+     "filament_weight_total": 81.93,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1420,
+       "relative_path": ".thumbs/model-0000B8-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6491,
+       "relative_path": ".thumbs/model-0000B8-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B7",
+    "filename": "model-0000B7.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796540111.7900069,
+    "end_time": 1796559591.9753764,
+    "filament_used": 48598.62544003023,
+    "print_duration": 19243.081978551003,
+    "total_duration": 19480.078245414,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand Q Rapid PETG",
+     "filament_total": 48571.99,
+     "filament_weights": [
+      146.04
+     ],
+     "filament_weight_total": 146.04,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1419,
+       "relative_path": ".thumbs/model-0000B7-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 7728,
+       "relative_path": ".thumbs/model-0000B7-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B6",
+    "filename": "model-0000B6.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796505077.913419,
+    "end_time": 1796525686.0626252,
+    "filament_used": 48959.56010002601,
+    "print_duration": 20375.020454174002,
+    "total_duration": 20608.105198035002,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand Q Rapid PETG",
+     "filament_total": 48932.93,
+     "filament_weights": [
+      147.12
+     ],
+     "filament_weight_total": 147.12,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1440,
+       "relative_path": ".thumbs/model-0000B6-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 7759,
+       "relative_path": ".thumbs/model-0000B6-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B5",
+    "filename": "model-0000B5.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796418814.3655083,
+    "end_time": 1796429702.93285,
+    "filament_used": 26330.81674007407,
+    "print_duration": 10723.57689757197,
+    "total_duration": 10888.670336150972,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand Q Rapid PETG",
+     "filament_total": 26304.17,
+     "filament_weights": [
+      79.09
+     ],
+     "filament_weight_total": 79.09,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1417,
+       "relative_path": ".thumbs/model-0000B5-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6501,
+       "relative_path": ".thumbs/model-0000B5-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B4",
+    "filename": "model-0000B4.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796398552.9784782,
+    "end_time": 1796418770.9263227,
+    "filament_used": 48402.16899002254,
+    "print_duration": 19929.45571912802,
+    "total_duration": 20217.823650974024,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand Q Rapid PETG",
+     "filament_total": 48375.53,
+     "filament_weights": [
+      145.45
+     ],
+     "filament_weight_total": 145.45,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1413,
+       "relative_path": ".thumbs/model-0000B4-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5059,
+       "relative_path": ".thumbs/model-0000B4-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B3",
+    "filename": "model-0000B3.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796150228.2606175,
+    "end_time": 1796169136.2025037,
+    "filament_used": 48058.78864997255,
+    "print_duration": 18664.806047733,
+    "total_duration": 18907.990734807,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand R PETG",
+     "filament_total": 48031.55,
+     "filament_weights": [
+      144.41
+     ],
+     "filament_weight_total": 144.41,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1434,
+       "relative_path": ".thumbs/model-0000B3-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5022,
+       "relative_path": ".thumbs/model-0000B3-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B2",
+    "filename": "model-0000B2.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1796135792.0894227,
+    "end_time": 1796139645.4074612,
+    "filament_used": 8157.2813100012245,
+    "print_duration": 3618.652493809,
+    "total_duration": 3853.425790837,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand R PETG",
+     "filament_total": 8130.03,
+     "filament_weights": [
+      24.44
+     ],
+     "filament_weight_total": 24.44,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 783,
+       "relative_path": ".thumbs/model-0000B2-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2464,
+       "relative_path": ".thumbs/model-0000B2-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B1",
+    "filename": "model-0000B1.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1795121165.5794702,
+    "end_time": 1795123220.0044198,
+    "filament_used": 6626.220620000101,
+    "print_duration": 1852.4315899659996,
+    "total_duration": 2054.6245129790004,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand R PETG",
+     "filament_total": 6598.97,
+     "filament_weights": [
+      19.84
+     ],
+     "filament_weight_total": 19.84,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 997,
+       "relative_path": ".thumbs/model-0000B1-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2065,
+       "relative_path": ".thumbs/model-0000B1-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000B0",
+    "filename": "model-0000B0.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1795120391.7575917,
+    "end_time": 1795120622.5557854,
+    "filament_used": 34.84999999999991,
+    "print_duration": 1.0021679579986085,
+    "total_duration": 230.77341740099837,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand R PETG",
+     "filament_total": 5952.22,
+     "filament_weights": [
+      17.9
+     ],
+     "filament_weight_total": 17.9,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 997,
+       "relative_path": ".thumbs/model-0000B0-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2065,
+       "relative_path": ".thumbs/model-0000B0-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AF",
+    "filename": "model-0000AF.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1795108145.7969182,
+    "end_time": 1795109183.9293172,
+    "filament_used": 2004.9867499998993,
+    "print_duration": 803.3338954239999,
+    "total_duration": 1038.3489257859999,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand R PETG",
+     "filament_total": 1977.74,
+     "filament_weights": [
+      5.95
+     ],
+     "filament_weight_total": 5.95,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1030,
+       "relative_path": ".thumbs/model-0000AF-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2013,
+       "relative_path": ".thumbs/model-0000AF-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AE",
+    "filename": "model-0000AE.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794945559.8840423,
+    "end_time": 1794951074.575923,
+    "filament_used": 9736.543999999105,
+    "print_duration": 5293.061063607,
+    "total_duration": 5514.738386546,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Matte PLA",
+     "filament_total": 9709.09,
+     "filament_weights": [
+      29.19
+     ],
+     "filament_weight_total": 29.19,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 913,
+       "relative_path": ".thumbs/model-0000AE-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3598,
+       "relative_path": ".thumbs/model-0000AE-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AD",
+    "filename": "model-0000AD.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794856721.2323382,
+    "end_time": 1794869683.9577653,
+    "filament_used": 36724.13637976459,
+    "print_duration": 12719.556636189984,
+    "total_duration": 12962.53820014,
+    "metadata": {
+     "filament_name": "[\"Brand Q PETG @ECC\", \"_local/kalibrovka/Brand P Rapid PETG\"]",
+     "filament_total": 36697.09,
+     "filament_weights": [
+      0.0,
+      112.1
+     ],
+     "filament_weight_total": 112.1,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1285,
+       "relative_path": ".thumbs/model-0000AD-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6721,
+       "relative_path": ".thumbs/model-0000AD-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AC",
+    "filename": "model-0000AC.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794836706.5296156,
+    "end_time": 1794849670.112908,
+    "filament_used": 36724.13637995512,
+    "print_duration": 12719.595487565006,
+    "total_duration": 12963.63611334798,
+    "metadata": {
+     "filament_name": "[\"Brand Q PETG @ECC\", \"_local/kalibrovka/Brand P Rapid PETG\"]",
+     "filament_total": 36697.09,
+     "filament_weights": [
+      0.0,
+      112.1
+     ],
+     "filament_weight_total": 112.1,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1285,
+       "relative_path": ".thumbs/model-0000AC-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6721,
+       "relative_path": ".thumbs/model-0000AC-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AB",
+    "filename": "model-0000AB.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794686626.7280507,
+    "end_time": 1794713117.6660206,
+    "filament_used": 74096.8493598922,
+    "print_duration": 26281.32982974,
+    "total_duration": 26490.806065255998,
+    "metadata": {
+     "filament_name": "[\"Brand Q PETG @ECC\", \"_local/kalibrovka/Brand P Rapid PETG\"]",
+     "filament_total": 74069.8,
+     "filament_weights": [
+      0.0,
+      226.26
+     ],
+     "filament_weight_total": 226.26,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1631,
+       "relative_path": ".thumbs/model-0000AB-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 8963,
+       "relative_path": ".thumbs/model-0000AB-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000AA",
+    "filename": "model-0000AA.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794682645.4566338,
+    "end_time": 1794686111.2493908,
+    "filament_used": 13317.382060000902,
+    "print_duration": 3227.9157181640003,
+    "total_duration": 3465.7335594860015,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 16562.81,
+     "filament_weights": [
+      50.59
+     ],
+     "filament_weight_total": 50.59,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1665,
+       "relative_path": ".thumbs/model-0000AA-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2659,
+       "relative_path": ".thumbs/model-0000AA-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A9",
+    "filename": "model-0000A9.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794674363.1128352,
+    "end_time": 1794676835.4608862,
+    "filament_used": 3932.727839999794,
+    "print_duration": 2253.7656111159995,
+    "total_duration": 2472.5108587619998,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 3905.68,
+     "filament_weights": [
+      11.93
+     ],
+     "filament_weight_total": 11.93,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 744,
+       "relative_path": ".thumbs/model-0000A9-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1071,
+       "relative_path": ".thumbs/model-0000A9-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A8",
+    "filename": "model-0000A8.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794672298.859915,
+    "end_time": 1794673007.7066603,
+    "filament_used": 1254.6116899995213,
+    "print_duration": 490.173372192,
+    "total_duration": 709.0039698380006,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 1227.56,
+     "filament_weights": [
+      3.75
+     ],
+     "filament_weight_total": 3.75,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 939,
+       "relative_path": ".thumbs/model-0000A8-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1089,
+       "relative_path": ".thumbs/model-0000A8-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A7",
+    "filename": "model-0000A7.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794669536.3826153,
+    "end_time": 1794671871.276084,
+    "filament_used": 5172.5248299993755,
+    "print_duration": 2105.1922572539997,
+    "total_duration": 2335.042442196999,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 5145.48,
+     "filament_weights": [
+      15.72
+     ],
+     "filament_weight_total": 15.72,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1388,
+       "relative_path": ".thumbs/model-0000A7-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3059,
+       "relative_path": ".thumbs/model-0000A7-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A6",
+    "filename": "model-0000A6.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794665434.4619164,
+    "end_time": 1794668713.6098826,
+    "filament_used": 3693.6966300000668,
+    "print_duration": 3033.953626321,
+    "total_duration": 3279.270564605,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 3666.65,
+     "filament_weights": [
+      11.2
+     ],
+     "filament_weight_total": 11.2,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1483,
+       "relative_path": ".thumbs/model-0000A6-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5552,
+       "relative_path": ".thumbs/model-0000A6-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A5",
+    "filename": "model-0000A5.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1794662034.2583592,
+    "end_time": 1794662245.4259603,
+    "filament_used": 63.679329999997435,
+    "print_duration": 31.33666930599975,
+    "total_duration": 211.1549218500004,
+    "metadata": {
+     "filament_name": "_local/kalibrovka/Brand P Rapid PETG",
+     "filament_total": 3666.65,
+     "filament_weights": [
+      11.2
+     ],
+     "filament_weight_total": 11.2,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1483,
+       "relative_path": ".thumbs/model-0000A5-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5552,
+       "relative_path": ".thumbs/model-0000A5-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A4",
+    "filename": "model-0000A4.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794660106.5028677,
+    "end_time": 1794661393.379171,
+    "filament_used": 1220.2307099999623,
+    "print_duration": 510.74024515999963,
+    "total_duration": 1286.8545500310001,
+    "metadata": {
+     "filament_name": "Brand S PLA",
+     "filament_total": 3890.5,
+     "filament_weights": [
+      11.7
+     ],
+     "filament_weight_total": 11.7,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1505,
+       "relative_path": ".thumbs/model-0000A4-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4907,
+       "relative_path": ".thumbs/model-0000A4-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A3",
+    "filename": "model-0000A3.gcode",
+    "exists": true,
+    "status": "klippy_shutdown",
+    "start_time": 1794643204.0350153,
+    "end_time": 1794649566.977917,
+    "filament_used": 16505.020860373275,
+    "print_duration": 6142.90166642901,
+    "total_duration": 6362.913248908939,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand S PLA\"]",
+     "filament_total": 35636.56,
+     "filament_weights": [
+      0.0,
+      107.14
+     ],
+     "filament_weight_total": 107.14,
+     "filament_type": "[\"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1285,
+       "relative_path": ".thumbs/model-0000A3-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6721,
+       "relative_path": ".thumbs/model-0000A3-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A2",
+    "filename": "model-0000A2.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794574725.438531,
+    "end_time": 1794600995.955653,
+    "filament_used": 72062.24051031761,
+    "print_duration": 26056.700949091,
+    "total_duration": 26270.81501915201,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand S PLA\"]",
+     "filament_total": 72034.9,
+     "filament_weights": [
+      0.0,
+      216.58
+     ],
+     "filament_weight_total": 216.58,
+     "filament_type": "[\"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1631,
+       "relative_path": ".thumbs/model-0000A2-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 8963,
+       "relative_path": ".thumbs/model-0000A2-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A1",
+    "filename": "model-0000A1.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1794559527.3737385,
+    "end_time": 1794572305.148087,
+    "filament_used": 35663.900939940766,
+    "print_duration": 12568.572816785017,
+    "total_duration": 12777.616462926031,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand S PLA\"]",
+     "filament_total": 35636.56,
+     "filament_weights": [
+      0.0,
+      107.14
+     ],
+     "filament_weight_total": 107.14,
+     "filament_type": "[\"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1285,
+       "relative_path": ".thumbs/model-0000A1-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6721,
+       "relative_path": ".thumbs/model-0000A1-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "0000A0",
+    "filename": "model-0000A0.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1794503457.8382277,
+    "end_time": 1794529671.513101,
+    "filament_used": 72062.24056968273,
+    "print_duration": 26057.72137842502,
+    "total_duration": 26213.812440292037,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand S PLA\"]",
+     "filament_total": 72034.9,
+     "filament_weights": [
+      0.0,
+      216.58
+     ],
+     "filament_weight_total": 216.58,
+     "filament_type": "[\"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1631,
+       "relative_path": ".thumbs/model-0000A0-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 8963,
+       "relative_path": ".thumbs/model-0000A0-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009F",
+    "filename": "model-00009F.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794503171.8419056,
+    "end_time": 1794503399.7152553,
+    "filament_used": 34.84999999997672,
+    "print_duration": 1.2603552920045331,
+    "total_duration": 227.98650273296516,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand S PLA\"]",
+     "filament_total": 75398.24,
+     "filament_weights": [
+      0.0,
+      226.69
+     ],
+     "filament_weight_total": 226.69,
+     "filament_type": "[\"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1631,
+       "relative_path": ".thumbs/model-00009F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 8963,
+       "relative_path": ".thumbs/model-00009F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009E",
+    "filename": "model-00009E.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794484914.9130368,
+    "end_time": 1794494500.5748026,
+    "filament_used": 20737.755059443123,
+    "print_duration": 9417.529042699025,
+    "total_duration": 9585.543768861971,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 20711.11,
+     "filament_weights": [
+      62.27
+     ],
+     "filament_weight_total": 62.27,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1198,
+       "relative_path": ".thumbs/model-00009E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4169,
+       "relative_path": ".thumbs/model-00009E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009D",
+    "filename": "model-00009D.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794484066.1228056,
+    "end_time": 1794484844.6473231,
+    "filament_used": 613.6143499992904,
+    "print_duration": 572.268772231997,
+    "total_duration": 778.4837875799858,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 20711.11,
+     "filament_weights": [
+      62.27
+     ],
+     "filament_weight_total": 62.27,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1198,
+       "relative_path": ".thumbs/model-00009D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4169,
+       "relative_path": ".thumbs/model-00009D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009C",
+    "filename": "model-00009C.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794466265.8021007,
+    "end_time": 1794483649.0455382,
+    "filament_used": 56537.05440027913,
+    "print_duration": 17146.41462025902,
+    "total_duration": 17383.32738974702,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 56510.41,
+     "filament_weights": [
+      169.9
+     ],
+     "filament_weight_total": 169.9,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1520,
+       "relative_path": ".thumbs/model-00009C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4736,
+       "relative_path": ".thumbs/model-00009C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009B",
+    "filename": "model-00009B.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794417618.069078,
+    "end_time": 1794433522.7671263,
+    "filament_used": 38811.64388977882,
+    "print_duration": 15675.575387099001,
+    "total_duration": 15904.685723542003,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 38785.0,
+     "filament_weights": [
+      116.61
+     ],
+     "filament_weight_total": 116.61,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-00009B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4855,
+       "relative_path": ".thumbs/model-00009B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00009A",
+    "filename": "model-00009A.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794407132.8023527,
+    "end_time": 1794416498.0382276,
+    "filament_used": 21809.67628983187,
+    "print_duration": 9143.172891734983,
+    "total_duration": 9365.215376381995,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 21783.03,
+     "filament_weights": [
+      65.49
+     ],
+     "filament_weight_total": 65.49,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 871,
+       "relative_path": ".thumbs/model-00009A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2751,
+       "relative_path": ".thumbs/model-00009A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000099",
+    "filename": "model-000099.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794387945.8658257,
+    "end_time": 1794406207.0377097,
+    "filament_used": 41306.88449954876,
+    "print_duration": 18061.630185196,
+    "total_duration": 18261.239766790997,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 41280.24,
+     "filament_weights": [
+      124.11
+     ],
+     "filament_weight_total": 124.11,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1520,
+       "relative_path": ".thumbs/model-000099-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4736,
+       "relative_path": ".thumbs/model-000099-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000098",
+    "filename": "model-000098.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794384156.2645724,
+    "end_time": 1794387680.2255778,
+    "filament_used": 8120.5528299842845,
+    "print_duration": 3280.162109397992,
+    "total_duration": 3523.8522418059874,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 63619.22,
+     "filament_weights": [
+      191.28
+     ],
+     "filament_weight_total": 191.28,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1496,
+       "relative_path": ".thumbs/model-000098-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4147,
+       "relative_path": ".thumbs/model-000098-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000097",
+    "filename": "model-000097.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794345501.5739362,
+    "end_time": 1794360338.563761,
+    "filament_used": 47640.052760150546,
+    "print_duration": 14604.845757588977,
+    "total_duration": 14837.000398450007,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 96698.75,
+     "filament_weights": [
+      290.73
+     ],
+     "filament_weight_total": 290.73,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1345,
+       "relative_path": ".thumbs/model-000097-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6257,
+       "relative_path": ".thumbs/model-000097-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000096",
+    "filename": "model-000096.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794316384.9546077,
+    "end_time": 1794334181.2299895,
+    "filament_used": 42196.89460013187,
+    "print_duration": 17569.166871543974,
+    "total_duration": 17796.330031193967,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 42170.25,
+     "filament_weights": [
+      126.79
+     ],
+     "filament_weight_total": 126.79,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1457,
+       "relative_path": ".thumbs/model-000096-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3801,
+       "relative_path": ".thumbs/model-000096-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000095",
+    "filename": "model-000095.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794304809.1863446,
+    "end_time": 1794315590.8105142,
+    "filament_used": 23324.644550024503,
+    "print_duration": 10549.934922029963,
+    "total_duration": 10781.681433641003,
+    "metadata": {
+     "filament_name": "Brand Q PETG @ECC",
+     "filament_total": 23297.6,
+     "filament_weights": [
+      70.05
+     ],
+     "filament_weight_total": 70.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 815,
+       "relative_path": ".thumbs/model-000095-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2508,
+       "relative_path": ".thumbs/model-000095-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000094",
+    "filename": "model-000094.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794257584.362603,
+    "end_time": 1794303179.2367196,
+    "filament_used": 43437.924629564885,
+    "print_duration": 19062.390990964952,
+    "total_duration": 45594.503331490996,
+    "metadata": {
+     "filament_name": "Brand S PETG @0.4 nozzle",
+     "filament_total": 43410.88,
+     "filament_weights": [
+      130.52
+     ],
+     "filament_weight_total": 130.52,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1247,
+       "relative_path": ".thumbs/model-000094-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4979,
+       "relative_path": ".thumbs/model-000094-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000093",
+    "filename": "model-000093.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794256059.5395455,
+    "end_time": 1794257243.6436896,
+    "filament_used": 1232.6718699962948,
+    "print_duration": 954.01056482899,
+    "total_duration": 1184.0250223559851,
+    "metadata": {
+     "filament_name": "Brand S PETG @0.4 nozzle",
+     "filament_total": 1205.62,
+     "filament_weights": [
+      3.62
+     ],
+     "filament_weight_total": 3.62,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 969,
+       "relative_path": ".thumbs/model-000093-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1573,
+       "relative_path": ".thumbs/model-000093-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000092",
+    "filename": "model-000092.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794231917.325588,
+    "end_time": 1794250749.624419,
+    "filament_used": 43437.924630079986,
+    "print_duration": 18595.158137991995,
+    "total_duration": 18832.429460146,
+    "metadata": {
+     "filament_name": "Brand S PETG @0.4 nozzle",
+     "filament_total": 43410.88,
+     "filament_weights": [
+      130.52
+     ],
+     "filament_weight_total": 130.52,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1247,
+       "relative_path": ".thumbs/model-000092-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4979,
+       "relative_path": ".thumbs/model-000092-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000091",
+    "filename": "model-000091.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1794045030.3567321,
+    "end_time": 1794053532.6910172,
+    "filament_used": 14997.429290014861,
+    "print_duration": 8343.123176520003,
+    "total_duration": 8502.438832930002,
+    "metadata": {
+     "filament_name": "Brand S PETG @0.4 nozzle",
+     "filament_total": 14970.38,
+     "filament_weights": [
+      45.01
+     ],
+     "filament_weight_total": 45.01,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 550,
+       "relative_path": ".thumbs/model-000091-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2296,
+       "relative_path": ".thumbs/model-000091-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000090",
+    "filename": "model-000090.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1794043211.177034,
+    "end_time": 1794044886.8950381,
+    "filament_used": 4795.39553999696,
+    "print_duration": 1518.170517349,
+    "total_duration": 1675.5692882990002,
+    "metadata": {
+     "filament_name": "Brand S PETG @0.4 nozzle",
+     "filament_total": 15811.82,
+     "filament_weights": [
+      47.54
+     ],
+     "filament_weight_total": 47.54,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 550,
+       "relative_path": ".thumbs/model-000090-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2295,
+       "relative_path": ".thumbs/model-000090-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008F",
+    "filename": "model-00008F.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1792008257.550989,
+    "end_time": 1792015816.6408408,
+    "filament_used": 2872.1648899988336,
+    "print_duration": 7413.727423202001,
+    "total_duration": 7559.090825438001,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2837.91,
+     "filament_weights": [
+      8.53
+     ],
+     "filament_weight_total": 8.53,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-00008F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-00008F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008E",
+    "filename": "model-00008E.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1792007258.2041624,
+    "end_time": 1792007720.7377236,
+    "filament_used": 183.16228000000282,
+    "print_duration": 234.59676411200007,
+    "total_duration": 462.4874255120001,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2837.91,
+     "filament_weights": [
+      8.53
+     ],
+     "filament_weight_total": 8.53,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-00008E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-00008E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008D",
+    "filename": "model-00008D.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1792005764.1505828,
+    "end_time": 1792006007.1588202,
+    "filament_used": 0.0,
+    "print_duration": 0.0,
+    "total_duration": 242.94505940800002,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2837.91,
+     "filament_weights": [
+      8.53
+     ],
+     "filament_weight_total": 8.53,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-00008D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-00008D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008C",
+    "filename": "model-00008C.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1791541265.7962534,
+    "end_time": 1791551801.4503121,
+    "filament_used": 4236.715470004692,
+    "print_duration": 10301.961570204003,
+    "total_duration": 10535.802398108004,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 4209.47,
+     "filament_weights": [
+      12.66
+     ],
+     "filament_weight_total": 12.66,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-00008C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4171,
+       "relative_path": ".thumbs/model-00008C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008B",
+    "filename": "model-00008B.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790939865.8266735,
+    "end_time": 1790950490.8098004,
+    "filament_used": 3557.1654900057183,
+    "print_duration": 10407.619382378994,
+    "total_duration": 10624.977182233008,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 3529.92,
+     "filament_weights": [
+      10.61
+     ],
+     "filament_weight_total": 10.61,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-00008B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4171,
+       "relative_path": ".thumbs/model-00008B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00008A",
+    "filename": "model-00008A.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1790936089.537021,
+    "end_time": 1790939611.519032,
+    "filament_used": 1080.946663594168,
+    "print_duration": 3278.101583771,
+    "total_duration": 3521.8561451369897,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 3337.23,
+     "filament_weights": [
+      10.03
+     ],
+     "filament_weight_total": 10.03,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-00008A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4171,
+       "relative_path": ".thumbs/model-00008A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000089",
+    "filename": "model-000089.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1790863602.4636118,
+    "end_time": 1790871245.1265202,
+    "filament_used": 2865.1278300016293,
+    "print_duration": 7413.700377285008,
+    "total_duration": 7642.8357659360045,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2837.88,
+     "filament_weights": [
+      8.53
+     ],
+     "filament_weight_total": 8.53,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-000089-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-000089-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000088",
+    "filename": "model-000088.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790848000.1315053,
+    "end_time": 1790855567.4420002,
+    "filament_used": 2831.0865700010177,
+    "print_duration": 7333.147202205,
+    "total_duration": 7567.302454566998,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2803.84,
+     "filament_weights": [
+      8.43
+     ],
+     "filament_weight_total": 8.43,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-000088-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-000088-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000087",
+    "filename": "model-000087.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790800770.9196177,
+    "end_time": 1790808330.1068702,
+    "filament_used": 2831.0865699989286,
+    "print_duration": 7333.020906955001,
+    "total_duration": 7559.381587104001,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 2803.84,
+     "filament_weights": [
+      8.43
+     ],
+     "filament_weight_total": 8.43,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 869,
+       "relative_path": ".thumbs/model-000087-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3905,
+       "relative_path": ".thumbs/model-000087-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000086",
+    "filename": "model-000086.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790765826.6262665,
+    "end_time": 1790776863.9911768,
+    "filament_used": 6519.858949998705,
+    "print_duration": 10875.303111602001,
+    "total_duration": 11037.470415305,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 6492.61,
+     "filament_weights": [
+      19.52
+     ],
+     "filament_weight_total": 19.52,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1529,
+       "relative_path": ".thumbs/model-000086-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5735,
+       "relative_path": ".thumbs/model-000086-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000085",
+    "filename": "model-000085.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1790765400.5155747,
+    "end_time": 1790765764.5548596,
+    "filament_used": 34.85,
+    "print_duration": 0.25979024999998046,
+    "total_duration": 363.944901257,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 6414.89,
+     "filament_weights": [
+      19.29
+     ],
+     "filament_weight_total": 19.29,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1529,
+       "relative_path": ".thumbs/model-000085-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5735,
+       "relative_path": ".thumbs/model-000085-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000084",
+    "filename": "model-000084.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790670342.2005484,
+    "end_time": 1790690381.6130283,
+    "filament_used": 58707.670728233934,
+    "print_duration": 19800.261864650005,
+    "total_duration": 20039.376164722024,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58680.42,
+     "filament_weights": [
+      176.43
+     ],
+     "filament_weight_total": 176.43,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1381,
+       "relative_path": ".thumbs/model-000084-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4441,
+       "relative_path": ".thumbs/model-000084-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000083",
+    "filename": "model-000083.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1790600612.3921375,
+    "end_time": 1790620568.1822512,
+    "filament_used": 58676.14999955305,
+    "print_duration": 19787.009015559976,
+    "total_duration": 19955.80662355799,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000083-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000083-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000082",
+    "filename": "model-000082.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790590626.7997465,
+    "end_time": 1790600571.1291227,
+    "filament_used": 30769.063389940915,
+    "print_duration": 8034.877695706033,
+    "total_duration": 9944.337710908032,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000082-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000082-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000081",
+    "filename": "model-000081.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1790499603.7948017,
+    "end_time": 1790519624.645531,
+    "filament_used": 58676.14999959487,
+    "print_duration": 19785.94573381002,
+    "total_duration": 20021.00983154698,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000081-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000081-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000080",
+    "filename": "model-000080.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1790239983.520764,
+    "end_time": 1790260178.7564366,
+    "filament_used": 58676.150000167116,
+    "print_duration": 19788.19222705999,
+    "total_duration": 20195.149384420998,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000080-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000080-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007F",
+    "filename": "model-00007F.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790177132.1298895,
+    "end_time": 1790193470.1439753,
+    "filament_used": 57563.881420001,
+    "print_duration": 16116.482958851,
+    "total_duration": 16338.181916832,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG @ECC",
+     "filament_total": 57536.83,
+     "filament_weights": [
+      174.37
+     ],
+     "filament_weight_total": 174.37,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-00007F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-00007F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007E",
+    "filename": "model-00007E.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790172645.985515,
+    "end_time": 1790173502.294093,
+    "filament_used": 2712.750260002387,
+    "print_duration": 626.3981623819564,
+    "total_duration": 856.2955048669828,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG @ECC",
+     "filament_total": 57536.83,
+     "filament_weights": [
+      174.37
+     ],
+     "filament_weight_total": 174.37,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-00007E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-00007E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007D",
+    "filename": "model-00007D.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790149967.515726,
+    "end_time": 1790169720.2050395,
+    "filament_used": 58821.57402022476,
+    "print_duration": 19504.271257341956,
+    "total_duration": 19752.609444126952,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 58794.53,
+     "filament_weights": [
+      176.77
+     ],
+     "filament_weight_total": 176.77,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1381,
+       "relative_path": ".thumbs/model-00007D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4441,
+       "relative_path": ".thumbs/model-00007D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007C",
+    "filename": "model-00007C.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1790104353.427958,
+    "end_time": 1790115386.041386,
+    "filament_used": 37590.0802200284,
+    "print_duration": 10806.12657186098,
+    "total_duration": 11032.383275426924,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 58595.81,
+     "filament_weights": [
+      176.17
+     ],
+     "filament_weight_total": 176.17,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-00007C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-00007C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007B",
+    "filename": "model-00007B.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790097347.215684,
+    "end_time": 1790103429.9162414,
+    "filament_used": 26595.1393399964,
+    "print_duration": 5940.412508164998,
+    "total_duration": 6082.572369233007,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 58595.81,
+     "filament_weights": [
+      176.17
+     ],
+     "filament_weight_total": 176.17,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-00007B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-00007B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00007A",
+    "filename": "model-00007A.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790092964.3439066,
+    "end_time": 1790094397.245686,
+    "filament_used": 7142.698099996836,
+    "print_duration": 1228.243072169018,
+    "total_duration": 1432.8030159750488,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 58595.81,
+     "filament_weights": [
+      176.17
+     ],
+     "filament_weight_total": 176.17,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-00007A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-00007A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000079",
+    "filename": "model-000079.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790092339.8583298,
+    "end_time": 1790092612.8465943,
+    "filament_used": 119.72556000191253,
+    "print_duration": 45.071392770973034,
+    "total_duration": 272.90022471302655,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000079-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000079-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000078",
+    "filename": "model-000078.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1790082253.0676243,
+    "end_time": 1790088014.8790965,
+    "filament_used": 24272.430609869247,
+    "print_duration": 5398.715407241019,
+    "total_duration": 5761.7831465390045,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58648.9,
+     "filament_weights": [
+      176.33
+     ],
+     "filament_weight_total": 176.33,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1358,
+       "relative_path": ".thumbs/model-000078-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4090,
+       "relative_path": ".thumbs/model-000078-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000077",
+    "filename": "model-000077.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790067855.5872998,
+    "end_time": 1790080813.7810922,
+    "filament_used": 52848.87482040521,
+    "print_duration": 12768.946806547,
+    "total_duration": 12958.261773054022,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 52821.63,
+     "filament_weights": [
+      158.81
+     ],
+     "filament_weight_total": 158.81,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 979,
+       "relative_path": ".thumbs/model-000077-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2568,
+       "relative_path": ".thumbs/model-000077-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000076",
+    "filename": "model-000076.gcode",
+    "exists": true,
+    "status": "cancelled",
+    "start_time": 1790067480.38153,
+    "end_time": 1790067738.1638193,
+    "filament_used": 34.84999999997672,
+    "print_duration": 0.24637183302547783,
+    "total_duration": 257.77693408099003,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 77363.16,
+     "filament_weights": [
+      232.6
+     ],
+     "filament_weight_total": 232.6,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1392,
+       "relative_path": ".thumbs/model-000076-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4633,
+       "relative_path": ".thumbs/model-000076-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000075",
+    "filename": "model-000075.gcode",
+    "exists": true,
+    "status": "completed",
+    "start_time": 1790003143.7466264,
+    "end_time": 1790029938.878432,
+    "filament_used": 87330.21797775224,
+    "print_duration": 26593.940625722986,
+    "total_duration": 26795.280279818922,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 87302.97,
+     "filament_weights": [
+      262.49
+     ],
+     "filament_weight_total": 262.49,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1360,
+       "relative_path": ".thumbs/model-000075-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4421,
+       "relative_path": ".thumbs/model-000075-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000074",
+    "filename": "model-000074.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789979346.1752777,
+    "end_time": 1790002827.212182,
+    "filament_used": 79952.37813983552,
+    "print_duration": 23249.897550544003,
+    "total_duration": 23481.115302362945,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 79925.13,
+     "filament_weights": [
+      240.3
+     ],
+     "filament_weight_total": 240.3,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1351,
+       "relative_path": ".thumbs/model-000074-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4104,
+       "relative_path": ".thumbs/model-000074-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000073",
+    "filename": "model-000073.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789927213.4097703,
+    "end_time": 1789947989.7128937,
+    "filament_used": 58888.227389872976,
+    "print_duration": 20540.34080879495,
+    "total_duration": 20776.51580136502,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58860.98,
+     "filament_weights": [
+      176.97
+     ],
+     "filament_weight_total": 176.97,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1298,
+       "relative_path": ".thumbs/model-000073-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4186,
+       "relative_path": ".thumbs/model-000073-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000072",
+    "filename": "model-000072.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789897165.0989268,
+    "end_time": 1789917933.8103015,
+    "filament_used": 58618.213020091905,
+    "print_duration": 20585.502330273972,
+    "total_duration": 20768.66374811204,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58590.97,
+     "filament_weights": [
+      176.16
+     ],
+     "filament_weight_total": 176.16,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1301,
+       "relative_path": ".thumbs/model-000072-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4230,
+       "relative_path": ".thumbs/model-000072-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000071",
+    "filename": "model-000071.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789896578.4370522,
+    "end_time": 1789897067.2437909,
+    "filament_used": 1052.8247400002583,
+    "print_duration": 257.4973480810877,
+    "total_duration": 488.73045127408113,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 58590.97,
+     "filament_weights": [
+      176.16
+     ],
+     "filament_weight_total": 176.16,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1301,
+       "relative_path": ".thumbs/model-000071-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4230,
+       "relative_path": ".thumbs/model-000071-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000070",
+    "filename": "model-000070.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789843025.3290093,
+    "end_time": 1789857568.700879,
+    "filament_used": 47186.93705005654,
+    "print_duration": 14162.551989044994,
+    "total_duration": 14543.381668642978,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 60657.38,
+     "filament_weights": [
+      182.37
+     ],
+     "filament_weight_total": 182.37,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1486,
+       "relative_path": ".thumbs/model-000070-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3960,
+       "relative_path": ".thumbs/model-000070-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006F",
+    "filename": "model-00006F.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789842476.0209022,
+    "end_time": 1789842476.048938,
+    "filament_used": 0.0,
+    "print_duration": 0.0,
+    "total_duration": 0.13422095903661102,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 60657.38,
+     "filament_weights": [
+      182.37
+     ],
+     "filament_weight_total": 182.37,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1486,
+       "relative_path": ".thumbs/model-00006F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3960,
+       "relative_path": ".thumbs/model-00006F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006E",
+    "filename": "model-00006E.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789728828.476296,
+    "end_time": 1789730155.8530447,
+    "filament_used": 1541.1389300034207,
+    "print_duration": 1089.2298347280594,
+    "total_duration": 1327.3222450080793,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 1513.89,
+     "filament_weights": [
+      4.55
+     ],
+     "filament_weight_total": 4.55,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1249,
+       "relative_path": ".thumbs/model-00006E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2352,
+       "relative_path": ".thumbs/model-00006E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006D",
+    "filename": "model-00006D.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789544097.4465544,
+    "end_time": 1789551649.1645434,
+    "filament_used": 23424.716099960875,
+    "print_duration": 7325.613771077013,
+    "total_duration": 7551.650837893016,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 23397.87,
+     "filament_weights": [
+      70.35
+     ],
+     "filament_weight_total": 70.35,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1481,
+       "relative_path": ".thumbs/model-00006D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3601,
+       "relative_path": ".thumbs/model-00006D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006C",
+    "filename": "model-00006C.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789534814.4726088,
+    "end_time": 1789541598.539736,
+    "filament_used": 20349.642629932554,
+    "print_duration": 6547.973132539017,
+    "total_duration": 6784.133040276007,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 20322.79,
+     "filament_weights": [
+      61.1
+     ],
+     "filament_weight_total": 61.1,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1434,
+       "relative_path": ".thumbs/model-00006C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3311,
+       "relative_path": ".thumbs/model-00006C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006B",
+    "filename": "model-00006B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789496729.6326838,
+    "end_time": 1789504069.9006915,
+    "filament_used": 22104.34020995663,
+    "print_duration": 7113.136806975002,
+    "total_duration": 7340.260304666997,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 22077.49,
+     "filament_weights": [
+      66.38
+     ],
+     "filament_weight_total": 66.38,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1422,
+       "relative_path": ".thumbs/model-00006B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3713,
+       "relative_path": ".thumbs/model-00006B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00006A",
+    "filename": "model-00006A.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789487929.0722046,
+    "end_time": 1789495998.3291857,
+    "filament_used": 25458.89211996668,
+    "print_duration": 7900.7441938510165,
+    "total_duration": 8069.476048598008,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 25432.04,
+     "filament_weights": [
+      76.46
+     ],
+     "filament_weight_total": 76.46,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1450,
+       "relative_path": ".thumbs/model-00006A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3781,
+       "relative_path": ".thumbs/model-00006A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000069",
+    "filename": "model-000069.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789472003.6570897,
+    "end_time": 1789487844.754514,
+    "filament_used": 28796.025839967173,
+    "print_duration": 15615.360096279997,
+    "total_duration": 15841.000325053988,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 28769.18,
+     "filament_weights": [
+      86.5
+     ],
+     "filament_weight_total": 86.5,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1348,
+       "relative_path": ".thumbs/model-000069-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5419,
+       "relative_path": ".thumbs/model-000069-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000068",
+    "filename": "model-000068.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789456777.232539,
+    "end_time": 1789471191.842575,
+    "filament_used": 27315.48623005807,
+    "print_duration": 14172.938111383002,
+    "total_duration": 14414.553988832049,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 27288.23,
+     "filament_weights": [
+      82.04
+     ],
+     "filament_weight_total": 82.04,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1251,
+       "relative_path": ".thumbs/model-000068-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5001,
+       "relative_path": ".thumbs/model-000068-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000067",
+    "filename": "model-000067.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789444805.9218435,
+    "end_time": 1789445042.2613516,
+    "filament_used": 34.85000000000582,
+    "print_duration": 0.25275820901151747,
+    "total_duration": 236.31405761296628,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 27288.23,
+     "filament_weights": [
+      82.04
+     ],
+     "filament_weight_total": 82.04,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1251,
+       "relative_path": ".thumbs/model-000067-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5001,
+       "relative_path": ".thumbs/model-000067-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000066",
+    "filename": "model-000066.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789381912.932301,
+    "end_time": 1789389659.8471012,
+    "filament_used": 25836.662500020568,
+    "print_duration": 7560.786605145986,
+    "total_duration": 7746.9735036939965,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 25809.41,
+     "filament_weights": [
+      77.6,
+      0.0
+     ],
+     "filament_weight_total": 77.6,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1034,
+       "relative_path": ".thumbs/model-000066-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3454,
+       "relative_path": ".thumbs/model-000066-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000065",
+    "filename": "model-000065.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789377072.8894362,
+    "end_time": 1789381840.6503646,
+    "filament_used": 16146.880750002907,
+    "print_duration": 4560.663175007998,
+    "total_duration": 4767.681085189979,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 16119.63,
+     "filament_weights": [
+      48.47,
+      0.0
+     ],
+     "filament_weight_total": 48.47,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1066,
+       "relative_path": ".thumbs/model-000065-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3057,
+       "relative_path": ".thumbs/model-000065-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000064",
+    "filename": "model-000064.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789370916.925559,
+    "end_time": 1789376550.1122885,
+    "filament_used": 19338.864589996763,
+    "print_duration": 5399.055732657987,
+    "total_duration": 5633.172438812006,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 19311.62,
+     "filament_weights": [
+      58.06,
+      0.0
+     ],
+     "filament_weight_total": 58.06,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1030,
+       "relative_path": ".thumbs/model-000064-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3148,
+       "relative_path": ".thumbs/model-000064-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000063",
+    "filename": "model-000063.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789334017.4764254,
+    "end_time": 1789340759.6652985,
+    "filament_used": 24214.154099995747,
+    "print_duration": 6551.373414706992,
+    "total_duration": 6742.331346630992,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 24186.91,
+     "filament_weights": [
+      72.72,
+      0.0
+     ],
+     "filament_weight_total": 72.72,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1053,
+       "relative_path": ".thumbs/model-000063-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3238,
+       "relative_path": ".thumbs/model-000063-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000062",
+    "filename": "model-000062.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789333670.4556968,
+    "end_time": 1789333881.9148426,
+    "filament_used": 107.62713000000016,
+    "print_duration": 69.43734594999114,
+    "total_duration": 211.42725410099956,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 24186.91,
+     "filament_weights": [
+      72.72,
+      0.0
+     ],
+     "filament_weight_total": 72.72,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1053,
+       "relative_path": ".thumbs/model-000062-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3238,
+       "relative_path": ".thumbs/model-000062-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000061",
+    "filename": "model-000061.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789332793.885647,
+    "end_time": 1789333066.9141815,
+    "filament_used": 148.5606200005568,
+    "print_duration": 92.75779941899236,
+    "total_duration": 272.9153017549834,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 24186.91,
+     "filament_weights": [
+      72.72,
+      0.0
+     ],
+     "filament_weight_total": 72.72,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1053,
+       "relative_path": ".thumbs/model-000061-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3238,
+       "relative_path": ".thumbs/model-000061-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000060",
+    "filename": "model-000060.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789332415.6697109,
+    "end_time": 1789332686.9531121,
+    "filament_used": 116.60076000029221,
+    "print_duration": 74.18025728498469,
+    "total_duration": 271.21020783798303,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 24207.05,
+     "filament_weights": [
+      72.78,
+      0.0
+     ],
+     "filament_weight_total": 72.78,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1058,
+       "relative_path": ".thumbs/model-000060-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3307,
+       "relative_path": ".thumbs/model-000060-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005F",
+    "filename": "model-00005F.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789331988.0563686,
+    "end_time": 1789332286.280593,
+    "filament_used": 160.3706700002076,
+    "print_duration": 97.08241608800017,
+    "total_duration": 298.2283203089901,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 24207.05,
+     "filament_weights": [
+      72.78,
+      0.0
+     ],
+     "filament_weight_total": 72.78,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1058,
+       "relative_path": ".thumbs/model-00005F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3307,
+       "relative_path": ".thumbs/model-00005F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005E",
+    "filename": "model-00005E.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789318112.2247193,
+    "end_time": 1789331881.6412628,
+    "filament_used": 30348.422350044217,
+    "print_duration": 13551.305886587012,
+    "total_duration": 13769.524950191,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 30321.17,
+     "filament_weights": [
+      91.16,
+      0.0
+     ],
+     "filament_weight_total": 91.16,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1119,
+       "relative_path": ".thumbs/model-00005E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4129,
+       "relative_path": ".thumbs/model-00005E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005D",
+    "filename": "model-00005D.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789302688.6881132,
+    "end_time": 1789316476.0507212,
+    "filament_used": 30358.49466025253,
+    "print_duration": 13556.063127756002,
+    "total_duration": 13787.346494533005,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 30331.24,
+     "filament_weights": [
+      91.19,
+      0.0
+     ],
+     "filament_weight_total": 91.19,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1145,
+       "relative_path": ".thumbs/model-00005D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4248,
+       "relative_path": ".thumbs/model-00005D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005C",
+    "filename": "model-00005C.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789294620.8528233,
+    "end_time": 1789299047.8261156,
+    "filament_used": 9787.050609934784,
+    "print_duration": 4200.989778335992,
+    "total_duration": 4427.03744631898,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 9759.8,
+     "filament_weights": [
+      29.34,
+      0.0
+     ],
+     "filament_weight_total": 29.34,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1036,
+       "relative_path": ".thumbs/model-00005C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3419,
+       "relative_path": ".thumbs/model-00005C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005B",
+    "filename": "model-00005B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789272008.187001,
+    "end_time": 1789290929.227138,
+    "filament_used": 42498.54194017264,
+    "print_duration": 18684.86023945101,
+    "total_duration": 18921.162010147003,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\", \"Brand T PLA\"]",
+     "filament_total": 42471.29,
+     "filament_weights": [
+      127.69,
+      0.0,
+      0.0
+     ],
+     "filament_weight_total": 127.69,
+     "filament_type": "[\"PETG\", \"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 833,
+       "relative_path": ".thumbs/model-00005B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2859,
+       "relative_path": ".thumbs/model-00005B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00005A",
+    "filename": "model-00005A.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789228084.9763997,
+    "end_time": 1789238975.7235518,
+    "filament_used": 31925.4432299471,
+    "print_duration": 10728.992483948998,
+    "total_duration": 10890.775021776994,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand R PETG\"]",
+     "filament_total": 47087.89,
+     "filament_weights": [
+      139.98,
+      1.6
+     ],
+     "filament_weight_total": 141.57,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 833,
+       "relative_path": ".thumbs/model-00005A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2859,
+       "relative_path": ".thumbs/model-00005A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000059",
+    "filename": "model-000059.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789227786.190933,
+    "end_time": 1789228032.7851682,
+    "filament_used": 34.849999999998545,
+    "print_duration": 0.25734712500707246,
+    "total_duration": 246.99535299300624,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand Q Rapid PETG\"]",
+     "filament_total": 47165.100000000006,
+     "filament_weights": [
+      140.21,
+      1.6
+     ],
+     "filament_weight_total": 141.81,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 851,
+       "relative_path": ".thumbs/model-000059-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2885,
+       "relative_path": ".thumbs/model-000059-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000058",
+    "filename": "model-000058.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789216575.6689925,
+    "end_time": 1789217787.7373369,
+    "filament_used": 2186.472139999336,
+    "print_duration": 994.5799180159956,
+    "total_duration": 1212.0806887859944,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 2159.02,
+     "filament_weights": [
+      0.0,
+      0.0,
+      6.49
+     ],
+     "filament_weight_total": 6.49,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1035,
+       "relative_path": ".thumbs/model-000058-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3653,
+       "relative_path": ".thumbs/model-000058-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000057",
+    "filename": "model-000057.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789209495.6226928,
+    "end_time": 1789216195.5874739,
+    "filament_used": 28763.582020022004,
+    "print_duration": 6484.007503467001,
+    "total_duration": 6700.069313777996,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 28736.13,
+     "filament_weights": [
+      0.0,
+      86.4,
+      0.0
+     ],
+     "filament_weight_total": 86.4,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1584,
+       "relative_path": ".thumbs/model-000057-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4176,
+       "relative_path": ".thumbs/model-000057-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000056",
+    "filename": "model-000056.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789201439.8850222,
+    "end_time": 1789206726.5178878,
+    "filament_used": 19894.405920014084,
+    "print_duration": 4696.269113490998,
+    "total_duration": 5286.764950230005,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 20028.56,
+     "filament_weights": [
+      1.28,
+      58.65,
+      0.29
+     ],
+     "filament_weight_total": 60.22,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1051,
+       "relative_path": ".thumbs/model-000056-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1840,
+       "relative_path": ".thumbs/model-000056-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000055",
+    "filename": "model-000055.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789199571.4779372,
+    "end_time": 1789201131.055427,
+    "filament_used": 2129.910269999422,
+    "print_duration": 825.3805821850037,
+    "total_duration": 1559.4322175760026,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 20028.56,
+     "filament_weights": [
+      1.28,
+      58.65,
+      0.29
+     ],
+     "filament_weight_total": 60.22,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1051,
+       "relative_path": ".thumbs/model-000055-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1840,
+       "relative_path": ".thumbs/model-000055-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000054",
+    "filename": "model-000054.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789197786.2375467,
+    "end_time": 1789199226.4831078,
+    "filament_used": 2242.3373399996262,
+    "print_duration": 1001.9972386030058,
+    "total_duration": 1440.2707938530002,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 20028.56,
+     "filament_weights": [
+      1.28,
+      58.65,
+      0.29
+     ],
+     "filament_weight_total": 60.22,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1051,
+       "relative_path": ".thumbs/model-000054-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1840,
+       "relative_path": ".thumbs/model-000054-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000053",
+    "filename": "model-000053.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789195209.5778959,
+    "end_time": 1789197534.0487788,
+    "filament_used": 5078.20855000001,
+    "print_duration": 1515.6776693899956,
+    "total_duration": 2324.513077775002,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 20029.83,
+     "filament_weights": [
+      1.28,
+      58.65,
+      0.29
+     ],
+     "filament_weight_total": 60.22,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1071,
+       "relative_path": ".thumbs/model-000053-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1890,
+       "relative_path": ".thumbs/model-000053-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000052",
+    "filename": "model-000052.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789163906.510151,
+    "end_time": 1789164491.6651802,
+    "filament_used": 855.9272500000047,
+    "print_duration": 335.17804286700266,
+    "total_duration": 585.1513997370021,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 2670.29,
+     "filament_weights": [
+      6.33,
+      1.7,
+      0.0
+     ],
+     "filament_weight_total": 8.03,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 986,
+       "relative_path": ".thumbs/model-000052-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1479,
+       "relative_path": ".thumbs/model-000052-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000051",
+    "filename": "model-000051.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789162779.7037613,
+    "end_time": 1789163328.4863145,
+    "filament_used": 736.8446600000211,
+    "print_duration": 283.7598775930019,
+    "total_duration": 548.7550823860001,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 2658.2200000000003,
+     "filament_weights": [
+      6.28,
+      1.72,
+      0.0
+     ],
+     "filament_weight_total": 7.99,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 986,
+       "relative_path": ".thumbs/model-000051-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1479,
+       "relative_path": ".thumbs/model-000051-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000050",
+    "filename": "model-000050.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789161249.5624876,
+    "end_time": 1789162094.2574587,
+    "filament_used": 815.0208000000641,
+    "print_duration": 335.89813036899795,
+    "total_duration": 844.6501988609998,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 2722.17,
+     "filament_weights": [
+      6.33,
+      1.85,
+      0.0
+     ],
+     "filament_weight_total": 8.18,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 986,
+       "relative_path": ".thumbs/model-000050-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1479,
+       "relative_path": ".thumbs/model-000050-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004F",
+    "filename": "model-00004F.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789160583.4295793,
+    "end_time": 1789161119.309243,
+    "filament_used": 756.4979000000217,
+    "print_duration": 281.98544571800085,
+    "total_duration": 535.8731940470025,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 2658.2200000000003,
+     "filament_weights": [
+      6.28,
+      1.72,
+      0.0
+     ],
+     "filament_weight_total": 7.99,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 986,
+       "relative_path": ".thumbs/model-00004F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1479,
+       "relative_path": ".thumbs/model-00004F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004E",
+    "filename": "model-00004E.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789158814.957877,
+    "end_time": 1789159937.1452336,
+    "filament_used": 953.5794900000208,
+    "print_duration": 906.8339765159999,
+    "total_duration": 1121.9433492439985,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 3980.9700000000003,
+     "filament_weights": [
+      0.61,
+      11.36,
+      0.0
+     ],
+     "filament_weight_total": 11.97,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 963,
+       "relative_path": ".thumbs/model-00004E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1304,
+       "relative_path": ".thumbs/model-00004E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004D",
+    "filename": "model-00004D.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789155988.5894063,
+    "end_time": 1789157846.1549644,
+    "filament_used": 2604.352890000624,
+    "print_duration": 1108.6261832779983,
+    "total_duration": 1857.590269927001,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 19922.77,
+     "filament_weights": [
+      1.08,
+      58.6,
+      0.23
+     ],
+     "filament_weight_total": 59.9,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1071,
+       "relative_path": ".thumbs/model-00004D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1890,
+       "relative_path": ".thumbs/model-00004D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004C",
+    "filename": "model-00004C.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789155342.3493443,
+    "end_time": 1789155342.3975325,
+    "filament_used": 0.0,
+    "print_duration": 0.0,
+    "total_duration": 0.09253187499962223,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\", \"Brand P Matte PLA\"]",
+     "filament_total": 19922.77,
+     "filament_weights": [
+      1.08,
+      58.6,
+      0.23
+     ],
+     "filament_weight_total": 59.9,
+     "filament_type": "[\"PLA\", \"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1071,
+       "relative_path": ".thumbs/model-00004C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1890,
+       "relative_path": ".thumbs/model-00004C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004B",
+    "filename": "model-00004B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789153332.8890026,
+    "end_time": 1789154533.7889147,
+    "filament_used": 2274.180629998067,
+    "print_duration": 992.5260749729987,
+    "total_duration": 1201.0116524469995,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 2246.73,
+     "filament_weights": [
+      0.0,
+      6.76
+     ],
+     "filament_weight_total": 6.76,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 949,
+       "relative_path": ".thumbs/model-00004B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3072,
+       "relative_path": ".thumbs/model-00004B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00004A",
+    "filename": "model-00004A.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789147597.4166968,
+    "end_time": 1789152712.5698416,
+    "filament_used": 19942.883779988366,
+    "print_duration": 4659.326338012999,
+    "total_duration": 5115.062786814,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19926.23,
+     "filament_weights": [
+      59.22,
+      0.69
+     ],
+     "filament_weight_total": 59.91,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-00004A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-00004A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000049",
+    "filename": "model-000049.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789147351.8460948,
+    "end_time": 1789147570.5107574,
+    "filament_used": 0.0,
+    "print_duration": 0.0,
+    "total_duration": 218.57329739499983,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19926.23,
+     "filament_weights": [
+      59.22,
+      0.69
+     ],
+     "filament_weight_total": 59.91,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-000049-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-000049-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000048",
+    "filename": "model-000048.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789144647.4268935,
+    "end_time": 1789145575.4619973,
+    "filament_used": 2422.534640000038,
+    "print_duration": 729.979388515,
+    "total_duration": 927.982411984,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19712.36,
+     "filament_weights": [
+      59.27,
+      0.0
+     ],
+     "filament_weight_total": 59.27,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-000048-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-000048-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000047",
+    "filename": "model-000047.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789142705.4603813,
+    "end_time": 1789144120.7981935,
+    "filament_used": 2184.6021200000287,
+    "print_duration": 947.9313401180001,
+    "total_duration": 1415.29178305,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19718.85,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-000047-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-000047-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000046",
+    "filename": "model-000046.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789132524.1667848,
+    "end_time": 1789133656.137382,
+    "filament_used": 2168.5865599975878,
+    "print_duration": 942.1148404080304,
+    "total_duration": 1131.9281062060036,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19718.85,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-000046-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-000046-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000045",
+    "filename": "model-000045.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789130517.407177,
+    "end_time": 1789132158.3096411,
+    "filament_used": 2850.6887799982214,
+    "print_duration": 1163.5958480960107,
+    "total_duration": 1640.9851358649903,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19718.85,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1065,
+       "relative_path": ".thumbs/model-000045-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1858,
+       "relative_path": ".thumbs/model-000045-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000044",
+    "filename": "model-000044.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789117340.3032064,
+    "end_time": 1789124049.7972298,
+    "filament_used": 28601.403900045923,
+    "print_duration": 6482.727186550037,
+    "total_duration": 6709.5712507829885,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 28573.96,
+     "filament_weights": [
+      85.91,
+      0.0
+     ],
+     "filament_weight_total": 85.91,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1606,
+       "relative_path": ".thumbs/model-000044-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4232,
+       "relative_path": ".thumbs/model-000044-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000043",
+    "filename": "model-000043.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1789065419.3365695,
+    "end_time": 1789070690.1476223,
+    "filament_used": 19736.76280999527,
+    "print_duration": 4850.464684479986,
+    "total_duration": 5270.774081596988,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19720.11,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1082,
+       "relative_path": ".thumbs/model-000043-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1911,
+       "relative_path": ".thumbs/model-000043-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000042",
+    "filename": "model-000042.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789062601.9936054,
+    "end_time": 1789064190.766938,
+    "filament_used": 2332.366630000076,
+    "print_duration": 1091.3114085620036,
+    "total_duration": 1588.7825903409976,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19720.11,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1082,
+       "relative_path": ".thumbs/model-000042-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1911,
+       "relative_path": ".thumbs/model-000042-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000041",
+    "filename": "model-000041.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789059488.2203093,
+    "end_time": 1789061003.1743548,
+    "filament_used": 2270.119600000062,
+    "print_duration": 1105.0223259439808,
+    "total_duration": 1514.9716900140047,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19720.11,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1082,
+       "relative_path": ".thumbs/model-000041-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1911,
+       "relative_path": ".thumbs/model-000041-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000040",
+    "filename": "model-000040.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789059094.1564069,
+    "end_time": 1789059377.7875822,
+    "filament_used": 83.67692000000075,
+    "print_duration": 65.05411953100702,
+    "total_duration": 283.64309426001273,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19720.11,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1082,
+       "relative_path": ".thumbs/model-000040-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1911,
+       "relative_path": ".thumbs/model-000040-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003F",
+    "filename": "model-00003F.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789046616.1245732,
+    "end_time": 1789046858.8551,
+    "filament_used": 54.74565052631078,
+    "print_duration": 34.63779397401959,
+    "total_duration": 242.73856586503098,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19720.11,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1082,
+       "relative_path": ".thumbs/model-00003F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1911,
+       "relative_path": ".thumbs/model-00003F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003E",
+    "filename": "model-00003E.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1789044424.6630313,
+    "end_time": 1789045765.591089,
+    "filament_used": 1997.5027500006836,
+    "print_duration": 917.2720788970473,
+    "total_duration": 1340.906290515035,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand T PLA\"]",
+     "filament_total": 19721.4,
+     "filament_weights": [
+      58.63,
+      0.66
+     ],
+     "filament_weight_total": 59.29,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1066,
+       "relative_path": ".thumbs/model-00003E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1888,
+       "relative_path": ".thumbs/model-00003E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003D",
+    "filename": "model-00003D.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788974797.968438,
+    "end_time": 1788976055.1330533,
+    "filament_used": 2194.2004600007094,
+    "print_duration": 1035.6401547020068,
+    "total_duration": 1257.227871348994,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand S PLA\"]",
+     "filament_total": 2166.85,
+     "filament_weights": [
+      0.0,
+      6.51
+     ],
+     "filament_weight_total": 6.51,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 851,
+       "relative_path": ".thumbs/model-00003D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3078,
+       "relative_path": ".thumbs/model-00003D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003C",
+    "filename": "model-00003C.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788962625.8767166,
+    "end_time": 1788969360.544981,
+    "filament_used": 23594.116159992307,
+    "print_duration": 6564.583367713989,
+    "total_duration": 6734.746574586985,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand S PLA\"]",
+     "filament_total": 23566.67,
+     "filament_weights": [
+      70.86,
+      0.0
+     ],
+     "filament_weight_total": 70.86,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1268,
+       "relative_path": ".thumbs/model-00003C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4016,
+       "relative_path": ".thumbs/model-00003C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003B",
+    "filename": "model-00003B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788956914.7767613,
+    "end_time": 1788962416.8531415,
+    "filament_used": 16002.332750014471,
+    "print_duration": 4875.246102908015,
+    "total_duration": 5502.266382082016,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand S PLA\"]",
+     "filament_total": 16058.88,
+     "filament_weights": [
+      45.56,
+      2.73
+     ],
+     "filament_weight_total": 48.28,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 911,
+       "relative_path": ".thumbs/model-00003B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1880,
+       "relative_path": ".thumbs/model-00003B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00003A",
+    "filename": "model-00003A.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788956340.2895763,
+    "end_time": 1788956652.7040596,
+    "filament_used": 161.07967000047574,
+    "print_duration": 119.37892005700269,
+    "total_duration": 312.4436507319915,
+    "metadata": {
+     "filament_name": "[\"Brand T PLA\", \"Brand S PLA\"]",
+     "filament_total": 16058.88,
+     "filament_weights": [
+      45.56,
+      2.73
+     ],
+     "filament_weight_total": 48.28,
+     "filament_type": "[\"PLA\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 911,
+       "relative_path": ".thumbs/model-00003A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1880,
+       "relative_path": ".thumbs/model-00003A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000039",
+    "filename": "model-000039.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788955538.152348,
+    "end_time": 1788955944.034184,
+    "filament_used": 207.43245000005845,
+    "print_duration": 234.00930432000314,
+    "total_duration": 405.8593343180255,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 181.38,
+     "filament_weights": [
+      0.55
+     ],
+     "filament_weight_total": 0.55,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1098,
+       "relative_path": ".thumbs/model-000039-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2654,
+       "relative_path": ".thumbs/model-000039-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000038",
+    "filename": "model-000038.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788952671.0382402,
+    "end_time": 1788955348.5234532,
+    "filament_used": 12762.766890000452,
+    "print_duration": 2528.831821205007,
+    "total_duration": 2677.6124179849867,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 12735.72,
+     "filament_weights": [
+      38.29
+     ],
+     "filament_weight_total": 38.29,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1599,
+       "relative_path": ".thumbs/model-000038-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2678,
+       "relative_path": ".thumbs/model-000038-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000037",
+    "filename": "model-000037.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788951471.027489,
+    "end_time": 1788952591.3819513,
+    "filament_used": 2593.960039998652,
+    "print_duration": 930.5496224439994,
+    "total_duration": 1120.4078822009906,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 12735.72,
+     "filament_weights": [
+      38.29
+     ],
+     "filament_weight_total": 38.29,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1599,
+       "relative_path": ".thumbs/model-000037-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2678,
+       "relative_path": ".thumbs/model-000037-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000036",
+    "filename": "model-000036.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788950583.3152614,
+    "end_time": 1788951340.6336236,
+    "filament_used": 712.7358600001935,
+    "print_duration": 549.3425048869976,
+    "total_duration": 757.3375990689965,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 685.69,
+     "filament_weights": [
+      2.06
+     ],
+     "filament_weight_total": 2.06,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-000036-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1481,
+       "relative_path": ".thumbs/model-000036-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000035",
+    "filename": "model-000035.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788947256.0536604,
+    "end_time": 1788947771.041445,
+    "filament_used": 893.5936900004963,
+    "print_duration": 297.1007830169983,
+    "total_duration": 515.1652841210016,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 866.54,
+     "filament_weights": [
+      2.61
+     ],
+     "filament_weight_total": 2.61,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 952,
+       "relative_path": ".thumbs/model-000035-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1109,
+       "relative_path": ".thumbs/model-000035-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000034",
+    "filename": "model-000034.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788943918.6921372,
+    "end_time": 1788945770.9018102,
+    "filament_used": 4744.829200000084,
+    "print_duration": 1694.687567432993,
+    "total_duration": 1852.4442128829833,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 4717.78,
+     "filament_weights": [
+      14.18
+     ],
+     "filament_weight_total": 14.18,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1360,
+       "relative_path": ".thumbs/model-000034-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3200,
+       "relative_path": ".thumbs/model-000034-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000033",
+    "filename": "model-000033.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788940818.6875582,
+    "end_time": 1788943780.3966699,
+    "filament_used": 4788.86478999288,
+    "print_duration": 2729.132376675989,
+    "total_duration": 2961.7139555369795,
+    "metadata": {
+     "filament_name": "Brand T PLA",
+     "filament_total": 4761.81,
+     "filament_weights": [
+      14.32
+     ],
+     "filament_weight_total": 14.32,
+     "filament_type": "PLA",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1316,
+       "relative_path": ".thumbs/model-000033-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6129,
+       "relative_path": ".thumbs/model-000033-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000032",
+    "filename": "model-000032.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788903690.4033265,
+    "end_time": 1788905208.0115616,
+    "filament_used": 2829.3717000043835,
+    "print_duration": 1351.323466228001,
+    "total_duration": 1517.818982723984,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\", \"Brand P Matte PLA\"]",
+     "filament_total": 2801.92,
+     "filament_weights": [
+      0.0,
+      0.0,
+      8.42
+     ],
+     "filament_weight_total": 8.42,
+     "filament_type": "[\"PETG\", \"PETG\", \"PLA\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 950,
+       "relative_path": ".thumbs/model-000032-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4049,
+       "relative_path": ".thumbs/model-000032-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000031",
+    "filename": "model-000031.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788898084.6991153,
+    "end_time": 1788903246.0006394,
+    "filament_used": 16004.179450003356,
+    "print_duration": 4616.011990409985,
+    "total_duration": 5161.3400646279915,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\"]",
+     "filament_total": 16059.53,
+     "filament_weights": [
+      46.53,
+      1.75
+     ],
+     "filament_weight_total": 48.28,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1089,
+       "relative_path": ".thumbs/model-000031-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1805,
+       "relative_path": ".thumbs/model-000031-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000030",
+    "filename": "model-000030.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788897847.6409762,
+    "end_time": 1788898052.7296143,
+    "filament_used": 35.0,
+    "print_duration": 1.0022852499969304,
+    "total_duration": 205.10186101400177,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\"]",
+     "filament_total": 16059.53,
+     "filament_weights": [
+      46.53,
+      1.75
+     ],
+     "filament_weight_total": 48.28,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1089,
+       "relative_path": ".thumbs/model-000030-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1805,
+       "relative_path": ".thumbs/model-000030-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002F",
+    "filename": "model-00002F.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788896582.5916626,
+    "end_time": 1788897595.5990746,
+    "filament_used": 1223.25423000001,
+    "print_duration": 498.47515261298395,
+    "total_duration": 1013.1797631910013,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\"]",
+     "filament_total": 1280.6000000000001,
+     "filament_weights": [
+      3.78,
+      0.07
+     ],
+     "filament_weight_total": 3.85,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 990,
+       "relative_path": ".thumbs/model-00002F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1584,
+       "relative_path": ".thumbs/model-00002F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002E",
+    "filename": "model-00002E.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788885384.8423867,
+    "end_time": 1788892473.2107394,
+    "filament_used": 23892.555570041135,
+    "print_duration": 6865.745844190009,
+    "total_duration": 7088.297571213014,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\"]",
+     "filament_total": 23865.91,
+     "filament_weights": [
+      71.76,
+      0.0
+     ],
+     "filament_weight_total": 71.76,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1725,
+       "relative_path": ".thumbs/model-00002E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3119,
+       "relative_path": ".thumbs/model-00002E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002D",
+    "filename": "model-00002D.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788870715.5443072,
+    "end_time": 1788884197.062477,
+    "filament_used": 16432.333810011616,
+    "print_duration": 4570.571271055,
+    "total_duration": 13481.666870511981,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand R PETG\"]",
+     "filament_total": 16531.08,
+     "filament_weights": [
+      46.65,
+      3.05
+     ],
+     "filament_weight_total": 49.7,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1694,
+       "relative_path": ".thumbs/model-00002D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3872,
+       "relative_path": ".thumbs/model-00002D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002C",
+    "filename": "model-00002C.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788861732.9116018,
+    "end_time": 1788865656.5254586,
+    "filament_used": 8840.475790000453,
+    "print_duration": 3681.0871162549884,
+    "total_duration": 3923.7168291620037,
+    "metadata": {
+     "filament_name": "[\"Brand Q Rapid PETG\", \"Brand Q Rapid PETG\"]",
+     "filament_total": 8813.83,
+     "filament_weights": [
+      26.5,
+      0.0
+     ],
+     "filament_weight_total": 26.5,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1299,
+       "relative_path": ".thumbs/model-00002C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3074,
+       "relative_path": ".thumbs/model-00002C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002B",
+    "filename": "model-00002B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788725707.1518154,
+    "end_time": 1788727364.8374887,
+    "filament_used": 358.3307600000736,
+    "print_duration": 1354.5580644379997,
+    "total_duration": 1657.845803749,
+    "metadata": {
+     "filament_name": "[\"Brand U PETG @System\", \"Brand U TPU @System\"]",
+     "filament_total": 330.98,
+     "filament_weights": [
+      0.0,
+      0.99
+     ],
+     "filament_weight_total": 0.99,
+     "filament_type": "[\"PETG\", \"TPU\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 799,
+       "relative_path": ".thumbs/model-00002B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2637,
+       "relative_path": ".thumbs/model-00002B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00002A",
+    "filename": "model-00002A.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788721613.1362276,
+    "end_time": 1788722467.7392187,
+    "filament_used": 258.7871600000106,
+    "print_duration": 602.854886246,
+    "total_duration": 854.441991157,
+    "metadata": {
+     "filament_name": "[\"Brand U PETG @System\", \"Brand U TPU @System\"]",
+     "filament_total": 330.98,
+     "filament_weights": [
+      0.0,
+      0.99
+     ],
+     "filament_weight_total": 0.99,
+     "filament_type": "[\"PETG\", \"TPU\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1629,
+       "relative_path": ".thumbs/model-00002A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4332,
+       "relative_path": ".thumbs/model-00002A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000029",
+    "filename": "model-000029.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788707351.825714,
+    "end_time": 1788718471.3443232,
+    "filament_used": 5738.07935998994,
+    "print_duration": 10877.904788604006,
+    "total_duration": 11119.488526386005,
+    "metadata": {
+     "filament_name": "Brand U PETG @System",
+     "filament_total": 5710.73,
+     "filament_weights": [
+      17.44
+     ],
+     "filament_weight_total": 17.44,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1251,
+       "relative_path": ".thumbs/model-000029-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5318,
+       "relative_path": ".thumbs/model-000029-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000028",
+    "filename": "model-000028.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788694116.1018238,
+    "end_time": 1788702827.912901,
+    "filament_used": 4112.897079999358,
+    "print_duration": 8556.923149497015,
+    "total_duration": 8711.748874571,
+    "metadata": {
+     "filament_name": "Brand Q PETG @ECC",
+     "filament_total": 4085.55,
+     "filament_weights": [
+      12.28
+     ],
+     "filament_weight_total": 12.28,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1235,
+       "relative_path": ".thumbs/model-000028-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 5194,
+       "relative_path": ".thumbs/model-000028-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000027",
+    "filename": "model-000027.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788690188.4393823,
+    "end_time": 1788690878.3761625,
+    "filament_used": 405.4001100138994,
+    "print_duration": 461.3203653030214,
+    "total_duration": 689.9864684950153,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand Q TPU @ECC\"]",
+     "filament_total": 378.15,
+     "filament_weights": [
+      1.14,
+      0.0
+     ],
+     "filament_weight_total": 1.14,
+     "filament_type": "[\"PETG\", \"TPU\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1120,
+       "relative_path": ".thumbs/model-000027-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2357,
+       "relative_path": ".thumbs/model-000027-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000026",
+    "filename": "model-000026.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788683990.8125677,
+    "end_time": 1788686984.453939,
+    "filament_used": 4370.77835006619,
+    "print_duration": 2761.512797567004,
+    "total_duration": 2993.8346427189826,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand Q TPU @ECC\"]",
+     "filament_total": 4343.53,
+     "filament_weights": [
+      13.06,
+      0.0
+     ],
+     "filament_weight_total": 13.06,
+     "filament_type": "[\"PETG\", \"TPU\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1168,
+       "relative_path": ".thumbs/model-000026-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3836,
+       "relative_path": ".thumbs/model-000026-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000025",
+    "filename": "model-000025.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788632810.942584,
+    "end_time": 1788656077.7861238,
+    "filament_used": 100846.81560090282,
+    "print_duration": 22913.881098218,
+    "total_duration": 23266.73632263599,
+    "metadata": {
+     "filament_name": "[\"Brand R PETG\", \"Brand Q Rapid PETG\"]",
+     "filament_total": 100862.18,
+     "filament_weights": [
+      0.0,
+      303.25
+     ],
+     "filament_weight_total": 303.25,
+     "filament_type": "[\"PETG\", \"PETG\"]",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 996,
+       "relative_path": ".thumbs/model-000025-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2235,
+       "relative_path": ".thumbs/model-000025-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000024",
+    "filename": "model-000024.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788631659.6005378,
+    "end_time": 1788632234.7695909,
+    "filament_used": 204.87636999915412,
+    "print_duration": 374.22632934499416,
+    "total_duration": 575.1971614829963,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 179.03,
+     "filament_weights": [
+      0.54
+     ],
+     "filament_weight_total": 0.54,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1098,
+       "relative_path": ".thumbs/model-000024-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2654,
+       "relative_path": ".thumbs/model-000024-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000023",
+    "filename": "model-000023.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788627732.3783877,
+    "end_time": 1788631339.3375285,
+    "filament_used": 15579.338130004144,
+    "print_duration": 3402.3881183720077,
+    "total_duration": 3607.2618965110014,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 15552.29,
+     "filament_weights": [
+      46.76
+     ],
+     "filament_weight_total": 46.76,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1672,
+       "relative_path": ".thumbs/model-000023-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2768,
+       "relative_path": ".thumbs/model-000023-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000022",
+    "filename": "model-000022.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788626187.7835722,
+    "end_time": 1788627445.015518,
+    "filament_used": 1348.0961800007572,
+    "print_duration": 1058.4013231719873,
+    "total_duration": 1257.2283174329932,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 1321.05,
+     "filament_weights": [
+      3.97
+     ],
+     "filament_weight_total": 3.97,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-000022-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1481,
+       "relative_path": ".thumbs/model-000022-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000021",
+    "filename": "model-000021.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788625350.4612422,
+    "end_time": 1788625944.6109173,
+    "filament_used": 886.7954699939364,
+    "print_duration": 364.09296917400206,
+    "total_duration": 594.2318462419935,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 859.75,
+     "filament_weights": [
+      2.58
+     ],
+     "filament_weight_total": 2.58,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 952,
+       "relative_path": ".thumbs/model-000021-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1109,
+       "relative_path": ".thumbs/model-000021-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000020",
+    "filename": "model-000020.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788616242.3578808,
+    "end_time": 1788618370.1213717,
+    "filament_used": 4744.8291999953435,
+    "print_duration": 1919.8063765820043,
+    "total_duration": 2127.8863531820025,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 4717.78,
+     "filament_weights": [
+      14.18
+     ],
+     "filament_weight_total": 14.18,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1360,
+       "relative_path": ".thumbs/model-000020-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3200,
+       "relative_path": ".thumbs/model-000020-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001F",
+    "filename": "model-00001F.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788611585.7079208,
+    "end_time": 1788615866.9422433,
+    "filament_used": 3620.860850007528,
+    "print_duration": 4065.830425772001,
+    "total_duration": 4281.455002499999,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG",
+     "filament_total": 3593.81,
+     "filament_weights": [
+      10.81
+     ],
+     "filament_weight_total": 10.81,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1452,
+       "relative_path": ".thumbs/model-00001F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6308,
+       "relative_path": ".thumbs/model-00001F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001E",
+    "filename": "model-00001E.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788604158.8852453,
+    "end_time": 1788610917.5351229,
+    "filament_used": 27240.88575999764,
+    "print_duration": 6535.510070616998,
+    "total_duration": 6758.606043347994,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 27213.64,
+     "filament_weights": [
+      81.82
+     ],
+     "filament_weight_total": 81.82,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1217,
+       "relative_path": ".thumbs/model-00001E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2816,
+       "relative_path": ".thumbs/model-00001E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001D",
+    "filename": "model-00001D.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788596004.299601,
+    "end_time": 1788602905.6716316,
+    "filament_used": 26983.50797999795,
+    "print_duration": 6683.563687602997,
+    "total_duration": 6901.2525874150015,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-00001D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-00001D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001C",
+    "filename": "model-00001C.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788559610.8451898,
+    "end_time": 1788560249.3243284,
+    "filament_used": 1223.5520800000513,
+    "print_duration": 464.36562730400055,
+    "total_duration": 638.3995566789999,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-00001C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-00001C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001B",
+    "filename": "model-00001B.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788558826.6984682,
+    "end_time": 1788559513.5449915,
+    "filament_used": 1468.1895000000181,
+    "print_duration": 544.6272025090002,
+    "total_duration": 686.8402329520004,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-00001B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-00001B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00001A",
+    "filename": "model-00001A.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788557743.9876618,
+    "end_time": 1788558114.28004,
+    "filament_used": 397.5899699999982,
+    "print_duration": 166.60831912100002,
+    "total_duration": 370.0315160930004,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-00001A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-00001A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000019",
+    "filename": "model-000019.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788556796.5858946,
+    "end_time": 1788557618.4252105,
+    "filament_used": 1706.5502899999447,
+    "print_duration": 616.6820188779993,
+    "total_duration": 821.7245136419997,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-000019-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-000019-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000018",
+    "filename": "model-000018.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788555025.836443,
+    "end_time": 1788556662.954884,
+    "filament_used": 5724.290319999576,
+    "print_duration": 1420.9537878019996,
+    "total_duration": 1637.0278255299995,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-000018-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-000018-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000017",
+    "filename": "model-000017.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788552897.3140588,
+    "end_time": 1788554562.5829222,
+    "filament_used": 5940.69415000031,
+    "print_duration": 1453.339630443,
+    "total_duration": 1665.175094419,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.26,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-000017-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-000017-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000016",
+    "filename": "model-000016.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788551653.373419,
+    "end_time": 1788552219.4638264,
+    "filament_used": 1107.780450000003,
+    "print_duration": 418.64452840801096,
+    "total_duration": 565.9280310189934,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 26956.25,
+     "filament_weights": [
+      81.05
+     ],
+     "filament_weight_total": 81.05,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-000016-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-000016-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000015",
+    "filename": "model-000015.gcode",
+    "exists": false,
+    "status": "klippy_disconnect",
+    "start_time": 1788538506.0131423,
+    "end_time": 1788540116.7306528,
+    "filament_used": 4049.781549995885,
+    "print_duration": 1432.5589274330123,
+    "total_duration": 1610.829192350997,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 4807.49,
+     "filament_weights": [
+      14.45
+     ],
+     "filament_weight_total": 14.45,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1360,
+       "relative_path": ".thumbs/model-000015-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3200,
+       "relative_path": ".thumbs/model-000015-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000014",
+    "filename": "model-000014.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788537869.8347294,
+    "end_time": 1788538399.8499053,
+    "filament_used": 799.3568899996426,
+    "print_duration": 298.0605757669837,
+    "total_duration": 529.9798300859984,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 29979.14,
+     "filament_weights": [
+      90.14
+     ],
+     "filament_weight_total": 90.14,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1221,
+       "relative_path": ".thumbs/model-000014-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2855,
+       "relative_path": ".thumbs/model-000014-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000013",
+    "filename": "model-000013.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788518097.6876323,
+    "end_time": 1788522390.090617,
+    "filament_used": 3689.729880003637,
+    "print_duration": 4084.2497673640028,
+    "total_duration": 4292.333543422021,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 3662.28,
+     "filament_weights": [
+      11.01
+     ],
+     "filament_weight_total": 11.01,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1452,
+       "relative_path": ".thumbs/model-000013-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6308,
+       "relative_path": ".thumbs/model-000013-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000012",
+    "filename": "model-000012.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788517014.116507,
+    "end_time": 1788517593.36941,
+    "filament_used": 205.1390400012533,
+    "print_duration": 374.2874848449719,
+    "total_duration": 579.4003569009947,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 179.29,
+     "filament_weights": [
+      0.54
+     ],
+     "filament_weight_total": 0.54,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1098,
+       "relative_path": ".thumbs/model-000012-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2654,
+       "relative_path": ".thumbs/model-000012-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000011",
+    "filename": "model-000011.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788512701.4005823,
+    "end_time": 1788516394.083915,
+    "filament_used": 15591.801820000908,
+    "print_duration": 3404.973134956992,
+    "total_duration": 3692.806804469001,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 15564.75,
+     "filament_weights": [
+      46.8
+     ],
+     "filament_weight_total": 46.8,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1672,
+       "relative_path": ".thumbs/model-000011-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2768,
+       "relative_path": ".thumbs/model-000011-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000010",
+    "filename": "model-000010.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788511919.3690937,
+    "end_time": 1788512148.8702288,
+    "filament_used": 34.850000000000364,
+    "print_duration": 5.013174585998058,
+    "total_duration": 229.69777336000698,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 15564.75,
+     "filament_weights": [
+      46.8
+     ],
+     "filament_weight_total": 46.8,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1672,
+       "relative_path": ".thumbs/model-000010-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2768,
+       "relative_path": ".thumbs/model-000010-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000F",
+    "filename": "model-00000F.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788442744.2898653,
+    "end_time": 1788444933.8406434,
+    "filament_used": 8404.046999999811,
+    "print_duration": 2016.4466882949928,
+    "total_duration": 2189.486762168992,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 12600.79,
+     "filament_weights": [
+      37.89
+     ],
+     "filament_weight_total": 37.89,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1599,
+       "relative_path": ".thumbs/model-00000F-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2678,
+       "relative_path": ".thumbs/model-00000F-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000E",
+    "filename": "model-00000E.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788441236.940777,
+    "end_time": 1788442659.7342865,
+    "filament_used": 2538.943020000004,
+    "print_duration": 1101.7297647749947,
+    "total_duration": 1422.7104822199908,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 16305.75,
+     "filament_weights": [
+      49.02
+     ],
+     "filament_weight_total": 49.02,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1656,
+       "relative_path": ".thumbs/model-00000E-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2800,
+       "relative_path": ".thumbs/model-00000E-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000D",
+    "filename": "model-00000D.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788440149.5731328,
+    "end_time": 1788440372.462559,
+    "filament_used": 0.0,
+    "print_duration": 0.0,
+    "total_duration": 222.8835430649924,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 16305.75,
+     "filament_weights": [
+      49.02
+     ],
+     "filament_weight_total": 49.02,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1656,
+       "relative_path": ".thumbs/model-00000D-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2800,
+       "relative_path": ".thumbs/model-00000D-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000C",
+    "filename": "model-00000C.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788435495.0204341,
+    "end_time": 1788435849.7860594,
+    "filament_used": 466.4424900000049,
+    "print_duration": 140.02475381700788,
+    "total_duration": 354.98106825300783,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 16305.75,
+     "filament_weights": [
+      49.02
+     ],
+     "filament_weight_total": 49.02,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1656,
+       "relative_path": ".thumbs/model-00000C-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 2800,
+       "relative_path": ".thumbs/model-00000C-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000B",
+    "filename": "model-00000B.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788433854.4011493,
+    "end_time": 1788435131.985372,
+    "filament_used": 1348.1008800002546,
+    "print_duration": 1058.6163532960054,
+    "total_duration": 1277.7129771920008,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 1321.05,
+     "filament_weights": [
+      3.97
+     ],
+     "filament_weight_total": 3.97,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1094,
+       "relative_path": ".thumbs/model-00000B-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1481,
+       "relative_path": ".thumbs/model-00000B-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "00000A",
+    "filename": "model-00000A.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788432388.410036,
+    "end_time": 1788432959.6261277,
+    "filament_used": 886.7954699998863,
+    "print_duration": 364.1746030489885,
+    "total_duration": 571.1991489389911,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 859.75,
+     "filament_weights": [
+      2.58
+     ],
+     "filament_weight_total": 2.58,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 952,
+       "relative_path": ".thumbs/model-00000A-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 1109,
+       "relative_path": ".thumbs/model-00000A-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000009",
+    "filename": "model-000009.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788429934.1694186,
+    "end_time": 1788432070.6485047,
+    "filament_used": 4744.829200000204,
+    "print_duration": 1919.893175456993,
+    "total_duration": 2136.8418219769956,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 4717.78,
+     "filament_weights": [
+      14.18
+     ],
+     "filament_weight_total": 14.18,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1360,
+       "relative_path": ".thumbs/model-000009-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 3200,
+       "relative_path": ".thumbs/model-000009-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000008",
+    "filename": "model-000008.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788424142.8737843,
+    "end_time": 1788428449.2962294,
+    "filament_used": 3620.860850000059,
+    "print_duration": 4065.773853106002,
+    "total_duration": 4306.385659429012,
+    "metadata": {
+     "filament_name": "Brand R PETG",
+     "filament_total": 3593.81,
+     "filament_weights": [
+      10.81
+     ],
+     "filament_weight_total": 10.81,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1452,
+       "relative_path": ".thumbs/model-000008-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6308,
+       "relative_path": ".thumbs/model-000008-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000007",
+    "filename": "model-000007.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788372532.5757484,
+    "end_time": 1788375770.8618767,
+    "filament_used": 3694.2129400000804,
+    "print_duration": 2992.2528698019996,
+    "total_duration": 3238.396322127999,
+    "metadata": {
+     "filament_name": "Brand U PETG @System",
+     "filament_total": 3667.16,
+     "filament_weights": [
+      11.2
+     ],
+     "filament_weight_total": 11.2,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1452,
+       "relative_path": ".thumbs/model-000007-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 6308,
+       "relative_path": ".thumbs/model-000007-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000006",
+    "filename": "model-000006.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788363340.2245748,
+    "end_time": 1788364291.9137843,
+    "filament_used": 1725.2797399994797,
+    "print_duration": 708.8928795459997,
+    "total_duration": 951.5656041619986,
+    "metadata": {
+     "filament_name": "Brand V PETG @Creality",
+     "filament_total": 3969.14,
+     "filament_weights": [
+      12.12
+     ],
+     "filament_weight_total": 12.12,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000006-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000006-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000005",
+    "filename": "model-000005.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788352520.341675,
+    "end_time": 1788354409.8182707,
+    "filament_used": 3996.594530000276,
+    "print_duration": 1639.7981447399998,
+    "total_duration": 1889.3135696509999,
+    "metadata": {
+     "filament_name": "Brand V PETG @Creality",
+     "filament_total": 3969.14,
+     "filament_weights": [
+      12.12
+     ],
+     "filament_weight_total": 12.12,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000005-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000005-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000004",
+    "filename": "model-000004.gcode",
+    "exists": false,
+    "status": "klippy_shutdown",
+    "start_time": 1788348798.9350517,
+    "end_time": 1788349508.5238605,
+    "filament_used": 1295.5569200000014,
+    "print_duration": 543.2832467589997,
+    "total_duration": 706.3230060449996,
+    "metadata": {
+     "filament_name": "Brand V PETG @Creality",
+     "filament_total": 3969.14,
+     "filament_weights": [
+      12.12
+     ],
+     "filament_weight_total": 12.12,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000004-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000004-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000003",
+    "filename": "model-000003.gcode",
+    "exists": false,
+    "status": "completed",
+    "start_time": 1788338998.5509927,
+    "end_time": 1788341541.7730198,
+    "filament_used": 3920.0198400001686,
+    "print_duration": 2299.578582888,
+    "total_duration": 2543.280095296,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG @ECC",
+     "filament_total": 3892.97,
+     "filament_weights": [
+      11.8
+     ],
+     "filament_weight_total": 11.8,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000003-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000003-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000002",
+    "filename": "model-000002.gcode",
+    "exists": false,
+    "status": "klippy_shutdown",
+    "start_time": 1788337014.4791608,
+    "end_time": 1788337260.4088318,
+    "filament_used": 34.85,
+    "print_duration": 6.772853627997392,
+    "total_duration": 245.09079490799922,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG @ECC",
+     "filament_total": 3892.97,
+     "filament_weights": [
+      11.8
+     ],
+     "filament_weight_total": 11.8,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000002-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000002-144x144.png"
+      }
+     ]
+    }
+   },
+   {
+    "job_id": "000001",
+    "filename": "model-000001.gcode",
+    "exists": false,
+    "status": "cancelled",
+    "start_time": 1788297621.1170352,
+    "end_time": 1788298524.8478367,
+    "filament_used": 1260.186009999944,
+    "print_duration": 663.2592608570048,
+    "total_duration": 903.6045207640054,
+    "metadata": {
+     "filament_name": "Brand Q Rapid PETG @ECC",
+     "filament_total": 3892.97,
+     "filament_weights": [
+      11.8
+     ],
+     "filament_weight_total": 11.8,
+     "filament_type": "PETG",
+     "thumbnails": [
+      {
+       "width": 32,
+       "height": 32,
+       "size": 1513,
+       "relative_path": ".thumbs/model-000001-32x32.png"
+      },
+      {
+       "width": 144,
+       "height": 144,
+       "size": 4953,
+       "relative_path": ".thumbs/model-000001-144x144.png"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
