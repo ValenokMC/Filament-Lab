@@ -116,24 +116,9 @@ ALLOWED = {
                                      "windows-user-path", "print-host",
                                      "ssh-deploy", "telegram-api-url",
                                      "private-key", "env-assignment"},
-    # Tests must be able to use example values, and they use documentation
-    # ranges and obviously-fake tokens.
-    "tests/conftest.py": {"telegram-token", "private-ipv4", "print-host"},
-    "tests/test_config.py": {"telegram-token", "private-ipv4"},
-    "tests/test_isolation.py": {"telegram-token", "private-ipv4"},
-    "tests/test_setup_wizard.py": {"telegram-token", "private-ipv4"},
-    "tests/test_handlers.py": {"private-ipv4"},
-    "tests/test_safety.py": {"private-ipv4", "print-host", "windows-user-path"},
-    "tests/test_orca_and_support.py": {"private-ipv4", "print-host"},
-    "tests/test_templates.py": {"private-ipv4", "print-host"},
-    # Documentation has to show the user what an address looks like.
-    "docs/configuration.md": {"private-ipv4"},
-    "docs/installation.md": {"private-ipv4"},
-    "docs/troubleshooting.md": {"private-ipv4", "print-host"},
-    "docs/security.md": {"telegram-token", "private-ipv4", "print-host"},
-    "docs/templates.md": {"print-host"},
-    "README.md": {"private-ipv4"},
-    "README_RU.md": {"private-ipv4"},
+    # Documentation and issue forms have to show the user what an address or a
+    # path looks like. tests/test_tools.py builds its example values at run time
+    # and needs no entry.
     "SECURITY.md": {"telegram-token", "private-ipv4", "print-host"},
     ".github/ISSUE_TEMPLATE/01-bug.yml": {"telegram-token", "private-ipv4"},
     ".github/ISSUE_TEMPLATE/02-installation.yml": {"private-ipv4"},
@@ -252,8 +237,8 @@ def archive_exemptions(name, allowed_map):
     """The allow-list entry for a file inside an archive.
 
     A release archive wraps everything in one top-level directory, so an entry
-    is "Centauri-Bot-v1.0.0-windows/docs/installation.md" while the allow-list
-    is keyed on the repository path "docs/installation.md". Without stripping
+    is "Filament-Lab-v2.0.0-windows/SECURITY.md" while the allow-list
+    is keyed on the repository path "SECURITY.md". Without stripping
     that prefix the allow-list silently does not apply inside an archive, and
     the release job fails on documentation that the repository scan accepted.
     """

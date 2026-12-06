@@ -49,8 +49,10 @@ prints.
   permission prompt.
 - **Tests must not touch a real OrcaSlicer installation or the user's data.**
 - **Comments explain why.** Many odd-looking decisions record what went wrong last time.
-- **The interface is Russian for now**; code identifiers in the Orca layer and the
-  repository documentation are English.
+- **The interface and the plugin code are Russian for now.** An English interface
+  is planned. Repository documentation is English, with a Russian README.
+- **Interface text follows [plugin/ДИЗАЙН.md](plugin/ДИЗАЙН.md):** address the reader
+  as «вы», name the result on a button, no promotional words.
 
 ## Commits
 

@@ -3,26 +3,28 @@
 Everything here has to be done by a human in the GitHub web interface. None of
 it was done automatically, and none of it can be undone by a `git push`.
 
-Work top to bottom; the order matters in a few places.
+Work top to bottom; the order matters in a few places. Sections 1 and 2 describe
+how the repository was first created. Keep them for a fork or for moving the
+repository to another account.
 
 ---
 
 ## 1. Create the repository
 
 - Owner: **ValenokMC**
-- Name: **OrcaSlicer-Calibration-Plugin**
+- Name: **Filament-Lab**
 - Visibility: **Public**
 - **Do not** let GitHub add a README, a `.gitignore` or a licence — they are
   already here and would collide.
 
 ```bash
-gh repo create ValenokMC/OrcaSlicer-Calibration-Plugin --public --source . --remote origin
+gh repo create ValenokMC/Filament-Lab --public --source . --remote origin
 ```
 
 or add the remote by hand:
 
 ```bash
-git remote add origin https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin.git
+git remote add origin https://github.com/ValenokMC/Filament-Lab.git
 ```
 
 ## 2. Push
@@ -37,20 +39,23 @@ git push -u origin main
 
 **Description:**
 
-> Filament calibration for the Elegoo Centauri Carbon and OrcaSlicer. Measure a spool, get a preset.
+> Filament calibration tab for OrcaSlicer 2.5. Five tests, one preset per spool.
 
 **Website:** leave empty, or the releases page.
 
 **Topics:**
 
 ```
-elegoo
-centauri-carbon
 orcaslicer
+orcaslicer-plugin
 filament-calibration
 3d-printing
 pressure-advance
 flow-calibration
+temperature-tower
+retraction
+elegoo
+centauri-carbon
 python
 windows
 ```
@@ -59,7 +64,8 @@ windows
 
 **Settings → General → Social preview → Edit → Upload an image.**
 
-Upload `assets/social-preview.png` — 1280 × 640, under 1 MB.
+Upload an image of 1280 × 640 px, under 1 MB. The file is not in the repository
+yet: put it under `docs/images/` (see `docs/images/README.md`) once it exists.
 
 This is what appears when the link is pasted into Telegram, Discord or Twitter.
 Worth doing before you share the link anywhere.
@@ -152,33 +158,43 @@ scanner runs when someone remembers to run it, push protection runs always.
 
 One merge style keeps the history readable.
 
-## 12. First release
+## 12. Release
 
-Only after everything above, and after a real run on a real printer.
+Only after everything above, and after a real calibration on a real printer.
+
+1. Make the plugin version in the header of `plugin/kalibrovka.py` match the tag
+   you are about to push. The archive name and the `VERSION` file come from the
+   tag, the version Orca shows comes from the header.
+2. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version.
+3. Check locally:
 
 ```bash
 python -m pytest tests/ -q
 python tools/check_public_safety.py
-python tools/build_release.py --version 1.0.0
-python tools/check_public_safety.py dist/Centauri-Calibrator-v1.0.0-windows.zip
+python tools/build_release.py --version 2.0.0
+python tools/check_public_safety.py dist/Filament-Lab-v2.0.0-windows.zip
 ```
 
 Then tag it:
 
 ```bash
-git tag -a v1.0.0 -m "v1.0.0"
-git push origin v1.0.0
+git tag -a v2.0.0 -m "v2.0.0"
+git push origin v2.0.0
 ```
 
 The release workflow builds the archive, re-runs the tests and both scans, and
 opens a **draft** release. Edit the notes from
 `.github/release-notes-template.md`, check both files are attached
-(`Centauri-Calibrator-v1.0.0-windows.zip` and `SHA256SUMS.txt`), then publish.
+(`Filament-Lab-v2.0.0-windows.zip` and `SHA256SUMS.txt`), then publish.
+
+Publishing a 2.x release also replaces `v1.0.0` as the **Latest** release. Until
+then the front page offers the console calibrator for OrcaSlicer 2.4, which does
+not work with the plugin.
 
 **Before publishing, download your own archive, unpack it somewhere clean, and
-run `Setup.cmd` and then `Doctor.cmd`.** It is the only way to find out that
-something a user needs was left out of the allow-list — the shipped shrinkage
-plates in particular.
+install `kalibrovka.py` through Orca's *Install local plugin* on a profile that
+has never seen the plugin.** It is the only way to find out that something a user
+needs was left out of the allow-list.
 
 ## 13. Pin it
 

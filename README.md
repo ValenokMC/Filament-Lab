@@ -2,11 +2,11 @@
 
 # Filament Lab
 
-**Filament calibration inside OrcaSlicer. Pick a spool, open a test plate, slice, print, enter what you measured — the spool's preset is updated for you.**
+**Filament calibration inside OrcaSlicer.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/OrcaSlicer-Calibration-Plugin/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/actions)
-[![OrcaSlicer](https://img.shields.io/badge/OrcaSlicer-2.5-F08A2A?style=flat-square)](#compatibility)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#compatibility)
+[![CI](https://img.shields.io/github/actions/workflow/status/ValenokMC/Filament-Lab/ci.yml?branch=main&style=flat-square)](https://github.com/ValenokMC/Filament-Lab/actions)
+[![OrcaSlicer](https://img.shields.io/badge/OrcaSlicer-2.5-F08A2A?style=flat-square)](#requirements)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#requirements)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 **English** · [Русский](README_RU.md)
@@ -17,16 +17,20 @@
 
 ---
 
-Filament Lab is a plugin for **OrcaSlicer 2.5**. It adds a calibration tab to the
-slicer and keeps one preset per spool. It replaces the console calibrator of
-version 1.x, which is still available under the
-[`v1.0.0` tag](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/releases/tag/v1.0.0).
+Filament Lab is a plugin for **OrcaSlicer 2.5**. It adds a calibration tab where
+you pick a spool, open a ready test plate, then slice and print it in Orca. You
+enter what you measured on the print, and the plugin saves the result into a
+filament preset for that spool.
 
-> **Status: preview.** It is used for real calibrations on a Windows machine
-> with an Elegoo Centauri Carbon. Other printers, a clean install on a fresh
-> profile and the retraction flow are not verified yet — see [Compatibility](#compatibility).
+> **Screenshot placeholder:** `docs/images/panel.png`
+> The Filament Lab tab inside OrcaSlicer: spool list on the left, the selected
+> spool with its five tests in the middle. See [docs/images/README.md](docs/images/README.md).
 
-## What it calibrates
+> **Status: preview.** It is used for real calibrations on one Windows machine
+> with an Elegoo Centauri Carbon. Several things are not verified yet, see
+> [Status and known limits](#status-and-known-limits).
+
+## Tests
 
 | # | Test | What you enter | Preset field |
 |---|---|---|---|
@@ -37,56 +41,58 @@ version 1.x, which is still available under the
 | 5 | **Max volumetric flow** | Height where the wall starts to fail | `filament_max_volumetric_speed` |
 | + | **Retraction** (optional) | Height of the cleanest step | `filament_retraction_length` |
 
-Materials with scales: **PLA · PETG · PETG-CF · PETG-GF · ABS · ASA · PA · TPU**.
+Scales are included for PLA, PETG, PETG-CF, PETG-GF, ABS, ASA, PA and TPU.
 
 ## How it works
 
-- **A test opens as a ready plate.** The tab writes a 3MF with the test geometry
-  and the settings that test needs, on top of the printer and process already
-  selected in Orca. Temperature, flow, PA and max-flow models are taken from the
-  OrcaSlicer installation itself; the shrinkage bar is this project's own.
-- **You enter the raw measurement**, not the final number. The material scale
-  turns it into a preset value and refuses values that make no physical sense.
-- **The preset is an overlay.** Only the measured fields are written; the rest is
-  inherited from the base profile, so a vendor profile update does not erase a
-  calibration.
-- **Other nozzles.** Variants `@0.2`, `@0.6` and `@0.8 nozzle` are derived from the
-  0.4 result. They are estimates, marked as such, and can be re-measured.
-- **No restart for new spools.** Spools live in a local preset bundle that Orca
-  reloads on the fly.
-- Retraction runs through Orca's own *Calibration → Retraction*; the tab shows the
-  range to enter and stores the measurement.
+1. Pick a spool, or create one. The tab suggests a base preset for the material.
+2. Open a test. The tab loads a ready plate into Orca, on top of the printer and
+   process you have selected.
+3. Slice and print the plate in Orca.
+4. Enter the raw measurement: a block, a tile label, a height or a length.
+5. The material scale turns it into a preset value.
+   Values that make no physical sense are refused.
+
+> **Screenshot placeholder:** `docs/images/measurement.png`
+> A test card with the instruction and the measurement field filled in.
+
+Details:
+
+- The preset is an overlay. Only the measured fields are written.
+  The rest is inherited from the base profile, so a vendor profile update does not erase a calibration.
+- Temperature, flow, pressure advance and max-flow models come from your OrcaSlicer installation.
+  The shrinkage bar is this project's own.
+- Variants for `@0.2`, `@0.6` and `@0.8 nozzle` are derived from the 0.4 result.
+  They are estimates, marked as such, and can be measured again.
+- A new spool appears in Orca without a restart.
+- Retraction runs through Orca's own *Calibration → Retraction*.
+  The tab shows the range to enter and stores the measurement.
+
+## Requirements
+
+- OrcaSlicer 2.5. Earlier versions have no plugin API.
+- Windows 10 or 11. macOS and Linux are not supported.
+- Tested on an Elegoo Centauri Carbon with a 0.4 mm nozzle.
+  Other printers depend on their Orca profile.
 
 ## Install
 
-There is no 2.x release archive yet. Build the single plugin file from source:
+The first 2.x release is not published yet. The release marked *Latest* on the
+[Releases page](https://github.com/ValenokMC/Filament-Lab/releases)
+is the old console version for OrcaSlicer 2.4, and it does not work as a plugin.
+Until a 2.x release appears, [build the file from source](#build-from-source).
 
-```powershell
-git clone https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin.git
-cd OrcaSlicer-Calibration-Plugin
-python plugin/build.py dist/kalibrovka.py
-```
+With the plugin file `kalibrovka.py` (in a release archive `Filament-Lab-v<version>-windows.zip`, or built from source):
 
-Then in OrcaSlicer: **Plugins → Install local plugin** → `dist/kalibrovka.py`.
-Orca installs the mesh libraries the plugin declares (`trimesh`, `numpy`,
-`shapely`, `mapbox-earcut`, `DracoPy`, `scipy`). After replacing an installed
-version, restart Orca.
+1. In OrcaSlicer open **Plugins → Install local plugin**.
+   In a Russian interface this is **Плагины → Установить локальный плагин**.
+2. Choose `kalibrovka.py`.
+3. Wait while Orca installs the libraries the plugin declares.
+4. Restart Orca if you replaced an installed version.
+5. Open the **Filament Lab** tab.
 
-Recommended Orca setting: *Preferences → Load behaviour → Load all*, so each
-plate opens without the "project or geometry only" question.
-
-## Compatibility
-
-| | Status |
-|---|---|
-| OrcaSlicer 2.5.0, Windows 10 / 11 | ✅ Used daily |
-| Elegoo Centauri Carbon, 0.4 mm nozzle | ✅ Calibrated end to end |
-| Other printers in Orca | ⚠️ Plates follow the selected printer and bed size; a Prusa MINI profile sliced correctly, nothing else is tested |
-| Clean install on a fresh Orca profile | ⚠️ Not yet checked |
-| macOS, Linux | ❌ Not supported — the plate loader uses a Windows-only call |
-| OrcaSlicer 2.4 and older | ❌ No plugin API — use the [console v1.0.0](https://github.com/ValenokMC/OrcaSlicer-Calibration-Plugin/releases/tag/v1.0.0) |
-
-**Interface language:** Russian. An English interface is planned.
+Recommended Orca setting: *Preferences → Load behaviour → Load all*.
+Each plate then opens without the "project or geometry only" question.
 
 ## Your data
 
@@ -98,11 +104,54 @@ plate opens without the "project or geometry only" question.
 └── Катушки\        measurements and plates per spool
 ```
 
-Spool presets go to `%APPDATA%\OrcaSlicer\user\<account>\_local\kalibrovka\`.
-Data stays inside Orca's own folder because Orca asks for permission for every
-file a plugin touches outside it.
+Spool presets are in `%APPDATA%\OrcaSlicer\user\<account>\_local\kalibrovka\`.
 
-## Development
+Everything stays inside Orca's own folder, because Orca asks for permission for
+every file a plugin touches outside it. Removing a spool in the tab moves its data
+and presets into an archive folder, it does not delete them.
+
+The plugin makes no network connections and sends no telemetry.
+
+## Status and known limits
+
+Verified:
+
+- All five plates slice for all eight materials (40 of 40 in a batch run through Orca's command line).
+- A full calibration of a real spool on an Elegoo Centauri Carbon with a 0.4 mm nozzle.
+- A Prusa MINI profile slices correctly. Nothing beyond that is tested on other printers.
+
+Not verified yet:
+
+- A clean install on a fresh Orca profile.
+- A new spool while another filament is active in Orca.
+- Removing a spool that is currently selected. The plugin should switch the affected slot to another profile first.
+- Retraction from the tab. Orca's own test cannot be started from the plugin or given a range,
+  so you open it yourself and enter the range the tab shows.
+
+Known limits:
+
+- The interface is Russian. An English interface is planned.
+- Plates use the first filament slot. If Orca does not let the plugin switch the preset, select it in that slot by hand.
+- Nozzle variants other than 0.4 are estimates until you measure them.
+
+The working notes, in Russian, are in [plugin/СОСТОЯНИЕ.md](plugin/СОСТОЯНИЕ.md).
+
+## Planned
+
+Tracking of physical spools and how much filament is left on them.
+It is not part of the plugin yet. A draft is in [plugin/ПЛАН-СКЛАД.md](plugin/ПЛАН-СКЛАД.md) (Russian).
+
+## Build from source
+
+You need Python 3.10 or newer.
+
+```powershell
+git clone https://github.com/ValenokMC/Filament-Lab.git
+cd Filament-Lab
+python plugin/build.py dist/kalibrovka.py
+```
+
+Run the checks:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
@@ -112,18 +161,18 @@ python tools/check_public_safety.py
 python tools/build_release.py --version 0.0.0-dev
 ```
 
-Code map and the working plan (Russian): [plugin/README.md](plugin/README.md),
-[plugin/СОСТОЯНИЕ.md](plugin/СОСТОЯНИЕ.md). See also [CONTRIBUTING.md](CONTRIBUTING.md).
+Code map, in Russian: [plugin/README.md](plugin/README.md). See also [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support the author
 
-If the plugin turned out to be useful: [☕ CloudTips](https://pay.cloudtips.ru/p/5440d07c)
-· foreign card: [Tribute](https://web.tribute.tg/d/P54). Nothing is locked or paid for.
+If the plugin is useful to you: [CloudTips](https://pay.cloudtips.ru/p/5440d07c),
+or with a foreign card [Tribute](https://web.tribute.tg/d/P54).
+Nothing is locked or paid for.
 
 ## License
 
-[MIT](LICENSE) © ValenokMC. Third-party components and what is (not)
+[MIT](LICENSE) © ValenokMC. Third-party components and what is and is not
 redistributed: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Not affiliated with Elegoo or the OrcaSlicer project; both names are used to say
+Not affiliated with Elegoo or the OrcaSlicer project. Both names are used to say
 what this works with.
