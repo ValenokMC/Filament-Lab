@@ -9,12 +9,13 @@ body:
         Two kinds of thing belong here.
 
         **A corrected scale** is the most valuable contribution this project can
-        receive. If a tower on your printer does not match what `scales.json`
-        says, that is worth reporting even if you have already fixed it locally.
+        receive. If a tower on your printer does not match what
+        `plugin/шкалы.json` says, that is worth reporting even if you have
+        already fixed it locally.
 
         **A feature request** is welcome too, with two caveats: this project has
-        no third-party dependencies and no telemetry, and support for another
-        nozzle size or printer cannot be added without hardware to test it on.
+        no telemetry, and support for another nozzle size or printer cannot be
+        added without hardware to test it on.
 
   - type: dropdown
     id: kind
@@ -36,8 +37,8 @@ body:
         For a scale: which material, which test, what the current scale says,
         and what your plate actually printed.
       placeholder: |
-        PETG, retraction. scales.json has the bottom block at 1.4 mm, but on my
-        tower the bottom block measures 1.2 mm and the next 0.8.
+        PETG, retraction. шкалы.json has the bottom step at 1.4 mm, but on my
+        tower the bottom step measures 1.2 mm and the next 0.8.
     validations:
       required: true
 
@@ -50,13 +51,13 @@ body:
         you measure, and against what did you check it? A scale accepted without
         this would send the next person the wrong way.
       placeholder: |
-        Printed the retraction tower for PETG, measured each block with a
-        caliper, and cross-checked against the Calib_Retraction_tower markers in
-        the G-code the wizard produced.
+        Printed Orca's Calibration → Retraction tower for PETG, measured each
+        step with a caliper, and cross-checked the heights against the range
+        the tab showed.
 
   - type: input
     id: setup
     attributes:
       label: Your setup
       description: OrcaSlicer version, printer, nozzle, material.
-      placeholder: OrcaSlicer 2.4.2, Centauri Carbon, 0.4 nozzle, PETG
+      placeholder: OrcaSlicer 2.5.0, Centauri Carbon, 0.4 nozzle, PETG

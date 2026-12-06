@@ -37,13 +37,10 @@ The console calibrator is removed from `main`; it stays available under the
 - The console calibrator: `src/`, the `.cmd` launchers, the shrinkage templates,
   its documentation and its tests.
 
-### Earlier, never released on its own
-
-- `About.cmd` and the monthly note pointed to CloudTips instead of Tribute.
-
 ## [1.0.0] — 2026-08-23
 
-First public release.
+First public release. This is the **console calibrator for OrcaSlicer 2.4**,
+kept here as history. It is not the plugin and is not maintained.
 
 The calibration sequence, the formulas and the scales are not new — they were
 worked out against real prints over many spools. What is new is that the tool
