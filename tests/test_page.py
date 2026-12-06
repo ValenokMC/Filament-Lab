@@ -1,0 +1,101 @@
+"""The panel page: build markers, the inlined spool drawing and the stock actions it sends."""
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+PLUGIN = Path(__file__).resolve().parents[1] / 'plugin'
+sys.path.insert(0, str(PLUGIN))
+import build  # noqa: E402
+import склад as stock  # noqa: E402
+
+SOURCE = (PLUGIN / 'страница.html').read_text(encoding='utf-8')
+# Actions agreed with the stock-auto side that the plugin may not answer yet.
+CONTRACT_ACTIONS = {'склад_миниатюра'}
+
+
+@pytest.fixture(scope='module')
+def page():
+    return build.page_html()
+
+
+def scripts(html):
+    return re.findall(r'<script>(.*?)</script>', html, re.S)
+
+
+def test_every_page_marker_is_replaced(page):
+    assert not re.search(r'@@[^@\s]+@@', page)
+    assert '<svg' in page.split('id="title"')[0]  # the header logo
+
+
+def test_spool_drawing_is_inlined_before_the_panel_script(page):
+    spool, panel = scripts(page)
+    assert 'FilamentSpool' in spool and 'function drawSpool' in spool and 'function updateSpoolFill' in spool
+    assert 'window.FilamentSpool' in panel
+
+
+def test_a_missing_or_doubled_marker_stops_the_build(tmp_path, monkeypatch):
+    for broken in (SOURCE.replace('/* @@КАТУШКА_SVG@@ */', ''),
+                   SOURCE.replace('/* @@КАТУШКА_SVG@@ */', '/* @@КАТУШКА_SVG@@ */ /* @@КАТУШКА_SVG@@ */')):
+        (tmp_path / 'страница.html').write_text(broken, encoding='utf-8')
+        for name in ('icon.svg', 'катушка_svg.js'):
+            shutil.copy(PLUGIN / name, tmp_path / name)
+        monkeypatch.setattr(build, 'ROOT', tmp_path)
+        with pytest.raises(ValueError, match='КАТУШКА_SVG'):
+            build.page_html()
+
+
+def test_built_plugin_carries_the_page_with_the_spool_code(tmp_path):
+    out = tmp_path / 'kalibrovka.py'
+    build.build(out)
+    text = out.read_text(encoding='utf-8')
+    assert 'drawSpool' in text and '@@КАТУШКА_SVG@@' not in text and 'PAGE = "@@PAGE@@"' not in text
+
+
+def test_stock_actions_sent_by_the_page_exist():
+    sent = set(re.findall(r"""(?:send|stockDo)\('([^']+)'""", SOURCE))
+    stock_sent = {a for a in sent if a.startswith(('склад', 'катушка_', 'задача_', 'тара_'))}
+    assert stock_sent, 'the page sends no stock actions'
+    unknown = stock_sent - set(stock.СКЛАД_ДЕЙСТВИЯ) - CONTRACT_ACTIONS
+    assert not unknown, unknown
+
+
+def test_page_handles_the_stock_events():
+    assert "'СкладИзменён'" in SOURCE and "'ВесПлиты'" in SOURCE
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='node is not installed')
+def test_page_scripts_parse(page, tmp_path):
+    for i, code in enumerate(scripts(page)):
+        path = tmp_path / 'script{}.js'.format(i)
+        path.write_text(code, encoding='utf-8')
+        result = subprocess.run(['node', '--check', str(path)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='node is not installed')
+def test_spool_drawing_runs(tmp_path):
+    probe = tmp_path / 'probe.js'
+    probe.write_text(
+        "const s=require(process.argv[2]);"
+        "const a=s.drawSpool({name:'Brand PETG',colors:['#FF0000'],fill:0.4,size:96});"
+        "const b=s.drawSpool({name:'Brand PLA',fill:0,size:32,state:'finished'});"
+        "if(!a.startsWith('<svg')||!a.includes('data-fill=\"0.4\"')||!b.includes('width=\"32\"'))process.exit(1);",
+        encoding='utf-8')
+    result = subprocess.run(['node', str(probe), str(PLUGIN / 'катушка_svg.js')], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+
+
+def test_copy_follows_the_design_rules():
+    visible = re.sub(r'<script>.*?</script>|<style>.*?</style>', '', SOURCE, flags=re.S)
+    panel = scripts(SOURCE)[-1]
+    # Strings in the panel script: text in quotes and template literals.
+    strings = ' '.join(a or b for a, b in re.findall(r"'([^'\n]*)'|`([^`]*)`", panel, re.S))
+    for text in (visible, strings):
+        assert '·' not in text
+        assert not re.search(r'\b(удобно|легко|мощн\w*|умн(ый|ая|ое)|просто|магия|бесшовно|всего лишь)\b', text, re.I)
+        assert not re.search(r'[А-Яа-яё]!(\s|$|<)', text)
+        assert not re.search(r'\b\d+,\d+\s*г\b', text)  # numbers use a decimal point
