@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Нарисованные катушки</title>
-<!-- Образец для склада Filament Lab: три стиля рисунка на выбор. Рисунок —
-     plugin/катушка_svg.js, здесь только раскладка.
-     ?only=dark|light и ?style=A|B|C показывают одну тему и один стиль (для снимков). -->
+<!-- Образец для склада Filament Lab. Рисунок — plugin/катушка_svg.js, здесь только
+     раскладка. ?only=dark|light показывает одну тему (для снимков). -->
 <style>
 :root{
   --ease:cubic-bezier(.22,1,.36,1);
@@ -36,12 +35,8 @@ body.only .top{display:none}
 
 .theme{background:var(--bg);color:var(--fg);padding:24px}
 .theme-name{font:600 20px/1.2 var(--display);margin:0 4px 16px}
-.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-body.single .styles{grid-template-columns:minmax(0,1fr)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .col{display:grid;gap:16px;min-width:0}
-.col-head{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
-.col-head h2{font:600 20px/1.2 var(--display);margin:0 0 4px}
-.col-head p{margin:0;font-size:13px;color:var(--muted)}
 .block{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
 .block h3{font:600 16px/1.25 var(--text);margin:0 0 12px}
 .note{font-size:12px;color:var(--muted);margin:12px 0 0}
@@ -55,8 +50,9 @@ body.single .styles{grid-template-columns:minmax(0,1fr)}
 .label{font-size:12px;color:var(--muted);margin:12px 0 4px}
 .label:first-of-type{margin-top:0}
 
-.smalls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.smalls .fl-hover{padding:4px;border-radius:6px}
+.smalls{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px}
+.smalls .px{width:40px;font-size:12px;color:var(--muted)}
+.smalls .fl-hover{padding:2px;border-radius:6px}
 .list{display:grid;gap:2px}
 .li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 8px;border-radius:6px;border:1px solid transparent}
 .li:hover{background:var(--card2)}
@@ -78,7 +74,7 @@ body.single .styles{grid-template-columns:minmax(0,1fr)}
 .check input{accent-color:var(--acc);margin:0}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
-@media (max-width:1200px){.styles{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.theme{padding:16px}.live{grid-template-columns:minmax(0,1fr);justify-items:center}}
 </style>
 <style id="spool-css"></style>
@@ -86,7 +82,7 @@ body.single .styles{grid-template-columns:minmax(0,1fr)}
 <body>
 <div class="top">
   <h1>Нарисованные катушки</h1>
-  <p>Три стиля рисунка для вкладки «Склад» на выбор: A — вид спереди, B — мягкие три четверти, C — бублик, в котором кольцо нити показывает остаток. Наведите курсор на катушку, чтобы она повернулась. Ползунок меняет остаток.</p>
+  <p>Рисунок катушки для вкладки «Склад»: мягкие три четверти. Мельче 48 px он упрощается для списка. Наведите курсор на катушку, чтобы она повернулась. Ползунок меняет остаток.</p>
 </div>
 <div id="themes"></div>
 
@@ -95,12 +91,6 @@ body.single .styles{grid-template-columns:minmax(0,1fr)}
 'use strict';
 const S = window.FilamentSpool;
 document.getElementById('spool-css').textContent = S.SPOOL_CSS;
-
-const STYLE_INFO = {
-  A: ['A. Вид спереди', 'Щёчка, кольцо намотки и втулка концентрическими кругами.'],
-  B: ['B. Три четверти', 'Мягкий объём, как у фигурки из глины.'],
-  C: ['C. Бублик', 'Кольцо нити само показывает остаток.'],
-};
 
 // Поверхности: [ключ, подпись, цвета, бобина].
 const FINISHES = [
@@ -134,38 +124,36 @@ const NOMINAL = 1000, LOW = 150;
 
 const g = (n) => `${Math.round(n)} г`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const finishSpool = (st, [key, , colors, bobbin], extra) => S.drawSpool(Object.assign(
-  { style: st, surface: key, colors: colors || undefined, sheen: key === 'dual' || key === 'tri' ? 'silk' : undefined, bobbin, fill: 0.85 }, extra));
+const finishSpool = ([key, , colors, bobbin], extra) => S.drawSpool(Object.assign(
+  { surface: key, colors: colors || undefined, sheen: key === 'dual' || key === 'tri' ? 'silk' : undefined, bobbin, fill: 0.85 }, extra));
 
-function column(st) {
-  const gaugeable = st !== 'C';
+function sheet() {
   const fills = [1, 0.6, 0.25, 0];
-  const fillRow = (gauge) => `<div class="row">${fills.map((v) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'PLA+, оранжевый', colors: ['#FF8F00'], bobbin: 'cardboard', fill: v, gauge, size: 80 })}<b>${Math.round(v * 100)} %</b></div>`).join('')}</div>`;
-  return `<div class="col" data-style="${st}">
-    <div class="col-head"><h2>${STYLE_INFO[st][0]}</h2><p>${STYLE_INFO[st][1]}</p></div>
+  const fillRow = (gauge) => `<div class="row">${fills.map((v) => `<div class="cell fl-hover">${S.drawSpool({ name: 'PLA+, оранжевый', colors: ['#FF8F00'], bobbin: 'cardboard', fill: v, gauge, size: 80 })}<b>${Math.round(v * 100)} %</b></div>`).join('')}</div>`;
+  return `<div class="grid"><div class="col">
     <section class="block"><h3>Поверхности</h3>
-      <div class="finishes">${FINISHES.map((fi) => `<div class="cell fl-hover">${finishSpool(st, fi, { size: 96 })}<span>${fi[1]}</span></div>`).join('')}</div></section>
+      <div class="finishes">${FINISHES.map((fi) => `<div class="cell fl-hover">${finishSpool(fi, { size: 96 })}<span>${fi[1]}</span></div>`).join('')}</div></section>
+    <section class="block"><h3>Бобины</h3>
+      <div class="row3">${['cardboard', 'black', 'clear'].map((b) => `<div class="cell fl-hover">${S.drawSpool({ name: 'Matte PLA, фиолетовый', colors: ['#AE36C4'], bobbin: b, fill: 0.6, size: 96 })}<b>${BOBBIN_NAMES[b]}</b></div>`).join('')}</div></section>
+    <section class="block"><h3>Состояния</h3>
+      <div class="row3">${[['normal', 'В работе', 0.6], ['finished', 'Закончилась', 0], ['untracked', 'Не учитывать', 0.6]].map(([state, t, v]) => `<div class="cell fl-hover">${S.drawSpool({ name: 'PETG, синий', colors: ['#1565C0'], bobbin: 'cardboard', state, fill: v, size: 96 })}<b>${t}</b></div>`).join('')}</div></section>
+  </div><div class="col">
     <section class="block"><h3>Маленький размер</h3>
-      <div class="smalls">${FINISHES.map((fi) => `<div class="fl-hover" title="${fi[1]}">${finishSpool(st, fi, { size: 'small' })}</div>`).join('')}</div>
-      <div class="list">${EXAMPLES.map((m, i) => `<div class="li fl-hover${i === 1 ? ' on' : ''}">${S.drawSpool({ style: st, name: m.name, colors: m.colors, bobbin: m.bobbin, fill: m.grams / NOMINAL, size: 'small' })}<b>${esc(m.name)}</b><span class="g${m.grams < LOW ? ' low' : ''}">${g(m.grams)}</span></div>`).join('')}</div>
+      ${[32, 28, 24].map((px) => `<div class="smalls"><span class="px">${px} px</span>${FINISHES.map((fi) => `<div class="fl-hover" title="${fi[1]}">${finishSpool(fi, { size: px })}</div>`).join('')}</div>`).join('')}
+      <div class="list">${EXAMPLES.map((m, i) => `<div class="li fl-hover${i === 1 ? ' on' : ''}">${S.drawSpool({ name: m.name, colors: m.colors, bobbin: m.bobbin, fill: m.grams / NOMINAL, size: 'small' })}<b>${esc(m.name)}</b><span class="g${m.grams < LOW ? ' low' : ''}">${g(m.grams)}</span></div>`).join('')}</div>
       <p class="note">Названия и остатки условные.</p></section>
     <section class="block"><h3>Остаток</h3>
-      <div class="live"><div class="fl-hover" data-live>${S.drawSpool({ style: st, name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: 0.4, gauge: gaugeable, size: 'large' })}</div>
+      <div class="live"><div class="fl-hover" data-live>${S.drawSpool({ name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: 0.4, gauge: true, size: 'large' })}</div>
         <div class="ctl"><div class="num" data-num>${g(400)}<small>из ${g(NOMINAL)}</small></div>
           <input type="range" min="0" max="${NOMINAL}" step="10" value="400" aria-label="Остаток, г" data-range>
           <div class="btns"><button class="btn main" data-spend>Списать 120 г</button><button class="btn" data-new>Новая катушка</button></div>
-          ${gaugeable ? '<label class="check"><input type="checkbox" checked data-gauge>Кольцо остатка</label>' : ''}</div></div>
-      <p class="label">${gaugeable ? 'Без кольца остатка' : 'Остаток'}</p>${fillRow(false)}
-      ${gaugeable ? `<p class="label">С кольцом остатка</p>${fillRow(true)}` : ''}</section>
-    <section class="block"><h3>Бобины</h3>
-      <div class="row3">${['cardboard', 'black', 'clear'].map((b) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'Matte PLA, фиолетовый', colors: ['#AE36C4'], bobbin: b, fill: 0.6, size: 96 })}<b>${BOBBIN_NAMES[b]}</b></div>`).join('')}</div></section>
-    <section class="block"><h3>Состояния</h3>
-      <div class="row3">${[['normal', 'В работе', 0.6], ['finished', 'Закончилась', 0], ['untracked', 'Не учитывать', 0.6]].map(([state, t, v]) => `<div class="cell fl-hover">${S.drawSpool({ style: st, name: 'PETG, синий', colors: ['#1565C0'], bobbin: 'cardboard', state, fill: v, size: 96 })}<b>${t}</b></div>`).join('')}</div></section>
-  </div>`;
+          <label class="check"><input type="checkbox" checked data-gauge>Кольцо остатка</label></div></div>
+      <p class="label">Без кольца остатка</p>${fillRow(false)}
+      <p class="label">С кольцом остатка</p>${fillRow(true)}</section>
+  </div></div>`;
 }
 
 function wireLive(col) {
-  const st = col.dataset.style;
   const box = col.querySelector('[data-live]');
   const range = col.querySelector('[data-range]');
   const num = col.querySelector('[data-num]');
@@ -180,23 +168,21 @@ function wireLive(col) {
   col.querySelector('[data-spend]').addEventListener('click', () => set(+range.value - 120));
   col.querySelector('[data-new]').addEventListener('click', () => set(NOMINAL));
   if (gauge) gauge.addEventListener('change', () => {
-    box.innerHTML = S.drawSpool({ style: st, name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: +range.value / NOMINAL, gauge: gauge.checked, size: 'large' });
+    box.innerHTML = S.drawSpool({ name: 'Rapid PETG, белый', colors: ['#FFFFFF'], bobbin: 'cardboard', fill: +range.value / NOMINAL, gauge: gauge.checked, size: 'large' });
   });
 }
 
 const q = new URLSearchParams(location.search);
 const themes = q.get('only') ? [q.get('only')] : ['dark', 'light'];
-const styles = q.get('style') ? [q.get('style')] : ['A', 'B', 'C'];
 if (q.get('only')) document.body.classList.add('only');
-if (q.get('style')) document.body.classList.add('single');
 const root = document.getElementById('themes');
 for (const t of themes) {
   const el = document.createElement('div');
   el.className = 'theme';
   el.dataset.theme = t;
-  el.innerHTML = `<h2 class="theme-name">${t === 'dark' ? 'Тёмная тема' : 'Светлая тема'}</h2><div class="styles">${styles.map(column).join('')}</div>`;
+  el.innerHTML = `<h2 class="theme-name">${t === 'dark' ? 'Тёмная тема' : 'Светлая тема'}</h2>${sheet()}`;
   root.appendChild(el);
-  el.querySelectorAll('.col').forEach(wireLive);
+  wireLive(el);
 }
 </script>
 </body>
