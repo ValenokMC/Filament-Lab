@@ -106,3 +106,20 @@ def test_copy_follows_the_design_rules():
         assert not re.search(r'\b(удобно|легко|мощн\w*|умн(ый|ая|ое)|просто|магия|бесшовно|всего лишь)\b', text, re.I)
         assert not re.search(r'[А-Яа-яё]!(\s|$|<)', text)
         assert not re.search(r'\b\d+,\d+\s*г\b', text)  # numbers use a decimal point
+
+
+def test_plastic_names_match_one_way():
+    """A stock spool links to its calibration preset by name; every comparison goes through
+    samePlastic, which folds case and file-name characters like followOrcaSpool does."""
+    assert not re.search(r'lower\([^)]*\.(пластик|имя)\)===lower', SOURCE)
+    assert r"""const plasticKey=s=>lower(s).replace(/[\/\\:*?"<>|]/g,'_');""" in SOURCE
+
+
+def test_material_pills_are_gone():
+    assert 'material-badge' not in SOURCE and 'materialBadge' not in SOURCE
+    assert "presetSpool(k,40,'list')" in SOURCE and "id=\"heroPic\"" in SOURCE
+
+
+def test_extra_colour_indicator_has_one_switch():
+    assert re.search(r"const EXTRA_COLOURS='(none|dots|count)';", SOURCE)
+    assert SOURCE.count('EXTRA_COLOURS') <= 4

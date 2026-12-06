@@ -69,8 +69,14 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 .spool-row .spool{display:flex;min-width:0;padding:8px;gap:8px}
 .spool-row .spool b{white-space:normal;overflow-wrap:anywhere}
 .spool-info{min-width:0}
-.material-badge{display:inline-grid;place-items:center;box-sizing:border-box;flex:none;width:76px;height:30px;border-radius:999px;border:3px solid var(--material-color);color:var(--fg);font-size:13px;font-weight:600;line-height:1;text-align:center;white-space:nowrap}
-.hero .material-badge{width:108px;height:45px;border-width:4px;font-size:16px}
+.spool-pic{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px}
+.spool-meta{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.stock-g{flex:none;margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.stock-g.low{color:var(--warn)}.stock-g.bad{color:var(--bad)}
+/* другие цвета пресета: см. extraColours */
+.xc{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.xc i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(128,128,136,.45)}
+.xc-count{position:absolute;right:-4px;bottom:-4px;min-width:16px;padding:0 4px;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:600;line-height:16px;text-align:center;color:var(--fg)}
 .app .spool-remove{width:32px;height:32px;justify-self:center;display:grid;place-items:center;padding:0;border:0;border-radius:4px;background:none;color:var(--muted)}
 .app .spool-remove:hover,.app .spool-remove:focus-visible{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .app .spool-remove:focus-visible{outline-offset:-2px}
@@ -82,13 +88,21 @@ body h2{font:600 13px/1.3 var(--text);color:var(--muted);margin:2px 4px 12px}
 #removeDialog::backdrop{background:var(--veil)}
 .spool b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere;line-height:1.25}
 .spool small{color:var(--muted);font-size:12px}
-.cnt{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.cnt{font-size:12px;color:var(--muted);white-space:nowrap}
 .cnt.full{color:var(--ok)}
 .app .spool.new{margin-top:8px;justify-content:center;border:1px dashed var(--line);color:var(--muted);font-weight:600}
 .app .spool.new:hover{color:var(--fg)}
 
 /* шапка катушки и дорожка тестов */
 .hero{padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero-pic{flex:none;display:grid;place-items:center;width:56px;height:56px}
+.hero-mat{display:block;margin-bottom:4px;font-size:13px;color:var(--muted)}
+.hero-stock{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:16px;border-top:1px solid var(--line)}
+.hs-k{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+.hs-none{font-size:13px;color:var(--muted)}
+.app .hs-c{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--fg);font-size:13px}
+.app .hs-c:hover{border-color:var(--muted)}
+.hs-c b{font-weight:600}.hs-c b.low{color:var(--warn)}.hs-c b.bad{color:var(--bad)}
 .hero h3{margin:0;font:600 24px/1.15 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere;color:var(--fg)}
 .hero p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .meter{width:150px}
@@ -269,12 +283,27 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .st-printer .btns{margin-top:0;justify-content:flex-end}
 .st-printer form{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .st-printer input[type=text]{width:220px}
-.app .link{border:0;background:none;padding:4px 0;color:var(--acc-text);font-size:13px;font-weight:600}
-.app .link:hover{text-decoration:underline}
+.app .link,.dlg .link{border:0;background:none;padding:4px 0;color:var(--acc-text);font-size:13px;font-weight:600}
+.app .link:hover,.dlg .link:hover{text-decoration:underline}
 .st-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .st-bar .drop{min-width:180px}
 .app .st-bar .drop-btn{padding:8px 12px;font-size:13px}
 .st-bar .btn{margin-left:auto}
+.app .seg.sm{padding:2px}
+.app .seg.sm button{padding:4px 12px;font-size:13px}
+/* катушки одного пластика в одной карточке, цвета рядом */
+.sgrid.grouped{grid-template-columns:repeat(auto-fill,minmax(296px,1fr))}
+.group{display:grid;gap:12px;align-content:start;padding:16px;border-radius:8px;border:1px solid var(--line);background:var(--card);min-width:0}
+.group-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:12px}
+.group-head b{display:block;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.group-head small{font-size:12px;color:var(--muted)}
+.group-spools{display:flex;flex-wrap:wrap;gap:8px}
+.app .gs{display:grid;justify-items:center;align-content:start;gap:4px;width:80px;padding:8px 4px;border-radius:6px;border:1px solid transparent;background:none;color:var(--fg);text-align:center;transition:border-color var(--fast) var(--ease)}
+.app .gs:hover{border-color:var(--line)}
+.gs .gr{font-size:14px}
+.gs small{font-size:12px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.app .gs.plus{align-content:center;min-height:112px;border:1px dashed var(--line);color:var(--muted);font-size:13px}
+.app .gs.plus:hover{color:var(--fg);border-color:var(--muted)}
 .st-count{font-size:13px;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
 .app .tile{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 12px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-align:center;min-width:0;
@@ -332,6 +361,8 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .sc-pic small{font-size:13px;color:var(--muted)}
 .sc-info{display:grid;gap:8px;min-width:0}
 .sc-info h4{overflow-wrap:anywhere}
+.sc-calib{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:13px;color:var(--muted)}
+.sc-calib .full{color:var(--ok)}
 .facts{display:grid;gap:4px;font-size:14px}
 .facts div{display:flex;gap:12px}
 .facts span{color:var(--muted);min-width:120px}
@@ -374,6 +405,20 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .wz-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .wz-head b{font-weight:600;flex:1;min-width:160px;overflow-wrap:anywhere}
 .wz-ways{display:flex;flex-wrap:wrap;gap:4px}
+.pick-sp{display:grid;gap:4px;margin-top:4px}
+.pick-row{display:flex;flex-wrap:wrap;gap:4px}
+.app .ps{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:6px;border:1px solid var(--line);background:none;transition:border-color var(--fast) var(--ease)}
+.app .ps:hover{border-color:var(--muted)}
+.app .ps[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ad-colour{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.ad-colour-f{flex:1 1 320px;display:grid;gap:8px;min-width:0}
+.ad-colour .lbl{font-size:13px;color:var(--muted)}
+.ad-prev{flex:none;display:grid;place-items:center;width:136px;height:136px;border-radius:8px;background:var(--card2)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.dlg .sw{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1px var(--line);transition:transform var(--fast) var(--ease)}
+.dlg .sw:hover{transform:scale(1.08)}
+.dlg .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+#adHex{width:96px;font-family:var(--mono,monospace)}
 .dlg .wz-ways button{padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:13px}
 .dlg .wz-ways button:hover{background:var(--card2)}
 .dlg .wz-ways button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:600}
@@ -382,9 +427,6 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .dlg label.chk{display:flex;margin:0;font-size:14px;color:var(--fg)}
 .dlg label.chk input{margin:4px 0 0}
 /* остаток в левом списке калибровки */
-.stock-mini{display:grid;justify-items:center;gap:0;flex:none;width:44px;margin-left:auto}
-.stock-mini small{font-size:12px;line-height:1.2;color:var(--muted);white-space:nowrap}
-.stock-mini small.low{color:var(--warn)}.stock-mini small.bad{color:var(--bad)}
 @media (max-width:640px){
   .sc-head{grid-template-columns:minmax(0,1fr)}
   .st-printer{margin-left:0;justify-items:start;text-align:left}
@@ -440,6 +482,7 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
         <select id="stMat" data-drop aria-label="Материал"></select>
         <select id="stState" data-drop aria-label="Состояние катушек"></select>
         <select id="stSort" data-drop aria-label="Порядок"></select>
+        <div class="seg sm" id="stGroup" role="group" aria-label="Показ катушек"><button type="button" data-g="1">По пластику</button><button type="button" data-g="">Все катушки</button></div>
         <span class="st-count" id="stCount"></span>
         <button class="btn pri" id="stAdd">Добавить катушку</button>
       </div>
@@ -677,7 +720,6 @@ const materialColors=new Map(Object.entries({
   PLA:'#55b8f0', PETG:'#24c9ae', 'PETG-CF':'#239c7b', 'PETG-GF':'#8dbb44',
   ASA:'#f5ad4f', ABS:'#f17875', PA:'#a78bfa', TPU:'#df85c4'
 }));
-const materialBadge=material=>`<span class="material-badge" style="--material-color:${materialColors.get(material)||color(material)}">${esc(material)}</span>`;
 const trashIcon='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5h13m-10 0V3h7v2.5m1.5 0-.8 11h-8.4l-.8-11M8 8.5v5m4-5v5"/></svg>';
 function renderSpools(){
   if(!S)return;
@@ -693,10 +735,10 @@ function renderSpools(){
   $('spools').innerHTML=results.slice(from,from+perPage).map(k=>`
     <div class="spool-row${k.имя===sel?' on':''}">
       <button class="spool" data-n="${esc(k.имя)}" aria-pressed="${k.имя===sel}" title="${esc(k.имя)}">
-        ${materialBadge(k.материал)}
+        <span class="spool-pic">${presetSpool(k,40,'list')}${extraColours(k,'spool')}</span>
         <span class="spool-info"><b>${esc(k.имя)}</b>
-        <small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span>
-        ${stockMini(k.имя)}
+        <span class="spool-meta"><small class="sm-mat">${esc(k.материал)}</small>${extraColours(k,'mat')}<small class="cnt${k.готово===k.всего?' full':''}">${k.готово===k.всего?'Откалибрована':k.готово+' из '+k.всего+' тестов'}</small></span></span>
+        ${stockGrams(k)}
       </button>
       <button class="spool-remove" data-n="${esc(k.имя)}" aria-label="Удалить ${esc(k.имя)}" title="Удалить катушку">${trashIcon}</button>
     </div>`).join('')||`<div class="note" style="padding:8px">${S.катушки.length?'Нет катушек из этого материала.':'Катушек пока нет.'}</div>`;
@@ -745,14 +787,16 @@ function renderAll(){
   const T=tests(k), nk=nextKey(k), сушка=k.сушка||{};
   const extra=T.filter(t=>t.необязательный);
   $('content').innerHTML=`
-    <section class="glass hero">${materialBadge(k.материал)}
-      <div><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
-      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div></section>
+    <section class="glass hero"><span class="hero-pic fl-hover" id="heroPic"></span>
+      <div><small class="hero-mat">${esc(k.материал)}</small><h3>${esc(k.имя)}</h3>${сушка.температура?`<p>Перед калибровкой просушите: ${esc(сушка.температура)} °C, ${esc(сушка.часы)} ч</p>`:''}</div><span class="sp"></span>
+      <div class="meter"><b>${k.готово===k.всего?'Откалибрована':'Готово '+k.готово+' из '+k.всего+' тестов'}</b><i style="--k:${k.готово/k.всего}"></i></div>
+      <div class="hero-stock" id="heroStock" hidden></div></section>
     <section class="chain" style="margin-top:16px">${T.filter(t=>!t.необязательный).map(t=>{const v=k.значения[t.ключ];return `<button class="glass step${t.ключ===tst?' on':''}" data-k="${esc(t.ключ)}">
       ${v?`<span class="st ${esc(v.статус)}" title="${esc(STATUS[v.статус]||v.статус)}"></span>`:(t.ключ===nk?'<span class="next">Следующий</span>':'<span class="st"></span>')}
       <div class="n">Тест ${t.номер}</div><div class="t">${esc(t.название)}</div>
       <div class="v">${v?esc(v.текст):'—'} <small>${v&&v.статус!=='ошибка'?esc(t.единица):''}</small></div></button>`}).join('')}</section>
     <section class="glass work" style="margin-top:16px" id="work" tabindex="-1"></section>`;
+  renderHeroStock();
   $('extraTests').hidden=!extra.length;
   $('extraItems').innerHTML=extra.map(t=>{
         const v=k.значения[t.ключ];
@@ -780,6 +824,7 @@ function renderAll(){
   const mx=Math.max(25,...mv.map(x=>x[1]));
   $('bars').innerHTML=mv.map(([x,v])=>`<div class="bar${x===k?' me':''}"><span title="${esc(x.имя)}">${esc(x.имя)}</span><span class="trk"><i style="width:${v/mx*100}%"></i></span><span>${v.toFixed(1)}</span></div>`).join('')||'<div class="note">Замеров расхода пока нет.</div>';
   renderWork(); diag();
+  if(W)renderStock();
 }
 
 /* ── другие сопла: оценка по замерам ── */
@@ -993,7 +1038,7 @@ const FS=window.FilamentSpool||null;
 if(FS){const css=document.createElement('style');css.textContent=FS.SPOOL_CSS;document.head.appendChild(css)}
 const LOW=150, EMPTY=50, NB=' ';
 let W=null, stockFailed='', tab='calib';
-let stockMat='', stockState='work', stockSort='low', jobsShown=5, histShown=20;
+let stockMat='', stockState='work', stockSort='low', stockGroup=false, jobsShown=5, histShown=20;
 const fills=new Map();      // где нарисована катушка → показанный остаток, чтобы анимировать списание
 const thumbs=new Map();     // путь миниатюры → data-URL, null или ожидание ответа
 let sheet=null;             // открытое окно склада: {kind:'spool'|'add'|'wizard', id, from}
@@ -1013,7 +1058,12 @@ function isoDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const hostOf=a=>String(a||'').replace(/^https?:\/\//,'');
 const fileName=p=>String(p||'').split('/').pop().replace(/\.gcode$/i,'');
 
-const calibFor=name=>S&&S.катушки.find(c=>lower(c.имя)===lower(name));
+// Пластик на складе связан с пресетом калибровки по имени. Orca и склад могут заменить
+// в имени символы, запрещённые в файлах, на «_», поэтому сравниваем так же, как followOrcaSpool.
+const plasticKey=s=>lower(s).replace(/[\/\\:*?"<>|]/g,'_');
+const samePlastic=(a,b)=>plasticKey(a)===plasticKey(b);
+const calibFor=name=>S&&S.катушки.find(c=>samePlastic(c.имя,name));
+const calibText=c=>!c?'Не калибровалась':c.готово===c.всего?'Откалибрована':c.готово?`${c.готово} из ${c.всего} тестов`:'Не калибровалась';
 const matOf=k=>(calibFor(k.пластик)||{}).материал||(FS&&FS.lookFromName(k.пластик).material)||'Другое';
 const counted=k=>k.остаток_г!=null&&(k.состояние==='открыта'||k.состояние==='запас');
 const fillOf=k=>k.состояние==='закончилась'?0:k.остаток_г==null?1:Math.max(0,Math.min(1,k.остаток_г/(k.номинал_г||1000)));
@@ -1026,7 +1076,7 @@ function gramText(k){
 }
 // Название катушки в списках. Если катушек одного пластика несколько, их различает цвет или номер.
 function spoolName(k){
-  const twins=W.катушки.filter(x=>lower(x.пластик)===lower(k.пластик));
+  const twins=W.катушки.filter(x=>samePlastic(x.пластик,k.пластик));
   return twins.length<2?k.пластик:k.пластик+', '+(k.название_цвета||'№'+Number(String(k.id).replace(/\D/g,'')));
 }
 // Тара по таблице производителей, как в склад.py: ключ, с которого начинается название.
@@ -1053,14 +1103,83 @@ function animateFills(el){
   // Два кадра: сначала браузер рисует старый остаток, потом переход к новому.
   requestAnimationFrame(()=>requestAnimationFrame(()=>list.forEach(svg=>{FS.updateSpoolFill(svg,+svg.dataset.to);svg.removeAttribute('data-to')})));
 }
-// Маленькая катушка в левом списке калибровки: остаток открытой катушки этого пластика.
-function stockMini(name){
+/* Катушка пресета в калибровке. Калибровка одна на пресет и от цвета не зависит, а на
+   складе катушки по цветам. Рисуем одну: открытую (её цвет и остаток), иначе из запаса,
+   иначе цвет из пресета Orca, иначе цвет материала. */
+const stockOf=name=>W?W.катушки.filter(k=>samePlastic(k.пластик,name)):[];
+const live=k=>k.состояние==='открыта'||k.состояние==='запас';
+const byOpenFirst=(a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)||(a.остаток_г??1e9)-(b.остаток_г??1e9);
+const leadSpool=name=>stockOf(name).filter(live).sort(byOpenFirst)[0]||null;
+const presetColours=c=>[].concat(c.цвет||[]).filter(x=>/^#[0-9a-f]{6}$/i.test(x));
+function presetSpool(c,size,where){
+  const k=leadSpool(c.имя);
+  if(k)return spoolPic(k,size,where);
+  const colors=presetColours(c), base=colors.length?colors:[materialColors.get(c.материал)||color(c.материал)];
+  if(!FS)return `<span class="spool-dot" style="--c:${esc(base[0])};width:${size}px;height:${size}px" aria-hidden="true"></span>`;
+  return FS.drawSpool({name:c.имя,material:c.материал,colors:base,maker:c.имя,size,seed:c.имя,title:c.имя});
+}
+/* Другие цвета пресета на складе. Как их показывать, ещё решается: 'none' — никак,
+   'dots' — точки цветов рядом с материалом, 'count' — число на катушке. */
+const EXTRA_COLOURS='none';
+function extraColours(c,place){
+  if(EXTRA_COLOURS==='none'||!W)return '';
+  const lead=leadSpool(c.имя), seen=new Set([lower(lead&&lead.цвет)]), more=[];
+  stockOf(c.имя).filter(live).sort(byOpenFirst).forEach(k=>{const v=lower(k.цвет);if(v&&!seen.has(v)){seen.add(v);more.push(k)}});
+  if(!more.length)return '';
+  const label=`Ещё ${more.length} ${plural(more.length,'цвет','цвета','цветов')} на складе`;
+  if(EXTRA_COLOURS==='dots'&&place==='mat')return `<span class="xc" role="img" aria-label="${label}" title="${label}">${more.slice(0,3).map(k=>`<i style="--c:${esc(k.цвет)}"></i>`).join('')}${more.length>3?'+'+(more.length-3):''}</span>`;
+  if(EXTRA_COLOURS==='count'&&place==='spool')return `<span class="xc-count" title="${label}" aria-label="${label}">+${more.length}</span>`;
+  return '';
+}
+// Граммы справа в строке списка: остаток открытой катушки, которая кончится первой.
+function stockGrams(c){
+  const k=stockOf(c.имя).filter(x=>x.состояние==='открыта').sort(byOpenFirst)[0];
+  if(!k)return '';
+  const gt=gramText(k);
+  return `<small class="stock-g ${gt.c}">${esc(gt.t)}</small>`;
+}
+
+/* Блок «На складе» в шапке калибровки: что есть этого пластика, по цветам. */
+function heroStockHtml(c){
   if(!W)return '';
-  const open=W.катушки.filter(k=>lower(k.пластик)===lower(name)&&k.состояние==='открыта'&&k.остаток_г!=null)
-    .sort((a,b)=>a.остаток_г-b.остаток_г);
-  if(!open.length)return '';
-  const k=open[0], gt=gramText(k);
-  return `<span class="stock-mini">${spoolPic(k,32,'list')}<small class="${gt.c}">${esc(gt.t)}</small></span>`;
+  const all=stockOf(c.имя).filter(live), colours=new Map();
+  all.forEach(k=>{const key=lower(k.цвет)+'|'+lower(k.название_цвета);colours.set(key,(colours.get(key)||[]).concat(k))});
+  const rows=[...colours.values()].map(g=>g.filter(k=>k.состояние==='открыта').sort(byOpenFirst)).filter(g=>g.length);
+  const reserve=all.filter(k=>k.состояние==='запас').length;
+  if(!all.length)return `<span class="hs-k">На складе</span><span class="hs-none">Катушек этого пластика на складе нет.</span>
+    <button class="btn sm" data-hs-add>Добавить катушку на склад</button>`;
+  return `<span class="hs-k">На складе</span>${rows.map(g=>{
+      const k=g[0], gt=g.every(counted)?{t:gram(g.reduce((a,x)=>a+x.остаток_г,0)),c:level(k)}:gramText(k);
+      return `<button class="hs-c" data-hs-card="${esc(k.id)}">${spoolPic(k,24,'hero')}<span>${esc(k.название_цвета||k.цвет||'Без цвета')}</span><b class="${gt.c}">${esc(gt.t)}</b></button>`;
+    }).join('')}
+    ${reserve?`<button class="link" data-hs-reserve>${rows.length?'ещё ':''}${reserve} в запасе</button>`:''}
+    <button class="link" data-hs-add>Добавить цвет</button>`;
+}
+function renderHeroStock(){
+  const el=$('heroStock'), c=S&&spool();
+  if(!el||!c)return;
+  el.innerHTML=heroStockHtml(c);el.hidden=!el.innerHTML;
+  // Склад приходит позже калибровки и меняется сам: катушка в шапке рисуется здесь же.
+  $('heroPic').innerHTML=presetSpool(c,56,'hero-pic');
+  animateFills(el.parentElement);
+}
+// Карточка катушки открывается поверх калибровки; «в запасе» ведёт на склад с фильтром.
+$('content').addEventListener('click',e=>{
+  const b=e.target.closest('[data-hs-card],[data-hs-add],[data-hs-reserve]'), c=spool();
+  if(!b||!c)return;
+  if(b.dataset.hsCard)openSheet('spool',{id:b.dataset.hsCard});
+  else if('hsAdd' in b.dataset)openSheet('add',{plastic:c.имя});
+  else{stockMat=c.материал;stockState='reserve';setTab('stock');$('stGrid').querySelector('[data-spool]')?.focus()}
+});
+// Из карточки склада в калибровку этого пластика.
+function openCalibration(name){
+  const c=calibFor(name);if(!c)return;
+  const back=sheet;sheet=null;$('sveil').classList.remove('show');$('sdlg').innerHTML='';
+  if(spoolMaterial&&c.материал!==spoolMaterial)spoolMaterial='';
+  const index=sortedSpools().filter(k=>!spoolMaterial||k.материал===spoolMaterial).findIndex(k=>k.имя===c.имя);
+  sel=c.имя;tst=null;draft=null;spoolPage=Math.floor(Math.max(0,index)/perPage);
+  setTab('calib');renderAll();
+  ($('spools').querySelector('.spool[aria-pressed=true]')||(back&&back.from))?.focus();
 }
 
 /* ── вкладки ── */
@@ -1085,7 +1204,7 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{
 function setStock(v){
   W=v;stockFailed='';
   renderStock();
-  if(S)renderSpools();
+  if(S){renderSpools();renderHeroStock()}
   if(sheet&&(sheet.kind==='spool'||sheet.kind==='printers'))renderSheet();
 }
 async function stockDo(action,extra,errEl){
@@ -1206,7 +1325,7 @@ function printersHtml(){
     <div class="btns">${link}<button class="btn sm" id="prSync" ${syncing?'disabled':''}>${syncing?'Синхронизация…':'Синхронизировать'}</button></div>`;
 }
 // Пластики из калибровки, для которых на складе нет ни одной катушки.
-const plasticsWithout=()=>S&&W?S.катушки.filter(c=>!W.катушки.some(k=>lower(k.пластик)===lower(c.имя))):[];
+const plasticsWithout=()=>S&&W?S.катушки.filter(c=>!W.катушки.some(k=>samePlastic(k.пластик,c.имя))):[];
 function renderWizardNote(){
   const el=$('stWizard'), left=plasticsWithout(), hidden=(S&&S.настройки||{}).мастер_скрыт;
   el.hidden=!W.катушки.length||!left.length||!!hidden;
@@ -1219,7 +1338,20 @@ function renderWizardNote(){
 }
 
 /* «Ожидают подтверждения»: плиты, которые Orca отправила на принтер без подключения.
-   Пластик списывается, когда вы отметите, чем закончилась печать. */
+   Пластик списывается, когда вы отметите, чем закончилась печать. Если пластик слота
+   подходит к нескольким катушкам (слоты[].варианты), катушку выбирают одним нажатием. */
+const pendPicks=new Map();   // задание → {слот: катушка}
+const ambiguous=x=>!x.катушка&&Array.isArray(x.варианты)&&x.варианты.length>0;
+const pendReady=j=>(j.слоты||[]).filter(ambiguous).every(x=>(pendPicks.get(j.id)||{})[x.слот]);
+function slotHtml(j,x){
+  const k=x.катушка&&W.катушки.find(c=>c.id===x.катушка);
+  if(!ambiguous(x))return `<small>${esc(k?spoolName(k):'Без катушки')}: ${gram(x.г)}</small>`;
+  const picked=(pendPicks.get(j.id)||{})[x.слот], list=x.варианты.map(id=>W.катушки.find(c=>c.id===id)).filter(Boolean);
+  const q=`${list.length?list[0].пластик+', ':''}${gram(x.г)}. С какой катушки списать?`;
+  return `<div class="pick-sp" role="group" aria-label="${esc(q)}"><small>${esc(q)}</small>
+    <span class="pick-row">${list.map(c=>{const t=spoolName(c)+', '+gramText(c).t;
+      return `<button type="button" class="ps fl-hover" data-pick="${esc(c.id)}" data-slot="${+x.слот||0}" aria-pressed="${c.id===picked}" title="${esc(t)}" aria-label="${esc(t)}">${spoolPic(c,32,'pick')}</button>`}).join('')}</span></div>`;
+}
 function renderPending(){
   const el=$('stPending'), list=Array.isArray(W.ожидают)?W.ожидают:[];
   el.hidden=!list.length;
@@ -1230,27 +1362,41 @@ function renderPending(){
       const slots=j.слоты||[], total=slots.reduce((a,x)=>a+(+x.г||0),0);
       return `<div class="job pend" data-pend="${esc(j.id)}">
         <div><b>${esc(fileName(j.файл)||'Задание '+j.id)}</b><small>${esc(moment(j.дата))}</small>${j.принтер?`<small>${esc(printerName(j.принтер))}</small>`:''}
-          ${slots.map(x=>{const k=x.катушка&&W.катушки.find(c=>c.id===x.катушка);return `<small>${esc(k?spoolName(k):'Без катушки')}: ${gram(x.г)}</small>`}).join('')}</div>
+          ${slots.map(x=>slotHtml(j,x)).join('')}</div>
         <span class="gr">${gram(total)}</span>
-        <div class="job-act"><button class="btn sm pri" data-ok>Напечаталось</button><button class="btn sm" data-part aria-expanded="false">Отменена на …%</button>
+        <div class="job-act"><button class="btn sm pri" data-ok ${pendReady(j)?'':'disabled'}>Напечаталось</button><button class="btn sm" data-part aria-expanded="false" ${pendReady(j)?'':'disabled'}>Отменена на …%</button>
           <button class="btn sm" data-none>Не печаталась</button>
           <form hidden><label>Прогресс при отмене, %<input type="number" min="1" max="99" step="1" required></label>
             <button class="btn sm pri" type="submit">Списать часть</button></form></div>
         <p class="err"></p></div>`}).join('')}</div>`;
 }
 // Сколько граммов уйдёт с катушек: слоты без катушки не списываются.
-const pendGrams=(id,share)=>((W.ожидают||[]).find(j=>j.id===id)||{слоты:[]}).слоты.filter(x=>x.катушка).reduce((a,x)=>a+(+x.г||0)*share,0);
+const pendGrams=(id,share)=>{const j=(W.ожидают||[]).find(j=>j.id===id)||{слоты:[]}, p=pendPicks.get(id)||{};
+  return j.слоты.filter(x=>x.катушка||p[x.слот]).reduce((a,x)=>a+(+x.г||0)*share,0)};
 async function pendDo(row,action,extra,ok){
   lockRow(row,true);
   // Ключ «задание», а не «id»: id занят номером запроса к плагину.
-  const r=await stockDo(action,Object.assign({задание:row.dataset.pend},extra),row.querySelector('.err'));
-  if(!r){if(row.isConnected)lockRow(row,false);return}
+  const id=row.dataset.pend, picks=pendPicks.get(id);
+  if(picks&&action==='задание_подтвердить')extra=Object.assign({катушки:picks},extra);
+  const r=await stockDo(action,Object.assign({задание:id},extra),row.querySelector('.err'));
+  if(!r){if(row.isConnected){lockRow(row,false);pendLock(row)}return}
+  pendPicks.delete(id);
   toast(ok);
+}
+// «Напечаталось» и «Отменена» ждут, пока для каждого неоднозначного слота выбрана катушка.
+function pendLock(row){
+  const j=(W.ожидают||[]).find(x=>x.id===row.dataset.pend);if(!j)return;
+  row.querySelectorAll('[data-ok],[data-part]').forEach(b=>b.disabled=!pendReady(j));
 }
 $('stPending').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const row=b.closest('.job');if(!row)return;
   const id=row.dataset.pend;
+  if(b.dataset.pick){
+    pendPicks.set(id,Object.assign({},pendPicks.get(id),{[b.dataset.slot]:b.dataset.pick}));
+    b.parentElement.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    pendLock(row);return;
+  }
   if('ok' in b.dataset)pendDo(row,'задание_подтвердить',{},`Списано ${gram(pendGrams(id,1))}`);
   else if('none' in b.dataset)pendDo(row,'задание_отменить',{},'Отмечено, что печати не было');
   else if('part' in b.dataset){const f=row.querySelector('form');f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)f.querySelector('input').focus()}
@@ -1279,7 +1425,7 @@ function renderJobs(){
       ${foreign.length>1?`<button class="btn sm" id="jobsForeign">Пропустить чужие пресеты: ${foreign.length}</button>`:''}</div>
     <p class="note" style="margin:0 0 4px">${list.length} ${plural(list.length,'печать ждёт','печати ждут','печатей ждут')} катушку. Выберите, с какой списать пластик, или пропустите печать чужим пластиком.</p>
     <div class="jobs">${list.slice(0,jobsShown).map(z=>{
-      const same=live.filter(k=>z.пластик&&lower(k.пластик)===lower(z.пластик)).sort((a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)).slice(0,2);
+      const same=live.filter(k=>z.пластик&&samePlastic(k.пластик,z.пластик)).sort((a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)).slice(0,2);
       const rest=W.катушки.filter(k=>!same.includes(k));
       return `<div class="job" data-job="${esc(z.задача)}" data-slot="${+z.слот||0}">
         ${thumbHtml(z.миниатюра)}
@@ -1362,6 +1508,9 @@ $('stMat').onchange=()=>{stockMat=$('stMat').value;renderGrid()};
 $('stState').onchange=()=>{stockState=$('stState').value;renderGrid()};
 $('stSort').onchange=()=>{stockSort=$('stSort').value;renderGrid()};
 $('stAdd').onclick=()=>openSheet('add');
+$('stGroup').onclick=e=>{const b=e.target.closest('[data-g]');if(!b||!!b.dataset.g===stockGroup)return;
+  stockGroup=!!b.dataset.g;if(S)(S.настройки=S.настройки||{}).склад_по_пластику=stockGroup;
+  send('настройка',{ключ:'склад_по_пластику',значение:stockGroup});renderGrid()};
 function renderGrid(){
   const all=W.катушки, mats=[...new Set(all.map(matOf))].sort(spoolOrder.compare);
   if(!mats.includes(stockMat))stockMat='';
@@ -1379,16 +1528,38 @@ function renderGrid(){
   }
   const list=all.filter(k=>(!stockMat||matOf(k)===stockMat)&&inState(k,stockState)).sort(SORT_FN[stockSort]);
   $('stCount').textContent=list.length===all.length?'':`Показано ${list.length} из ${all.length}`;
+  $('stGroup').querySelectorAll('button').forEach(b=>{const on=!!b.dataset.g===stockGroup;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
+  $('stGrid').classList.toggle('grouped',stockGroup&&!!list.length);
+  if(stockGroup&&list.length){$('stGrid').innerHTML=groupsHtml(list);animateFills($('stGrid'));return}
   $('stGrid').innerHTML=list.map(k=>{
     const gt=gramText(k), run=k.ожидаемо_г>0;
     const sub=run?`Печатается, уйдёт ≈ ${gram(k.ожидаемо_г)}`:k.состояние==='запас'?'В запасе':k.название_цвета||'';
+    const c=calibFor(k.пластик), raw=k.состояние!=='закончилась'&&S&&!(c&&c.готово===c.всего);
     return `<button class="tile fl-hover" data-spool="${esc(k.id)}">${spoolPic(k,96,'tile')}
-      <span class="gr ${gt.c}">${esc(gt.t)}</span><span class="nm">${esc(k.пластик)}</span>${sub?`<span class="sub${run?' run':''}">${esc(sub)}</span>`:''}</button>`;
+      <span class="gr ${gt.c}">${esc(gt.t)}</span><span class="nm">${esc(k.пластик)}</span>${sub?`<span class="sub${run?' run':''}">${esc(sub)}</span>`:''}${raw?'<span class="sub raw">Не откалибрована</span>':''}</button>`;
   }).join('')||`<div class="glass empty" style="grid-column:1/-1">Нет катушек, которые подходят под фильтр. <button class="link" id="stReset">Показать все</button></div>`;
   if($('stReset'))$('stReset').onclick=()=>{stockMat='';stockState='all';renderGrid()};
   animateFills($('stGrid'));
 }
-$('stGrid').addEventListener('click',e=>{const t=e.target.closest('[data-spool]');if(t)openSheet('spool',{id:t.dataset.spool})});
+// По пластику: одна карточка на пресет, катушки разных цветов рядом. Порядок — по первой
+// катушке группы в выбранной сортировке.
+function groupsHtml(list){
+  const groups=new Map();
+  list.forEach(k=>{const key=plasticKey(k.пластик);groups.set(key,(groups.get(key)||[]).concat(k))});
+  return [...groups.values()].map(g=>{
+    const name=g[0].пластик, c=calibFor(name), raw=S&&!(c&&c.готово===c.всего)&&g.some(k=>k.состояние!=='закончилась');
+    const sum=g.filter(counted).reduce((a,k)=>a+k.остаток_г,0);
+    return `<div class="group"><div class="group-head"><div><b>${esc(name)}</b><small>${esc(matOf(g[0]))}${raw?', не откалибрована':''}</small></div>${sum?`<span class="gr">${gram(sum)}</span>`:''}</div>
+      <div class="group-spools">${g.map(k=>{const gt=gramText(k);
+        return `<button class="gs fl-hover" data-spool="${esc(k.id)}">${spoolPic(k,64,'group')}<span class="gr ${gt.c}">${esc(gt.t)}</span>
+          <small>${esc(k.ожидаемо_г>0?'Печатается':k.состояние==='запас'?'В запасе':k.название_цвета||'')}</small></button>`}).join('')}
+        <button class="gs plus" data-add-plastic="${esc(name)}" aria-label="Добавить катушку другого цвета: ${esc(name)}">+ Цвет</button></div></div>`;
+  }).join('');
+}
+$('stGrid').addEventListener('click',e=>{
+  const a=e.target.closest('[data-add-plastic]');if(a){openSheet('add',{plastic:a.dataset.addPlastic});return}
+  const t=e.target.closest('[data-spool]');if(t)openSheet('spool',{id:t.dataset.spool});
+});
 
 /* ── окно склада: карточка катушки, новая катушка, мастер ── */
 function openSheet(kind,o){
@@ -1422,7 +1593,7 @@ function sheetSpool(){
   const k=W.катушки.find(x=>x.id===sheet.id);
   if(!k){closeSheet();return}
   if(!$('scHead'))$('sdlg').innerHTML=X+'<div id="scHead"></div><form class="sc-form" id="scForm" hidden></form><div class="hist" id="scHist"></div>';
-  const gt=gramText(k), pt=k.точка, ANCHOR={новая:'Новая',взвешена:'Взвешена',вручную:'Поправлена'};
+  const c=calibFor(k.пластик), gt=gramText(k), pt=k.точка, ANCHOR={новая:'Новая',взвешена:'Взвешена',вручную:'Поправлена'};
   const facts=[
     ['Состояние',STATE_TEXT[k.состояние]+(k.состояние==='открыта'&&k.открыта?' '+day(k.открыта):k.состояние==='закончилась'&&k.закончилась?' '+day(k.закончилась):'')],
     counted(k)&&pt?['Точка отсчёта',`${ANCHOR[pt.как]||'Задана'} ${day(pt.дата)}, ${gram(pt.остаток_г)}`]:null,
@@ -1443,12 +1614,14 @@ function sheetSpool(){
     <div class="sc-pic"><span class="fl-hover">${spoolPic(k,160,'sheet')}</span>
       <span class="gr ${gt.c}">${esc(gt.t)}</span>${counted(k)?`<small>из ${gram(k.номинал_г)}</small>`:''}</div>
     <div class="sc-info"><h4 id="sdlgTitle">${esc(k.пластик)}</h4>${k.название_цвета?`<div class="note" style="margin:0">${esc(k.название_цвета)}</div>`:''}
+      <div class="sc-calib"><span class="${c&&c.готово===c.всего?'full':''}">${calibText(c)}</span>${c?'<button type="button" class="link" id="scCalib">Открыть калибровку</button>':''}</div>
       ${k.ожидаемо_г>0?`<div class="calcline" style="color:var(--acc-text)">Сейчас печатается, уйдёт ≈ ${gram(k.ожидаемо_г)}</div>`:''}
       ${k.расчётный_г!=null&&k.расчётный_г<0?`<div class="calcline" style="color:var(--warn)">По расчёту ушло на ${gram(-k.расчётный_г)} больше, чем было. Взвесьте катушку, чтобы уточнить остаток.</div>`:''}
       <div class="facts">${facts.map(([a,b])=>`<div><span>${esc(a)}</span>${esc(b)}</div>`).join('')}</div>
       <div class="btns">${acts}${B('edit','Изменить')}</div></div></div>
     <p class="err" id="scErr"></p>`;
   $('scHead').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>spoolAction(k.id,b.dataset.act));
+  if($('scCalib'))$('scCalib').onclick=()=>openCalibration(k.пластик);
   $('scHist').innerHTML=histHtml(k);
   if($('histMore'))$('histMore').onclick=()=>{histShown+=30;$('scHist').innerHTML=histHtml(k);watchThumbs($('scHist'))};
   watchThumbs($('scHist'));
@@ -1533,7 +1706,13 @@ function sheetAdd(){
       ${names.length?`<div class="combo-field" style="flex:1 1 260px"><span id="adPlLabel">Пластик</span><select id="adPlastic" data-drop aria-labelledby="adPlLabel">
         ${names.map(n=>`<option${n===pick?' selected':''}>${esc(n)}</option>`).join('')}<option value="">Другой пластик</option></select></div>`:''}
       <label id="adOwnWrap" style="flex:1 1 260px"${names.length?' hidden':''}>Название пластика<input type="text" id="adOwn" placeholder="Brand PETG"></label></div>
-    <div class="fields"><label>Цвет<input type="color" id="adColor" value="#808080"></label><label style="flex:1 1 160px">Название цвета<input type="text" id="adColorName" placeholder="белый"></label></div>
+    <div class="ad-colour"><div class="ad-colour-f">
+      <span class="lbl" id="adSwLabel">Цвет</span>
+      <div class="swatches" id="adSw" role="group" aria-labelledby="adSwLabel"></div>
+      <div class="fields"><label>Свой цвет<input type="color" id="adColor" value="#808080"></label>
+        <label>HEX<input type="text" id="adHex" value="#808080" maxlength="7" spellcheck="false" autocomplete="off"></label>
+        <label class="grow">Название цвета<input type="text" id="adColorName" placeholder="белый"></label></div></div>
+      <div class="ad-prev fl-hover" id="adPrev" aria-hidden="true"></div></div>
     <div class="fields"><label>Номинал, г<input type="number" id="adNominal" value="1000" min="10" step="1"></label><label>Цена, ₽<input type="number" id="adPrice" min="0" step="1"></label></div>
     <div class="combo-field"><span>Остаток</span><div class="wz-ways" id="adWay" role="group" aria-label="Остаток">${Object.entries(WAYS).map(([v,t])=>
       `<button type="button" data-way="${v}" aria-pressed="${v==='новая'}">${t}</button>`).join('')}</div></div>
@@ -1545,11 +1724,41 @@ function sheetAdd(){
   if($('adPlastic'))dropEnhance($('adPlastic'));
   let way='новая';
   const plastic=()=>$('adPlastic')&&$('adPlastic').value?$('adPlastic').value:$('adOwn').value.trim();
+  // Цвет: образцы из пресета и со склада, свой цвет, HEX и название; рядом живой рисунок.
+  const HEX=/^#?([0-9a-f]{6})$/i;
+  const setColour=(hex,name)=>{const m=HEX.exec(hex||'');if(!m)return;hex='#'+m[1].toUpperCase();
+    $('adColor').value=hex.toLowerCase();if(document.activeElement!==$('adHex'))$('adHex').value=hex;
+    if(name!=null)$('adColorName').value=name;
+    $('adSw').querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hex===hex&&(name==null||b.dataset.name===name))));
+    preview()};
+  const preview=()=>{const hex=$('adColor').value, pl=plastic()||'Пластик';
+    $('adPrev').innerHTML=FS?FS.drawSpool({name:pl,material:matOf({пластик:pl}),colors:[hex],maker:pl,size:120,seed:'add',
+      state:way==='не_учитывать'?'untracked':'normal',title:pl}):`<span class="spool-dot" style="--c:${esc(hex)};width:96px;height:96px"></span>`};
+  const swatches=()=>{
+    const c=calibFor(plastic()), seen=new Set(), list=[];
+    const add=(hex,name,from)=>{const m=HEX.exec(hex||'');if(!m)return;const h='#'+m[1].toUpperCase(), key=h+'|'+lower(name);
+      if(seen.has(key)||list.length>=12)return;seen.add(key);list.push({h,name:name||'',from})};
+    (c?presetColours(c):[]).forEach(h=>add(h,'','Цвет из пресета'));
+    W.катушки.slice().sort((a,b)=>spoolOrder.compare(String(b.id),String(a.id))).forEach(k=>add(k.цвет,k.название_цвета,k.пластик));
+    $('adSw').innerHTML=list.map(x=>{const t=(x.name||x.h)+', '+x.from;
+      return `<button type="button" class="sw" data-hex="${x.h}" data-name="${esc(x.name)}" style="--c:${x.h}" aria-pressed="false" aria-label="${esc(t)}" title="${esc(t)}"></button>`}).join('')
+      ||'<span class="note" style="margin:0">Недавних цветов пока нет.</span>';
+  };
+  $('adSw').onclick=e=>{const b=e.target.closest('.sw');if(b)setColour(b.dataset.hex,b.dataset.name)};
+  $('adColor').oninput=()=>setColour($('adColor').value);
+  $('adHex').oninput=()=>setColour($('adHex').value);
+  $('adHex').onblur=()=>{$('adHex').value=$('adColor').value.toUpperCase()};
+  let shownFor=null;
   const update=()=>{
     if($('adPlastic'))$('adOwnWrap').hidden=!!$('adPlastic').value;
+    // Новый пластик: образцы заново, цвет из пресета, если такого пластика на складе ещё нет.
+    if(shownFor!==plastic()){shownFor=plastic();swatches();
+      const c=calibFor(plastic()), own=c&&presetColours(c)[0];
+      if(own&&!stockOf(plastic()).some(live))setColour(own,'');else setColour($('adColor').value)}
+    else preview();
     $('adGrossWrap').hidden=way!=='взвесить';$('adDateWrap').hidden=way!=='с_даты';
     $('adTare').textContent=`Пустая бобина по таблице: ${gram(tareFor(plastic()))}`;
-    const old=W.катушки.find(k=>k.состояние==='открыта'&&lower(k.пластик)===lower(plastic()));
+    const old=W.катушки.find(k=>k.состояние==='открыта'&&samePlastic(k.пластик,plastic()));
     $('adReplaceWrap').hidden=!old||way==='запас';
     if(old){$('adReplace').value=old.id;$('adReplaceText').textContent=`Заменяет катушку «${spoolName(old)}»: она закончилась`}
   };
@@ -1581,7 +1790,7 @@ function sheetWizard(){
   $('sdlg').innerHTML=X+`<form id="wzForm" style="display:grid;gap:16px"><h4 id="sdlgTitle">Катушки, которые уже открыты</h4>
     <p class="note" style="margin:0">Выберите для каждого пластика, как узнать остаток. Взвешивание точнее всего: ошибка около 15 г.</p>
     <div class="wz">${list.map((c,i)=>`<div class="wz-row" data-i="${i}">
-      <div class="wz-head">${materialBadge(c.материал)}<b>${esc(c.имя)}</b></div>
+      <div class="wz-head">${presetSpool(c,32,'wz')}<b>${esc(c.имя)}</b></div>
       <div class="wz-ways" role="group" aria-label="${esc(c.имя)}">${Object.entries(WZ).map(([v,t])=>`<button type="button" data-way="${v}" aria-pressed="${v==='нет'}">${t}</button>`).join('')}</div>
       <div class="fields" hidden>
         <label data-for="взвесить">Вес с катушкой, г<input type="number" data-f="брутто" min="1" step="1" placeholder="${tareFor(c.имя)+600}"></label>
@@ -1693,6 +1902,7 @@ function diag(){
   S=r.состояние; hostInfo=r.хост||{};
   if(THEMES.includes((S.настройки||{}).тема)){theme=S.настройки.тема;applyTheme()}
 
+  stockGroup=!!(S.настройки||{}).склад_по_пластику;
   setTab((S.настройки||{}).вкладка==='stock'?'stock':'calib',false);
   followOrcaSpool(r.выбор);
   renderAll(); check();
