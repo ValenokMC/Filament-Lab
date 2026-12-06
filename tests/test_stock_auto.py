@@ -295,7 +295,8 @@ def gcode(grams, presets, header_total=None, total=True, moves=2000, printer='Ex
 
 def test_footer_with_one_filament():
     plate = stock.склад_разобрать_плиту(gcode([27.76], [PREFIX + B_PETG]).decode())
-    assert plate == {'по_слотам': [27.76], 'всего': 27.76, 'пресеты': [PREFIX + B_PETG], 'принтер': 'Example Printer 0.4 nozzle'}
+    assert plate == {'по_слотам': [27.76], 'всего': 27.76, 'пресеты': [PREFIX + B_PETG], 'цвета': [],
+                     'принтер': 'Example Printer 0.4 nozzle'}
 
 
 def test_footer_with_several_filaments_and_quoted_names():
@@ -307,13 +308,15 @@ def test_footer_with_several_filaments_and_quoted_names():
 
 def test_footer_falls_back_to_the_header_total():
     plate = stock.склад_разобрать_плиту(gcode(None, [PREFIX + B_PETG], header_total='41.5').decode())
-    assert plate == {'по_слотам': [], 'всего': 41.5, 'пресеты': [PREFIX + B_PETG], 'принтер': 'Example Printer 0.4 nozzle'}
+    assert plate == {'по_слотам': [], 'всего': 41.5, 'пресеты': [PREFIX + B_PETG], 'цвета': [],
+                     'принтер': 'Example Printer 0.4 nozzle'}
     plate = stock.склад_разобрать_плиту(gcode([3.0, 4.0], ['a', 'b'], total=False).decode())
     assert plate['всего'] == 7.0
 
 
 def test_footer_without_weights():
-    assert stock.склад_разобрать_плиту('G1 X1\n') == {'по_слотам': [], 'всего': None, 'пресеты': [], 'принтер': None}
+    assert stock.склад_разобрать_плиту('G1 X1\n') == {'по_слотам': [], 'всего': None, 'пресеты': [], 'цвета': [],
+                                                                 'принтер': None}
 
 
 def test_reading_a_big_gcode_and_a_gcode_3mf(tmp_path):
@@ -357,7 +360,8 @@ def test_plate_weight_fits_on_the_spool(data):
     posts = Posts()
     assert export(data, posts, [146.0], [PREFIX + B_PETG + ' @0.6 nozzle']) == 'вес_плиты'
     assert posts.events('ВесПлиты') == [{'событие': 'ВесПлиты', 'нужно_г': 146.0, 'остаток_г': 1000.0,
-                      'катушка': spool['id'], 'имя': B_PETG, 'хватает': True}]
+                      'катушка': spool['id'], 'имя': B_PETG, 'цвет': None, 'варианты': [],
+                      'хватает': True}]
 
 
 def test_plate_weight_does_not_fit(data):
@@ -383,7 +387,8 @@ def test_plate_weight_with_no_spool_for_the_plastic(data):
     posts = Posts()
     export(data, posts, [20.0], ['Generic PLA @System'])
     assert posts.events('ВесПлиты') == [{'событие': 'ВесПлиты', 'нужно_г': 20.0, 'остаток_г': None,
-                      'катушка': None, 'имя': 'Generic PLA @System', 'хватает': None}]
+                      'катушка': None, 'имя': 'Generic PLA @System', 'цвет': None,
+                      'варианты': [], 'хватает': None}]
 
 
 def test_plate_weight_uses_the_orca_selection_when_the_gcode_names_nothing(data):
@@ -633,3 +638,37 @@ def test_view_caps_write_offs_at_the_last_thousand(tmp_path):
     assert view[0]['задача'] == '0004B0' and view[-1]['задача'] == '0000C9'     # 1200 … 201
     assert len(s.д['списания']) == 1200                     # the file keeps everything
     assert s.остаток(s.вид()['катушки'][0])['списано_г'] == 1200.0
+
+
+def test_page_sync_of_a_printer_without_a_connection_is_refused(data):
+    s = make_stock(data)
+    s.задать_принтер(имя='Bench', тип='нет')                 # added last: now the selected printer
+    posts = Posts()
+    w = worker(data, Printer(), posts)
+    assert w.принять({'id': 9, 'действие': 'склад_синхронизировать'}) is True
+    assert posts[-1]['id'] == 9 and posts[-1]['ок'] is False and 'без подключения' in posts[-1]['ошибка']
+    assert w.принять({'id': 10, 'действие': 'склад_синхронизировать', 'принтер': 'p-1'}) is True
+    assert w.дождаться() and [p for p in posts if p.get('id') == 10][0]['ок'] is True
+
+
+def test_preset_colour_is_read_from_the_preset_file(tmp_path, monkeypatch):
+    users = tmp_path / 'user'
+    monkeypatch.setattr(plugin, 'ПРЕСЕТЫ', str(users))
+    (users / 'default' / 'filament').mkdir(parents=True)
+    presets = {'One': {'filament_colour': ['#d02020']},
+               'Many': {'filament_colour': ['#D02020', 'bad', '#2040d0ff']},
+               'Joined': {'filament_colour': '#112233;#445566'},
+               'None': {}}
+    for name, extra in presets.items():
+        (users / 'default' / 'filament' / (name + '.json')).write_text(
+            json.dumps(dict(extra, name=name)), encoding='utf-8')
+    index = plugin._индекс_пользовательских()
+    assert plugin.цвет_пресета('One', index) == ['#D02020']
+    assert plugin.цвет_пресета('Many', index) == ['#D02020', '#2040D0']
+    assert plugin.цвет_пресета('Joined') == ['#112233', '#445566']
+    assert plugin.цвет_пресета('None', index) == [] and plugin.цвет_пресета('Missing', index) == []
+    # A preset that lives in the plugin's local set is read from there.
+    [path] = plugin._пути_набора('Set preset')
+    Path(path).parent.mkdir(parents=True)
+    Path(path).write_text(json.dumps({'name': 'Set preset', 'filament_colour': ['#00ff00']}), encoding='utf-8')
+    assert plugin.цвет_пресета('Set preset', index) == ['#00FF00']

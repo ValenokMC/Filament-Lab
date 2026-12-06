@@ -49,14 +49,17 @@ def test_export_records_a_waiting_job_with_spools_per_slot(tmp_path):
     assert job_['id'] == 'o-0001' and job_['статус'] == 'ожидает' and job_['файл'] == 'Cube.gcode'
     assert job_['принтер'] == 'p-1' and job_['профиль_принтера'] == PROFILE
     assert job_['слоты'] == [
-        {'слот': 0, 'пресет': PREFIX + B_PETG + ' @0.6 nozzle', 'пластик': B_PETG,
-         'катушка': spool_of(s, B_PETG)['id'], 'г': 12.5},
-        {'слот': 2, 'пресет': PREFIX + B_PLA, 'пластик': B_PLA, 'катушка': spool_of(s, B_PLA)['id'], 'г': 3.0}]
+        {'слот': 0, 'пресет': PREFIX + B_PETG + ' @0.6 nozzle', 'пластик': B_PETG, 'цвет': None,
+         'катушка': spool_of(s, B_PETG)['id'], 'варианты': [], 'цвет_далеко': False, 'г': 12.5},
+        {'слот': 2, 'пресет': PREFIX + B_PLA, 'пластик': B_PLA, 'цвет': None, 'катушка': spool_of(s, B_PLA)['id'],
+         'варианты': [], 'цвет_далеко': False, 'г': 3.0}]
     [waiting] = s.вид()['ожидают']
     assert waiting == {'id': 'o-0001', 'файл': 'Cube.gcode', 'дата': at(0), 'принтер': 'p-1', 'источник': 'экспорт',
                        'отправлено': None,
-                       'слоты': [{'слот': 0, 'пластик': B_PETG, 'катушка': 'k-0001', 'г': 12.5},
-                                 {'слот': 2, 'пластик': B_PLA, 'катушка': 'k-0002', 'г': 3.0}]}
+                       'слоты': [{'слот': 0, 'пластик': B_PETG, 'цвет': None, 'катушка': 'k-0001', 'варианты': [],
+                                  'г': 12.5},
+                                 {'слот': 2, 'пластик': B_PLA, 'цвет': None, 'катушка': 'k-0002', 'варианты': [],
+                                  'г': 3.0}]}
     assert s.записать_задание(plate([], []), 'empty.gcode') is None
 
 
@@ -200,7 +203,7 @@ def test_waiting_job_is_confirmed_by_hand_with_a_fraction_or_cancelled(tmp_path)
     s = new_stock(tmp_path, printer_type='нет')
     s.записать_задание(plate([30.0, 10.0], [PREFIX + B_PETG, 'Generic PLA @System']), 'a.gcode', дата=at(0))
     s.записать_задание(plate([8.0], [PREFIX + B_PLA]), 'b.gcode', дата=at(5000))
-    reply = stock.склад_обработать({'действие': 'задание_подтвердить', 'id': 'o-0001', 'доля': 0.4}, str(tmp_path))
+    reply = stock.склад_обработать({'действие': 'задание_подтвердить', 'задание': 'o-0001', 'доля': 0.4}, str(tmp_path))
     assert reply['задание'] == 'o-0001'
     s = stock.Склад(str(tmp_path))
     assert grams_by_spool(s) == {'k-0001': 12.0}
@@ -214,14 +217,14 @@ def test_waiting_job_is_confirmed_by_hand_with_a_fraction_or_cancelled(tmp_path)
         s.подтвердить('o-0002', 1.5)
 
     # Written off by mistake: cancelling takes the grams back.
-    reply = stock.склад_обработать({'действие': 'задание_отменить', 'id': 'o-0001'}, str(tmp_path))
+    reply = stock.склад_обработать({'действие': 'задание_отменить', 'задание': 'o-0001'}, str(tmp_path))
     s = stock.Склад(str(tmp_path))
     assert s.д['списания'] == [] and s.д['задачи_без_катушки'] == []
     assert s.задание('o-0001')['статус'] == 'отменено'
-    stock.склад_обработать({'действие': 'задание_отменить', 'id': 'o-0002'}, str(tmp_path))
+    stock.склад_обработать({'действие': 'задание_отменить', 'задание': 'o-0002'}, str(tmp_path))
     assert stock.склад_обработать({'действие': 'склад'}, str(tmp_path))['склад']['ожидают'] == []
     with pytest.raises(stock.ОтказСклада):
-        stock.склад_обработать({'действие': 'задание_подтвердить', 'id': 'o-0009'}, str(tmp_path))
+        stock.склад_обработать({'действие': 'задание_подтвердить', 'задание': 'o-0009'}, str(tmp_path))
 
 
 # ── несколько принтеров ──────────────────────────────────────────────────────
@@ -235,13 +238,13 @@ def test_printers_are_added_edited_and_validated(tmp_path):
     assert reply['принтер'] == 'p-2'
     assert reply['склад']['принтеры'] == [
         {'id': 'p-1', 'имя': 'Bench', 'тип': 'нет', 'адрес': None, 'профиль': None, 'синхронизация': None,
-         'последняя_задача': None},
+         'последняя_задача': None, 'активный': False},
         {'id': 'p-2', 'имя': 'Klipper', 'тип': 'moonraker', 'адрес': 'http://klipper.test:7125', 'профиль': PROFILE,
-         'синхронизация': None, 'последняя_задача': None}]
+         'синхронизация': None, 'последняя_задача': None, 'активный': True}]
     assert reply['склад']['принтер'] == 'http://klipper.test:7125'
-    stock.склад_обработать({'действие': 'склад_принтер', 'id': 'p-1', 'имя': 'Bench 2'}, str(tmp_path))
+    stock.склад_обработать({'действие': 'склад_принтер', 'принтер': 'p-1', 'имя': 'Bench 2'}, str(tmp_path))
     assert stock.Склад(str(tmp_path)).принтер('p-1')['имя'] == 'Bench 2'
-    for bad in ({'тип': 'octoprint', 'адрес': 'x.test'}, {'тип': 'moonraker'}, {'id': 'p-9', 'имя': 'x'},
+    for bad in ({'тип': 'octoprint', 'адрес': 'x.test'}, {'тип': 'moonraker'}, {'принтер': 'p-9', 'имя': 'x'},
                 {'имя': 'Copy', 'тип': 'moonraker', 'адрес': 'http://klipper.test:7125'}):
         with pytest.raises(stock.ОтказСклада):
             stock.склад_обработать(dict(bad, действие='склад_принтер'), str(tmp_path))
