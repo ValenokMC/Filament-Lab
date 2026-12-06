@@ -14,7 +14,7 @@ import склад as stock  # noqa: E402
 
 SOURCE = (PLUGIN / 'страница.html').read_text(encoding='utf-8')
 # Actions agreed with the stock-auto side that the plugin may not answer yet.
-CONTRACT_ACTIONS = {'склад_миниатюра'}
+CONTRACT_ACTIONS = {'склад_миниатюра', 'задание_подтвердить', 'задание_отменить'}
 
 
 @pytest.fixture(scope='module')
@@ -57,10 +57,17 @@ def test_built_plugin_carries_the_page_with_the_spool_code(tmp_path):
 
 def test_stock_actions_sent_by_the_page_exist():
     sent = set(re.findall(r"""(?:send|stockDo)\('([^']+)'""", SOURCE))
-    stock_sent = {a for a in sent if a.startswith(('склад', 'катушка_', 'задача_', 'тара_'))}
+    stock_sent = {a for a in sent if a.startswith(('склад', 'катушка_', 'задача_', 'задание_', 'тара_'))}
     assert stock_sent, 'the page sends no stock actions'
     unknown = stock_sent - set(stock.СКЛАД_ДЕЙСТВИЯ) - CONTRACT_ACTIONS
     assert not unknown, unknown
+
+
+def test_no_request_field_named_id():
+    """`id` carries the request number the reply is matched by; a payload field with that name
+    would make the page wait for an answer that never comes."""
+    assert not re.search(r"""(?:send|stockDo)\('[^']+',\s*\{\s*id\s*:""", SOURCE)
+    assert 'Object.assign({},extra||{},{id,действие})' in SOURCE
 
 
 def test_page_handles_the_stock_events():

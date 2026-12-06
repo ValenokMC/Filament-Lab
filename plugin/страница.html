@@ -305,6 +305,20 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .app .job-act .btn{padding:8px 12px;font-size:13px}
 .job-act .drop{min-width:180px}
 .app .job-act .drop-btn{padding:8px 12px;font-size:13px}
+.job.pend{grid-template-columns:minmax(0,1fr) auto}
+.pend .job-act,.pend .err{grid-column:1/-1}
+.pend form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;width:100%}
+.pend form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.pend input[type=number]{width:120px;padding:8px 12px;font-size:14px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.dlg .prow .pick-p{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:1px solid transparent;border-radius:6px;background:none;text-align:left;min-width:0}
+.dlg .prow .pick-p:hover{background:var(--card2)}
+.pick-p i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted)}
+.pick-p[aria-pressed=true] i{border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 9px var(--acc)}
+.pick-p b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pick-p small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.st-printer .v.muted{color:var(--muted);font-size:13px;max-width:36ch}
 .thumb{width:48px;height:48px;border-radius:4px;background:var(--card2);border:1px solid var(--line);overflow:hidden;display:block}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity var(--mid) var(--ease)}
 .thumb img.on{opacity:1}
@@ -420,6 +434,7 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
     <div id="stock" class="s stock" role="tabpanel" aria-labelledby="tabStock">
       <section class="glass st-top" id="stTop"></section>
       <section class="glass st-note" id="stWizard" hidden></section>
+      <section class="glass card" id="stPending" hidden></section>
       <section class="glass card" id="stJobs" hidden></section>
       <div class="st-bar" id="stBar">
         <select id="stMat" data-drop aria-label="Материал"></select>
@@ -568,7 +583,7 @@ const wait=new Map(), log=[];
 function send(действие, extra){
   return new Promise(res=>{
     if(!HOST){res({ок:false,ошибка:'Панель открыта вне Orca, данных нет.'});return}
-    const id=++seq; wait.set(id,res); HOST.postMessage(Object.assign({id,действие},extra||{}));
+    const id=++seq; wait.set(id,res); HOST.postMessage(Object.assign({},extra||{},{id,действие}));
     // Срок большой: Orca может показать окно разрешения, и ответ придёт после него.
     setTimeout(()=>{if(wait.has(id)){wait.delete(id);res({ок:false,ошибка:'Orca не ответила за три минуты. Повторите действие.'})}},180000);
   });
@@ -1071,7 +1086,7 @@ function setStock(v){
   W=v;stockFailed='';
   renderStock();
   if(S)renderSpools();
-  if(sheet&&sheet.kind==='spool')renderSheet();
+  if(sheet&&(sheet.kind==='spool'||sheet.kind==='printers'))renderSheet();
 }
 async function stockDo(action,extra,errEl){
   const r=await send(action,extra||{});
@@ -1088,7 +1103,15 @@ function plateWeight(d){
 }
 
 /* ── синхронизация с принтером ── */
-function autoSync(){if(W&&W.принтер&&!syncing&&Date.now()-syncedAt>300000)sync(true)}
+// Принтеры: новый склад отдаёт список (принтеры), старый — один адрес (принтер).
+const PTYPE={moonraker:'Klipper / Moonraker',нет:'Без подключения'};
+const hasPrinters=()=>!!W&&Array.isArray(W.принтеры);
+const activePrinter=()=>hasPrinters()?W.принтеры.find(p=>p.активный)||null:null;
+const printerName=id=>((W&&W.принтеры||[]).find(p=>p.id===id)||{}).имя||id;
+// Можно ли читать историю с принтера: у старого склада есть адрес, у нового выбран принтер с Moonraker.
+function canSync(){if(!W)return false;if(!hasPrinters())return !!W.принтер;const p=activePrinter();return !!p&&p.тип==='moonraker'}
+const syncHost=()=>hostOf((activePrinter()||{}).адрес||W.принтер);
+function autoSync(){if(canSync()&&!syncing&&Date.now()-syncedAt>300000)sync(true)}
 async function sync(quiet){
   if(syncing||!W)return;
   syncing=true;renderTop();
@@ -1100,7 +1123,7 @@ async function sync(quiet){
   setStock(r.склад);
   if(!s.в_сети){
     if(s.причина){log.unshift(s.причина);diag()}
-    if(!quiet)banner(`Склад не обновлён: принтер ${hostOf(W.принтер)} не ответил. Проверьте, что он включён и в той же сети, и синхронизируйте снова.`,'warn','sync');
+    if(!quiet)banner(`Склад не обновлён: принтер ${syncHost()} не ответил. Проверьте, что он включён и в той же сети, и синхронизируйте снова.`,'warn','sync');
     return;
   }
   if($('banner').dataset.topic==='sync')$('banner').classList.remove('show');
@@ -1118,8 +1141,8 @@ function syncText(s){
 function renderStock(){
   if(tab!=='stock')return;
   renderTop();
-  if(!W){['stWizard','stJobs'].forEach(id=>$(id).hidden=true);$('stBar').hidden=true;$('stGrid').innerHTML='';return}
-  renderWizardNote();renderJobs();renderGrid();
+  if(!W){['stWizard','stPending','stJobs'].forEach(id=>$(id).hidden=true);$('stBar').hidden=true;$('stGrid').innerHTML='';return}
+  renderWizardNote();renderPending();renderJobs();renderGrid();
 }
 function monthSpent(){
   if(!Array.isArray(W.списания))return null;
@@ -1149,21 +1172,38 @@ function renderTop(){
   if($('prCancel'))$('prCancel').onclick=()=>{editPrinter=false;renderTop()};
   if($('prEdit'))$('prEdit').onclick=()=>{editPrinter=true;renderTop();$('prAddr').focus()};
   if($('prSync'))$('prSync').onclick=()=>sync(false);
+  if($('prList'))$('prList').onclick=()=>openSheet('printers',{add:!W.принтеры.length});
 }
 function printerHtml(){
+  if(hasPrinters())return printersHtml();
   if(!W.принтер||editPrinter)return `<span class="k">Принтер</span>
     <form id="prForm"><input type="text" id="prAddr" aria-label="Адрес принтера" placeholder="http://printer.local" value="${esc(W.принтер||'')}" autocomplete="off">
       <button class="btn pri sm" type="submit">${W.принтер?'Сохранить адрес':'Подключить принтер'}</button>
       ${W.принтер?'<button class="btn sm" type="button" id="prCancel">Отмена</button>':''}</form>
     <p class="err" id="prErr"></p>
     ${W.принтер?'':'<span class="k">Адрес Moonraker. По истории печати панель списывает пластик с катушек.</span>'}`;
-  const s=W.синхронизация;
-  const state=offline?{t:'Не в сети'+(offline.данные_на?', данные на '+moment(offline.данные_на):''),c:'warn'}
-    :s?{t:'Данные на '+moment(s.дата),c:''}:{t:'Ещё не синхронизирован',c:''};
+  const state=syncState();
   return `<span class="k">Принтер</span><span class="v">${esc(hostOf(W.принтер))}</span>
     <span class="v ${state.c}">${esc(state.t)}</span>
     <div class="btns"><button class="link" id="prEdit">Изменить адрес</button>
       <button class="btn sm" id="prSync" ${syncing?'disabled':''}>${syncing?'Синхронизация…':'Синхронизировать'}</button></div>`;
+}
+function syncState(){
+  const s=W.синхронизация;
+  return offline?{t:'Не в сети'+(offline.данные_на?', данные на '+moment(offline.данные_на):''),c:'warn'}
+    :s?{t:'Данные на '+moment(s.дата),c:''}:{t:'Ещё не синхронизирован',c:''};
+}
+function printersHtml(){
+  const p=activePrinter(), n=W.принтеры.length;
+  if(!p)return `<span class="k">Принтер</span><span class="v">${n?'Принтер не выбран':'Принтер не добавлен'}</span>
+    <span class="v muted">Добавьте принтер, и панель будет списывать пластик после каждой печати.</span>
+    <div class="btns"><button class="btn pri sm" id="prList">${n?'Выбрать принтер':'Добавить принтер'}</button></div>`;
+  const link=`<button class="link" id="prList">${n>1?'Сменить принтер':'Настроить принтер'}</button>`;
+  if(p.тип!=='moonraker')return `<span class="k">Принтер</span><span class="v">${esc(p.имя)}</span>
+    <span class="v muted">Без подключения. Задания приходят из Orca и ждут вашего подтверждения.</span><div class="btns">${link}</div>`;
+  const st=syncState();
+  return `<span class="k">Принтер</span><span class="v">${esc(p.имя)}</span><span class="v ${st.c}">${esc(st.t)}</span>
+    <div class="btns">${link}<button class="btn sm" id="prSync" ${syncing?'disabled':''}>${syncing?'Синхронизация…':'Синхронизировать'}</button></div>`;
 }
 // Пластики из калибровки, для которых на складе нет ни одной катушки.
 const plasticsWithout=()=>S&&W?S.катушки.filter(c=>!W.катушки.some(k=>lower(k.пластик)===lower(c.имя))):[];
@@ -1177,6 +1217,49 @@ function renderWizardNote(){
   $('wzOpen').onclick=()=>openSheet('wizard');
   $('wzHide').onclick=()=>{(S.настройки=S.настройки||{}).мастер_скрыт=true;send('настройка',{ключ:'мастер_скрыт',значение:true});renderWizardNote()};
 }
+
+/* «Ожидают подтверждения»: плиты, которые Orca отправила на принтер без подключения.
+   Пластик списывается, когда вы отметите, чем закончилась печать. */
+function renderPending(){
+  const el=$('stPending'), list=Array.isArray(W.ожидают)?W.ожидают:[];
+  el.hidden=!list.length;
+  if(!list.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="jobs-head"><h2 style="margin:0">Ожидают подтверждения</h2></div>
+    <p class="note" style="margin:0 0 4px">Orca отправила эти плиты на печать. Отметьте, чем закончилась печать, и пластик спишется с катушек.</p>
+    <div class="jobs">${list.map(j=>{
+      const slots=j.слоты||[], total=slots.reduce((a,x)=>a+(+x.г||0),0);
+      return `<div class="job pend" data-pend="${esc(j.id)}">
+        <div><b>${esc(fileName(j.файл)||'Задание '+j.id)}</b><small>${esc(moment(j.дата))}</small>${j.принтер?`<small>${esc(printerName(j.принтер))}</small>`:''}
+          ${slots.map(x=>{const k=x.катушка&&W.катушки.find(c=>c.id===x.катушка);return `<small>${esc(k?spoolName(k):'Без катушки')}: ${gram(x.г)}</small>`}).join('')}</div>
+        <span class="gr">${gram(total)}</span>
+        <div class="job-act"><button class="btn sm pri" data-ok>Напечаталось</button><button class="btn sm" data-part aria-expanded="false">Отменена на …%</button>
+          <button class="btn sm" data-none>Не печаталась</button>
+          <form hidden><label>Прогресс при отмене, %<input type="number" min="1" max="99" step="1" required></label>
+            <button class="btn sm pri" type="submit">Списать часть</button></form></div>
+        <p class="err"></p></div>`}).join('')}</div>`;
+}
+// Сколько граммов уйдёт с катушек: слоты без катушки не списываются.
+const pendGrams=(id,share)=>((W.ожидают||[]).find(j=>j.id===id)||{слоты:[]}).слоты.filter(x=>x.катушка).reduce((a,x)=>a+(+x.г||0)*share,0);
+async function pendDo(row,action,extra,ok){
+  lockRow(row,true);
+  // Ключ «задание», а не «id»: id занят номером запроса к плагину.
+  const r=await stockDo(action,Object.assign({задание:row.dataset.pend},extra),row.querySelector('.err'));
+  if(!r){if(row.isConnected)lockRow(row,false);return}
+  toast(ok);
+}
+$('stPending').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const row=b.closest('.job');if(!row)return;
+  const id=row.dataset.pend;
+  if('ok' in b.dataset)pendDo(row,'задание_подтвердить',{},`Списано ${gram(pendGrams(id,1))}`);
+  else if('none' in b.dataset)pendDo(row,'задание_отменить',{},'Отмечено, что печати не было');
+  else if('part' in b.dataset){const f=row.querySelector('form');f.hidden=!f.hidden;b.setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)f.querySelector('input').focus()}
+});
+$('stPending').addEventListener('submit',e=>{
+  e.preventDefault();
+  const row=e.target.closest('.job'), pct=+e.target.querySelector('input').value;
+  pendDo(row,'задание_подтвердить',{доля:pct/100},`Списано ${gram(pendGrams(row.dataset.pend,pct/100))}`);
+});
 
 /* «Без катушки»: печать, которую не удалось списать само. */
 function jobWhy(z){
@@ -1329,6 +1412,7 @@ function renderSheet(){
   if(sheet.kind==='spool')return sheetSpool();
   if(sheet.kind==='add')return sheetAdd();
   if(sheet.kind==='wizard')return sheetWizard();
+  if(sheet.kind==='printers')return sheetPrinters();
 }
 const X='<button type="button" class="dlg-x" id="sx" aria-label="Закрыть">×</button>';
 
@@ -1515,8 +1599,8 @@ function sheetWizard(){
     rows.forEach(row=>{const w=wayOf(row), f=row.querySelector('.fields');f.hidden=w==='нет';
       f.querySelectorAll('[data-for]').forEach(l=>l.hidden=l.dataset.for!==w)});
     $('wzGo').disabled=!rows.some(r=>wayOf(r)!=='нет');
-    $('wzHint').textContent=rows.some(r=>wayOf(r)==='с_даты')&&!(W&&W.принтер)
-      ?'Чтобы посчитать остаток с даты, подключите принтер: расход берётся из истории печати.':'';
+    $('wzHint').textContent=rows.some(r=>wayOf(r)==='с_даты')&&!canSync()
+      ?'Чтобы посчитать остаток с даты, подключите принтер с Klipper и Moonraker: расход берётся из истории печати.':'';
   };
   $('sdlg').querySelector('.wz').addEventListener('click',e=>{const b=e.target.closest('[data-way]');if(!b)return;
     b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()});
@@ -1525,7 +1609,7 @@ function sheetWizard(){
   $('wzForm').onsubmit=async e=>{e.preventDefault();
     $('wzGo').disabled=true;
     // Для подсчёта с даты нужна история принтера: сначала синхронизация.
-    if(rows.some(r=>wayOf(r)==='с_даты')&&W.принтер&&!W.синхронизация)await sync(true);
+    if(rows.some(r=>wayOf(r)==='с_даты')&&canSync()&&!W.синхронизация)await sync(true);
     let added=0, failed=0;
     for(const row of rows){
       const w=wayOf(row);if(w==='нет'||row.dataset.done)continue;
@@ -1540,6 +1624,60 @@ function sheetWizard(){
     }
     if(added)toast(`Заведено ${added} ${plural(added,'катушка','катушки','катушек')}`);
     if(!failed)closeSheet();else $('wzGo').disabled=false;
+  };
+}
+
+/* Принтеры: список, выбор, добавление и правка. Перерисовывается только список:
+   форма, которую заполняют, остаётся. */
+const PTEXT={moonraker:'Панель читает историю печати по этому адресу и списывает пластик сама.',
+  нет:'Принтер не подключён к панели. Когда вы отправите плиту из Orca, задание появится в списке «Ожидают подтверждения». Пластик спишется, когда вы отметите, чем закончилась печать.'};
+function sheetPrinters(){
+  if(!$('prRows')){
+    $('sdlg').innerHTML=X+`<h4 id="sdlgTitle">Принтеры</h4>
+      <p class="note" style="margin:0">Принтер с Klipper и Moonraker сам сообщает, что напечатано. С другими принтерами панель берёт задания из Orca и списывает пластик после вашего подтверждения.</p>
+      <div id="prRows"></div><p class="err" id="prSheetErr"></p>
+      <form class="sc-form" id="prEditForm" hidden></form>
+      <div class="btns" id="prAddWrap"><button type="button" class="btn" id="prAddBtn">Добавить принтер</button></div>`;
+    $('prAddBtn').onclick=()=>printerForm(null);
+    if(sheet.add)printerForm(null);
+  }
+  const list=W.принтеры||[];
+  $('prRows').innerHTML=list.map(p=>`<div class="prow"><button type="button" class="pick-p" data-pick="${esc(p.id)}" aria-pressed="${!!p.активный}">
+      <i aria-hidden="true"></i><span><b>${esc(p.имя)}</b><small>${esc(PTYPE[p.тип]||p.тип)}${p.тип==='moonraker'&&p.адрес?', '+esc(hostOf(p.адрес)):''}</small></span></button>
+      <button type="button" class="btn sm" data-edit="${esc(p.id)}">Изменить</button></div>`).join('')
+    ||'<div class="note">Принтеров пока нет.</div>';
+  $('prRows').querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{
+    if(b.getAttribute('aria-pressed')==='true')return;
+    const r=await stockDo('склад_принтер',{принтер:b.dataset.pick,активный:true},$('prSheetErr'));
+    if(r){offline=null;toast(`Выбран принтер «${printerName(b.dataset.pick)}»`);if(canSync())sync(true)}
+  });
+  $('prRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>printerForm(list.find(p=>p.id===b.dataset.edit)));
+}
+function printerForm(p){
+  const f=$('prEditForm');let type=p?p.тип:'moonraker';
+  $('prAddWrap').hidden=true;f.hidden=false;
+  f.innerHTML=`<h5>${p?'Изменить принтер':'Новый принтер'}</h5>
+    <div class="fields"><label class="grow">Название<input type="text" id="pfName" value="${esc(p?p.имя:'')}" placeholder="Принтер в мастерской" required></label></div>
+    <div class="combo-field"><span>Подключение</span><div class="wz-ways" id="pfType" role="group" aria-label="Подключение">${Object.entries(PTYPE).map(([v,t])=>
+      `<button type="button" data-type="${v}" aria-pressed="${v===type}">${t}</button>`).join('')}</div></div>
+    <div class="fields" id="pfAddrWrap"><label class="grow">Адрес Moonraker<input type="text" id="pfAddr" value="${esc(p&&p.адрес||'')}" placeholder="http://printer.local" autocomplete="off"></label></div>
+    <p id="pfText"></p><p class="err" id="pfErr"></p>
+    <div class="btns"><button class="btn pri" type="submit">Сохранить принтер</button><button class="btn" type="button" id="pfCancel">Отмена</button></div>`;
+  const update=()=>{$('pfAddrWrap').hidden=type!=='moonraker';$('pfText').textContent=PTEXT[type];
+    $('pfType').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)))};
+  $('pfType').onclick=e=>{const b=e.target.closest('[data-type]');if(b){type=b.dataset.type;update()}};
+  $('pfCancel').onclick=()=>{f.hidden=true;f.innerHTML='';$('prAddWrap').hidden=false};
+  update();$('pfName').focus();
+  f.onsubmit=async e=>{e.preventDefault();
+    const b=f.querySelector('[type=submit]');b.disabled=true;
+    const ex={имя:$('pfName').value.trim(),тип:type};
+    if(p)ex.принтер=p.id;  // не «id»: он занят номером запроса
+    if(type==='moonraker')ex.адрес=$('pfAddr').value.trim();
+    const r=await stockDo('склад_принтер',ex,$('pfErr'));
+    b.disabled=false;if(!r)return;
+    f.hidden=true;f.innerHTML='';$('prAddWrap').hidden=false;offline=null;
+    toast(p?'Принтер сохранён':'Принтер добавлен');
+    if(canSync())sync(false);
   };
 }
 
