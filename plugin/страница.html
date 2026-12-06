@@ -406,6 +406,7 @@ html[data-tab=stock] .app{grid-template-columns:minmax(0,1fr);grid-template-area
 .wz-head b{font-weight:600;flex:1;min-width:160px;overflow-wrap:anywhere}
 .wz-ways{display:flex;flex-wrap:wrap;gap:4px}
 .pick-sp{display:grid;gap:4px;margin-top:4px}
+.job small.slot-l{display:flex;align-items:center;gap:6px}
 .pick-row{display:flex;flex-wrap:wrap;gap:4px}
 .app .ps{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:6px;border:1px solid var(--line);background:none;transition:border-color var(--fast) var(--ease)}
 .app .ps:hover{border-color:var(--muted)}
@@ -1058,9 +1059,10 @@ function isoDay(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const hostOf=a=>String(a||'').replace(/^https?:\/\//,'');
 const fileName=p=>String(p||'').split('/').pop().replace(/\.gcode$/i,'');
 
-// Пластик на складе связан с пресетом калибровки по имени. Orca и склад могут заменить
-// в имени символы, запрещённые в файлах, на «_», поэтому сравниваем так же, как followOrcaSpool.
-const plasticKey=s=>lower(s).replace(/[\/\\:*?"<>|]/g,'_');
+// Пластик на складе связан с пресетом калибровки по имени. Правило то же, что в склад.py:
+// без хвостов «(…3mf)» плиты и « @0.6 nozzle» варианта под сопло, без регистра, а символы,
+// запрещённые в именах файлов, считаются «_».
+const plasticKey=s=>lower(String(s??'').trim().replace(/\([^()]*\.3mf\)$/,'').trim().replace(/\s@\d+(?:\.\d+)?\s*nozzle$/,'').trim()).replace(/[\/\\:*?"<>|]/g,'_');
 const samePlastic=(a,b)=>plasticKey(a)===plasticKey(b);
 const calibFor=name=>S&&S.катушки.find(c=>samePlastic(c.имя,name));
 const calibText=c=>!c?'Не калибровалась':c.готово===c.всего?'Откалибрована':c.готово?`${c.готово} из ${c.всего} тестов`:'Не калибровалась';
@@ -1219,9 +1221,16 @@ async function stockDo(action,extra,errEl){
   return r;
 }
 function plateWeight(d){
+  const k=W&&d.катушка&&W.катушки.find(x=>x.id===d.катушка), name=k?spoolName(k):d.имя;
+  // Цвет плиты подошёл к нескольким катушкам: предупреждаем, только если не хватит ни одной.
+  const opts=W&&!d.катушка&&Array.isArray(d.варианты)?d.варианты.map(id=>W.катушки.find(x=>x.id===id)).filter(Boolean):[];
+  const short=opts.length&&opts.every(x=>counted(x)&&x.остаток_г<d.нужно_г);
   if(d.хватает===false){
-    banner(`Для плиты нужно ${gram(d.нужно_г)}, на катушке${d.имя?' «'+d.имя+'»':''} ≈ ${gram(d.остаток_г)}. `
+    banner(`Для плиты нужно ${gram(d.нужно_г)}, на катушке${name?' «'+name+'»':''} ≈ ${gram(d.остаток_г)}. `
       +'Поставьте другую катушку или взвесьте эту, если остаток под сомнением.','warn','plate');
+  }else if(short){
+    banner(`Для плиты нужно ${gram(d.нужно_г)}, а на каждой катушке «${d.имя||opts[0].пластик}» подходящего цвета меньше: `
+      +`больше всего ≈ ${gram(Math.max(...opts.map(x=>x.остаток_г)))}. Поставьте новую катушку или взвесьте эти, если остаток под сомнением.`,'warn','plate');
   }else if($('banner').dataset.topic==='plate')$('banner').classList.remove('show');
 }
 
@@ -1238,7 +1247,7 @@ function autoSync(){if(canSync()&&!syncing&&Date.now()-syncedAt>300000)sync(true
 async function sync(quiet){
   if(syncing||!W)return;
   syncing=true;renderTop();
-  const r=await send('склад_синхронизировать');
+  const p=activePrinter(), r=await send('склад_синхронизировать',p?{принтер:p.id}:{});
   syncing=false;syncedAt=Date.now();
   if(!r.ок){renderTop();fail(r);return}
   const s=r.синхронизация||{};
@@ -1349,7 +1358,7 @@ const ambiguous=x=>!x.катушка&&Array.isArray(x.варианты)&&x.ва�
 const pendReady=j=>(j.слоты||[]).filter(ambiguous).every(x=>(pendPicks.get(j.id)||{})[x.слот]);
 function slotHtml(j,x){
   const k=x.катушка&&W.катушки.find(c=>c.id===x.катушка);
-  if(!ambiguous(x))return `<small>${esc(k?spoolName(k):'Без катушки')}: ${gram(x.г)}</small>`;
+  if(!ambiguous(x))return `<small class="slot-l">${!k&&x.цвет?`<i class="cdot" style="--c:${esc(x.цвет)}" aria-hidden="true"></i>`:''}${esc(k?spoolName(k):x.пластик?x.пластик+', нет катушки':'Без катушки')}: ${gram(x.г)}</small>`;
   const picked=(pendPicks.get(j.id)||{})[x.слот], list=x.варианты.map(id=>W.катушки.find(c=>c.id===id)).filter(Boolean);
   const q=`${list.length?list[0].пластик+', ':''}${gram(x.г)}. С какой катушки списать?`;
   return `<div class="pick-sp" role="group" aria-label="${esc(q)}"><small>${esc(q)}</small>
@@ -1415,7 +1424,7 @@ $('stPending').addEventListener('submit',e=>{
 function jobWhy(z){
   if(z.код==='не_filament_lab'&&z.пресет)return `Пресет «${z.пресет}» не из Filament Lab`;
   if(z.код==='нет_открытой'&&z.пластик)return `Нет открытой катушки «${z.пластик}»`;
-  if(z.код==='несколько_открытых'&&z.пластик)return `Открыто несколько катушек «${z.пластик}»`;
+  if(z.код==='несколько_открытых'&&z.пластик)return (z.варианты||[]).length?`Цвет подходит к нескольким катушкам «${z.пластик}»`:`Открыто несколько катушек «${z.пластик}»`;
   return String(z.причина||'').replace(/\.$/,'');
 }
 const jobList=()=>(W.без_катушки||[]).filter(z=>z.код!=='до_открытия');
@@ -1430,13 +1439,17 @@ function renderJobs(){
     <p class="note" style="margin:0 0 4px">${list.length} ${plural(list.length,'печать ждёт','печати ждут','печатей ждут')} катушку. Выберите, с какой списать пластик, или пропустите печать чужим пластиком.</p>
     <div class="jobs">${list.slice(0,jobsShown).map(z=>{
       const same=live.filter(k=>z.пластик&&samePlastic(k.пластик,z.пластик)).sort((a,b)=>(a.состояние==='открыта'?0:1)-(b.состояние==='открыта'?0:1)).slice(0,2);
-      const rest=W.катушки.filter(k=>!same.includes(k));
-      return `<div class="job" data-job="${esc(z.задача)}" data-slot="${+z.слот||0}">
+      const opts=(Array.isArray(z.варианты)?z.варианты:[]).map(id=>W.катушки.find(k=>k.id===id)).filter(Boolean);
+      const rest=W.катушки.filter(k=>!same.includes(k)&&!opts.includes(k));
+      const pick=opts.length?`<span class="pick-row" role="group" aria-label="С какой катушки списать">${opts.map(k=>{const t='Списать с «'+spoolName(k)+'», '+gramText(k).t;
+        return `<button type="button" class="ps fl-hover" data-assign="${esc(k.id)}" title="${esc(t)}" aria-label="${esc(t)}">${spoolPic(k,32,'pick')}</button>`}).join('')}</span>`
+        :same.map((k,i)=>`<button class="btn sm${i?'':' pri'}" data-assign="${esc(k.id)}">Списать с «${esc(spoolName(k))}»</button>`).join('');
+      return `<div class="job" data-job="${esc(z.задача)}" data-slot="${+z.слот||0}"${z.принтер?` data-printer="${esc(z.принтер)}"`:''}>
         ${thumbHtml(z.миниатюра)}
         <div><b>${esc(fileName(z.файл)||'Задача '+z.задача)}</b><small>${esc(moment(z.дата))}</small><small>${esc(jobWhy(z))}</small></div>
         <span class="gr">${gram(z.г)}</span>
-        <div class="job-act">${same.map((k,i)=>`<button class="btn sm${i?'':' pri'}" data-assign="${esc(k.id)}">Списать с «${esc(spoolName(k))}»</button>`).join('')}
-          ${rest.length?`<select data-drop data-any aria-label="Списать с другой катушки"><option value="">${same.length?'Другая катушка':'Выбрать катушку'}</option>${rest.map(k=>`<option value="${esc(k.id)}">${esc(spoolName(k))}</option>`).join('')}</select>`:''}
+        <div class="job-act">${pick}
+          ${rest.length?`<select data-drop data-any aria-label="Списать с другой катушки"><option value="">${same.length||opts.length?'Другая катушка':'Выбрать катушку'}</option>${rest.map(k=>`<option value="${esc(k.id)}">${esc(spoolName(k))}</option>`).join('')}</select>`:''}
           <button class="btn sm" data-skip>Пропустить</button></div></div>`}).join('')}</div>
     ${list.length>jobsShown?`<button class="btn sm more" id="jobsMore">Показать ещё ${Math.min(10,list.length-jobsShown)}</button>`:''}`;
   el.querySelectorAll('select[data-drop]').forEach(dropEnhance);
@@ -1451,11 +1464,13 @@ $('stJobs').addEventListener('click',e=>{
   else if('skip' in b.dataset)skipJob(row);
 });
 $('stJobs').addEventListener('change',e=>{const s=e.target.closest('select[data-any]');if(s&&s.value)assignJob(s.closest('.job'),s.value)});
+// Задача, слот и принтер: номера задач у двух принтеров могут совпасть.
+const jobKey=(row,extra)=>Object.assign({задача:row.dataset.job,слот:+row.dataset.slot},row.dataset.printer?{принтер:row.dataset.printer}:{},extra||{});
 const lockRow=(row,on)=>row.querySelectorAll('button').forEach(b=>b.disabled=on);
 async function assignJob(row,id){
   lockRow(row,true);
   const k=W.катушки.find(x=>x.id===id), name=k?spoolName(k):'';
-  const r=await stockDo('катушка_назначить',{задача:row.dataset.job,слот:+row.dataset.slot,катушка:id});
+  const r=await stockDo('катушка_назначить',jobKey(row,{катушка:id}));
   if(!r){if(row.isConnected)lockRow(row,false);return}
   toast(r.учтено===false?`Печать записана на «${name}». Она была раньше точки отсчёта и остаток не меняет.`:`Списано ${gram(r.списание&&r.списание.г)} с «${name}»`);
 }
@@ -1468,12 +1483,12 @@ async function skipForeign(b){
   }
   clearTimeout(skipForeign.h);b.disabled=true;b.textContent='Пропускаю…';
   let last=null;
-  for(const z of list){const r=await send('задача_пропустить',{задача:z.задача,слот:+z.слот||0});if(!r.ок){fail(r);break}last=r}
+  for(const z of list){const r=await send('задача_пропустить',Object.assign({задача:z.задача,слот:+z.слот||0},z.принтер?{принтер:z.принтер}:{}));if(!r.ок){fail(r);break}last=r}
   if(last)setStock(last.склад);else renderJobs();
 }
 async function skipJob(row){
   lockRow(row,true);
-  if(!await stockDo('задача_пропустить',{задача:row.dataset.job,слот:+row.dataset.slot})&&row.isConnected)lockRow(row,false);
+  if(!await stockDo('задача_пропустить',jobKey(row))&&row.isConnected)lockRow(row,false);
 }
 
 /* Миниатюры деталей: по запросу, когда строка видна, и один раз за сеанс. */
@@ -1856,7 +1871,7 @@ function sheetPrinters(){
   }
   const list=W.принтеры||[];
   $('prRows').innerHTML=list.map(p=>`<div class="prow"><button type="button" class="pick-p" data-pick="${esc(p.id)}" aria-pressed="${!!p.активный}">
-      <i aria-hidden="true"></i><span><b>${esc(p.имя)}</b><small>${esc(PTYPE[p.тип]||p.тип)}${p.тип==='moonraker'&&p.адрес?', '+esc(hostOf(p.адрес)):''}</small></span></button>
+      <i aria-hidden="true"></i><span><b>${esc(p.имя)}</b><small>${esc(PTYPE[p.тип]||p.тип)}${p.тип==='moonraker'&&p.адрес?', '+esc(hostOf(p.адрес)):''}${p.профиль?', '+esc(p.профиль):''}</small></span></button>
       <button type="button" class="btn sm" data-edit="${esc(p.id)}">Изменить</button></div>`).join('')
     ||'<div class="note">Принтеров пока нет.</div>';
   $('prRows').querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{
@@ -1874,6 +1889,8 @@ function printerForm(p){
     <div class="combo-field"><span>Подключение</span><div class="wz-ways" id="pfType" role="group" aria-label="Подключение">${Object.entries(PTYPE).map(([v,t])=>
       `<button type="button" data-type="${v}" aria-pressed="${v===type}">${t}</button>`).join('')}</div></div>
     <div class="fields" id="pfAddrWrap"><label class="grow">Адрес Moonraker<input type="text" id="pfAddr" value="${esc(p&&p.адрес||'')}" placeholder="http://printer.local" autocomplete="off"></label></div>
+    <div class="fields"><label class="grow">Профиль принтера в Orca<input type="text" id="pfProfile" value="${esc(p&&p.профиль||'')}" placeholder="${esc(S&&S.принтер||'')}" autocomplete="off"></label></div>
+    <p class="note" style="margin:0">По профилю плита из Orca находит свой принтер. Если принтер один, поле можно не заполнять: профиль запомнится с первой плиты.</p>
     <p id="pfText"></p><p class="err" id="pfErr"></p>
     <div class="btns"><button class="btn pri" type="submit">Сохранить принтер</button><button class="btn" type="button" id="pfCancel">Отмена</button></div>`;
   const update=()=>{$('pfAddrWrap').hidden=type!=='moonraker';$('pfText').textContent=PTEXT[type];
@@ -1886,6 +1903,7 @@ function printerForm(p){
     const ex={имя:$('pfName').value.trim(),тип:type};
     if(p)ex.принтер=p.id;  // не «id»: он занят номером запроса
     if(type==='moonraker')ex.адрес=$('pfAddr').value.trim();
+    if(p||$('pfProfile').value.trim())ex.профиль=$('pfProfile').value.trim();
     const r=await stockDo('склад_принтер',ex,$('pfErr'));
     b.disabled=false;if(!r)return;
     f.hidden=true;f.innerHTML='';$('prAddWrap').hidden=false;offline=null;

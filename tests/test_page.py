@@ -112,7 +112,23 @@ def test_plastic_names_match_one_way():
     """A stock spool links to its calibration preset by name; every comparison goes through
     samePlastic, which folds case and file-name characters like followOrcaSpool does."""
     assert not re.search(r'lower\([^)]*\.(пластик|имя)\)===lower', SOURCE)
-    assert r"""const plasticKey=s=>lower(s).replace(/[\/\\:*?"<>|]/g,'_');""" in SOURCE
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='node is not installed')
+def test_plastic_key_follows_the_stock_rule(tmp_path):
+    """Same rule as склад.py: no «(…3mf)» plate tail, no « @0.6 nozzle» variant, no case,
+    characters not allowed in file names count as «_»."""
+    line = next(l for l in SOURCE.splitlines() if l.startswith('const plasticKey='))
+    probe = tmp_path / 'key.js'
+    probe.write_text(
+        "const lower=s=>String(s||'').toLowerCase();" + line +
+        "const same=(a,b)=>plasticKey(a)===plasticKey(b);"
+        "const ok=[['Brand PETG','brand petg'],['Brand PETG @0.6 nozzle','Brand PETG'],"
+        "['Brand PETG(1_245.3mf)','Brand PETG'],['A/B PLA','A_B PLA'],[' Brand PLA ','Brand PLA']]"
+        ".every(([a,b])=>same(a,b))&&!same('Brand PLA','Brand PLA+');"
+        "process.exit(ok?0:1);", encoding='utf-8')
+    result = subprocess.run(['node', str(probe)], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_material_pills_are_gone():
