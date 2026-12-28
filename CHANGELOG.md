@@ -13,6 +13,12 @@ The console calibrator is removed from `main`; it stays available under the
 
 ### Added
 
+- The active print list now shows every slot and lets users change its spool before write-off. Changing the source clears the previous transition plan.
+- Windows notifications flag missing spool assignments and automatic choices among multiple open spools once per active slot. Disable them in the stock printer settings.
+
+- Stock shows colour names alongside spool status, copies HEX codes and selects an existing preset in Orca's first slot.
+- Active prints can be assigned to an open spool per printer and slot, including planned transitions. A clear colour lead can resolve matches up to ΔE 40 with a neutral-colour safeguard.
+
 - **OrcaSlicer plugin** (`plugin/`, built by `plugin/build.py` into one file and
   installed through *Plugins → Install local plugin*).
 - Temperature, flow, shrinkage, pressure-advance and max-flow tests open as ready
@@ -31,7 +37,11 @@ The console calibrator is removed from `main`; it stays available under the
   - write-offs come from the printer's Moonraker history automatically when a print ends;
   - spools that were already open when tracking started can be weighed, counted
     from the opening date, or left untracked;
-  - before printing, the plate's weight is compared with what is left on the spool.
+  - before printing, the plate's weight is compared with what is left on the spool;
+  - when a spool runs out mid-print, the overrun can be moved to the spool that finished
+    the job. A reserve spool opens automatically, and the empty bobbin can be weighed;
+  - a transition can also be planned while the print is still running. It executes after
+    completion or late cancellation, and is discarded without changes after an early cancel.
 - Drawn spools: a soft three-quarter drawing whose colour, finish (matte, silk,
   glitter, marble, wood, carbon, transparent, multicolour) and bobbin follow the
   filament. It has no text labels.
@@ -47,6 +57,20 @@ The console calibrator is removed from `main`; it stays available under the
 - The repository is renamed to **Filament-Lab**; old links redirect.
 - The max-flow result keeps a 10 % margin below the failure point (was 20 %).
 - The release archive, CI and documentation now describe and build the plugin.
+
+### Fixed
+
+- Mid-print overrun transfers now cover all write-offs since the spool anchor, newest
+  first, and remain linked to their Orca confirmation for late Moonraker reconciliation.
+  The 0.5 g warning uses the unrounded remainder, and transfers save once after validation.
+- OrcaSlicer's internal preview G-code below an `orcaslicer_model` directory is no
+  longer opened for stock estimates. This prevents recurring file-permission prompts
+  when temporary filenames change. Explicit G-code exports and Moonraker history
+  remain available for stock tracking.
+- Unmatched Moonraker history before the latest spool weighing is skipped instead of
+  filling the manual write-off queue with prints already covered by the inventory.
+- When several open spools have similar light colours, a nearly exact colour match
+  with a clear distance margin is selected automatically.
 
 ### Removed
 
