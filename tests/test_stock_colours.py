@@ -96,6 +96,23 @@ def test_unresolved_printer_slot_lists_the_candidates(tmp_path):
     assert waiting['цвет'] == '#B01A1A'
 
 
+@pytest.mark.parametrize('task_colour', ['#F4F4F2', '#F4F4F0'])
+def test_nearly_exact_light_colour_wins_over_beige_and_clear(tmp_path, task_colour):
+    s = stock_with(tmp_path, (B_PETG, '#D8C7A8', 'Beige'), (B_PETG, '#DCE3E8', 'Clear'),
+                   (B_PETG, '#F4F4F2', 'White'))
+    printer = Printer(jobs=[coloured_job('000001', PREFIX + B_PETG, [78.46], [task_colour])])
+    s.синхронизировать(получить=printer.get)
+    [written] = s.д['списания']
+    assert written['катушка'] == 'k-0003' and written['г'] == 78.46
+    assert s.д['задачи_без_катушки'] == []
+
+
+def test_identical_colours_on_two_spools_still_wait_for_a_choice(tmp_path):
+    s = stock_with(tmp_path, (B_PETG, '#F4F4F2', 'White 1'), (B_PETG, '#F4F4F2', 'White 2'))
+    result = s.подобрать(B_PETG, '#F4F4F2')
+    assert result['катушка'] is None and result['код'] == 'несколько_открытых'
+
+
 def test_one_open_spool_is_used_whatever_the_colour(tmp_path):
     s = stock_with(tmp_path, (B_PETG, RED, 'Red'))
     job_ = s.записать_задание(plate([10.0], [PREFIX + B_PETG], [BLUE]), 'blue.gcode', дата=at(0))
@@ -198,3 +215,39 @@ def test_no_stock_action_reads_the_bridge_message_id(tmp_path):
         except stock.ОтказСклада:
             pass
         assert 'id' not in message.read, action
+
+
+def test_clear_colour_leader_outside_normal_threshold(tmp_path):
+    name = 'eSUN PLA+'
+    s = stock_with(tmp_path, (name, '#9E3B33', 'Brick'), (name, '#E5C97B', 'Almond'),
+                   (name, '#F2B5A7', 'Peach'))
+    assert stock.склад_разница_цветов('#F6A1CF', '#F2B5A7') == pytest.approx(31.71, abs=.01)
+    assert s.подобрать(name, '#F6A1CF')['катушка']['название_цвета'] == 'Peach'
+
+
+@pytest.mark.parametrize('colour,first,second', [
+    ('#F6A1CF', '#F2B5A7', '#F3B5A7'),
+    ('#F6A1CF', '#BBBBBB', '#000000'),
+    ('#BBBBBB', '#F6A1CF', '#000000'),
+    ('#FFFFFF', '#F6A1CF', '#000000'),
+])
+def test_ambiguous_or_neutral_mismatch_needs_manual_choice(tmp_path, colour, first, second):
+    s = stock_with(tmp_path, (B_PLA, first, 'A'), (B_PLA, second, 'B'))
+    assert s.подобрать(B_PLA, colour)['катушка'] is None
+
+
+def test_manual_choice_overrides_next_colour_match_only_in_selected_slot(tmp_path):
+    s = stock_with(tmp_path, (B_PETG, RED, 'Red'), (B_PETG, BLUE, 'Blue'))
+    red, blue = s.д['катушки']
+    record = coloured_job('000001', [PREFIX + B_PETG] * 2, [3, 7], [RED, None], status='in_progress')
+    printer = Printer(jobs=[record])
+    first, second = s.синхронизировать(получить=printer.get)['печатается']
+    assert first['катушка'] == red['id'] and second['катушка'] is None
+    s.назначить_активной_печати(second['принтер'], second['задача'], 1, blue['id'])
+    record = printer.jobs[0]
+    record['metadata']['filament_colors'] = [RED, RED]
+    result = s.синхронизировать(получить=printer.get)
+    assert [p['катушка'] for p in result['печатается']] == [red['id'], blue['id']]
+    record.update(status='completed', end_time=record['start_time'] + 600)
+    result = s.синхронизировать(получить=printer.get)
+    assert [(w['катушка'], w['г']) for w in result['списано']] == [(red['id'], 3), (blue['id'], 7)]

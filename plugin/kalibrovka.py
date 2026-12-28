@@ -42,6 +42,7 @@ import shutil
 import datetime
 import tempfile
 import threading
+import subprocess
 import time
 import collections
 import traceback
@@ -804,7 +805,7 @@ def состояние():
         'принтер': шкалы.get('принтер', ''),
         'сопло': _сопло_калибровки(шкалы),
         'множители': {с: м for с, м in (шкалы.get('сопла') or {}).items() if isinstance(м, dict)},
-        'настройки': _прочитать(_путь('настройки.json'), {}),
+        'настройки': {'склад_уведомления': True, **_прочитать(_путь('настройки.json'), {})},
         'базы_известны': bool(базы),
         'пути': {'данные': ДАННЫЕ, 'пресеты': ПРЕСЕТЫ, 'набор': НАБОР},
     }
@@ -1102,6 +1103,80 @@ def проверить_выбор(выбор):
     return [{'уровень': у, 'текст': т} for у, т in замечания]
 
 
+def _скопировать_в_буфер_windows(текст):
+    """Передаём Windows строку CF_UNICODETEXT вместе с завершающим нулём."""
+    if sys.platform != 'win32':
+        return False
+    try:
+        import ctypes as ct
+        from ctypes import wintypes as wt
+
+        user = ct.WinDLL('user32')
+        kernel = ct.WinDLL('kernel32')
+
+        def api(fn, result, *args):
+            fn.argtypes = args
+            fn.restype = result
+            return fn
+
+        ptr = ct.c_void_p
+        create = api(user.CreateWindowExW, wt.HWND, wt.DWORD, wt.LPCWSTR, wt.LPCWSTR,
+                     wt.DWORD, ct.c_int, ct.c_int, ct.c_int, ct.c_int, wt.HWND,
+                     wt.HMENU, wt.HINSTANCE, ptr)
+        destroy = api(user.DestroyWindow, wt.BOOL, wt.HWND)
+        start = api(user.OpenClipboard, wt.BOOL, wt.HWND)
+        empty = api(user.EmptyClipboard, wt.BOOL)
+        publish = api(user.SetClipboardData, ptr, wt.UINT, ptr)
+        close = api(user.CloseClipboard, wt.BOOL)
+        alloc = api(kernel.GlobalAlloc, ptr, wt.UINT, ct.c_size_t)
+        lock = api(kernel.GlobalLock, ptr, ptr)
+        unlock = api(kernel.GlobalUnlock, wt.BOOL, ptr)
+        free = api(kernel.GlobalFree, ptr, ptr)
+
+        CF_UNICODETEXT, GMEM_MOVEABLE = 13, 0x0002
+        data = текст.encode('utf-16-le') + b'\0\0'
+        # После EmptyClipboard нужен владелец. Скрытое окно HWND_MESSAGE
+        # работает и в потоке без активного окна Orca.
+        hwnd = create(0, 'STATIC', None, 0, 0, 0, 0, 0, wt.HWND(-3), None, None, None)
+        if not hwnd:
+            return False
+        mem = None
+        try:
+            mem = alloc(GMEM_MOVEABLE, len(data))
+            if not mem:
+                return False
+            addr = lock(mem)
+            if not addr:
+                return False
+            try:
+                ct.memmove(addr, data, len(data))
+            finally:
+                unlock(mem)
+            for attempt in range(4):
+                if start(hwnd):
+                    break
+                if attempt < 3:
+                    time.sleep(0.01)
+            else:
+                return False
+            try:
+                if not empty() or not publish(CF_UNICODETEXT, mem):
+                    return False
+                mem = None  # Теперь память принадлежит системе.
+                return True
+            finally:
+                close()
+        finally:
+            if mem:
+                free(mem)
+            destroy(hwnd)
+    except Exception:
+        return False  # В WebView остаётся запасной способ копирования.
+
+
+_БУФЕР_ОБМЕНА = _скопировать_в_буфер_windows
+
+
 def обработать(сообщение, контекст_orca=None):
     """Сообщение страницы → ответ. Исключения наружу не выходят."""
     действие = сообщение.get('действие')
@@ -1118,6 +1193,27 @@ def обработать(сообщение, контекст_orca=None):
             все = _прочитать(_путь('настройки.json'), {})
             все[str(с['ключ'])] = с.get('значение')
             _записать(_путь('настройки.json'), все, indent=1)
+        elif действие == 'склад_скопировать':
+            текст = с.get('текст')
+            if not isinstance(текст, str) or not текст.strip() or len(текст) > 64 or '\0' in текст:
+                raise Отказ('Выберите текст длиной от 1 до 64 символов.')
+            ответ['скопировано'] = bool(_БУФЕР_ОБМЕНА(текст))
+        elif действие == 'склад_выбрать_в_orca':
+            with _СКЛАД_ЗАМОК:
+                катушка = Склад(ДАННЫЕ).найти(с.get('катушка'))
+            if катушка['состояние'] not in ('открыта', 'запас'):
+                raise Отказ('Выберите открытую катушку или катушку из запаса.')
+            if orca is None:
+                raise Отказ('Откройте вкладку в OrcaSlicer, чтобы выбрать пресет.')
+            try:
+                _выбрать_катушку(катушка['пластик'])
+            except Отказ:
+                raise
+            except Exception as e:
+                raise Отказ('Не удалось выбрать пресет в Orca. Проверьте первый слот и совместимость пресета.') from e
+            цвет = катушка.get('цвет')
+            ответ['скопировано'] = bool(isinstance(цвет, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', цвет)
+                                       and _БУФЕР_ОБМЕНА(цвет.upper()))
         elif действие in СКЛАД_ДЕЙСТВИЯ:
             # Склад катушек (склад.py). TODO: адрес принтера брать из print_host активного
             # профиля принтера в Orca; пока его присылает страница и помнит Склад.json.
@@ -1163,9 +1259,8 @@ def песочница():
 # Сеть и чтение G-code идут в своей нити плагина. Причины:
 #  * события Orca приходят на её рабочих нитях, и Orca ждёт, пока обработчик вернётся;
 #  * on_message идёт на нити интерфейса — ждать принтер там нельзя;
-#  * проверка разрешений Orca следит за вызовами, пришедшими из Orca. На её рабочей нити
-#    первое обращение к новому адресу или файлу отклоняется, а у нити самого плагина
-#    проверки нет. Разрешение нужно один раз: на запуск нити.
+#  * Orca 2.5 связывает созданную плагином нить с его проверкой разрешений, поэтому
+#    чтение внешних файлов и сеть остаются под контролем пользователя и в этой нити.
 # Сбои фоновой работы идут в журнал диагностики, окон не показывают.
 
 _СКЛАД_ЗАМОК = threading.RLock()       # Склад.json читают и пишут две нити
@@ -1227,6 +1322,50 @@ def _контекст_с_ошибкой(ctx):
     return 'error' in str(код).lower()
 
 
+def _временная_плита_orca(путь):
+    """Внутренний G-code предпросмотра Orca, на любой ОС и с любым каталогом TEMP."""
+    части = re.split(r'[\\/]+', str(путь or ''))
+    return any(часть.casefold() == 'orcaslicer_model' for часть in части)
+
+
+_СКЛАД_TOAST = r"""
+$ErrorActionPreference = 'Stop'
+$manager = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime]
+$xml = $manager::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+$nodes = $xml.GetElementsByTagName('text')
+[void]$nodes.Item(0).AppendChild($xml.CreateTextNode($env:FILAMENT_TITLE))
+[void]$nodes.Item(1).AppendChild($xml.CreateTextNode($env:FILAMENT_BODY))
+$toast = [Windows.UI.Notifications.ToastNotification, Windows.UI.Notifications, ContentType=WindowsRuntime]::new($xml)
+$app = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+$manager::CreateToastNotifier($app).Show($toast)
+"""
+
+
+def _уведомить_windows(заголовок, текст):
+    if sys.platform != 'win32':
+        return
+    # Только текстовые узлы XML. Команда не содержит имён файлов и пластиков.
+    exe = os.path.join(os.environ.get('SystemRoot', r'C:\Windows'), 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+    subprocess.run([exe, '-NoProfile', '-NonInteractive', '-Command', _СКЛАД_TOAST],
+                   env=dict(os.environ, FILAMENT_TITLE=заголовок, FILAMENT_BODY=текст),
+                   creationflags=subprocess.CREATE_NO_WINDOW, timeout=20, check=True,
+                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _уведомить_в_фоне(заголовок, текст):
+    if sys.platform != 'win32':
+        return
+
+    def отправить():
+        try:
+            _уведомить_windows(заголовок, текст)
+        except Exception as e:
+            записать_диагностику('Склад: не удалось показать уведомление Windows ({}).'.format(
+                type(e).__name__))
+
+    threading.Thread(target=отправить, name='Filament Lab Toast', daemon=True).start()
+
+
 class ФоновыйСклад:
     """Одна фоновая нить для склада: синхронизация с принтером, вес плиты, миниатюры.
 
@@ -1242,10 +1381,11 @@ class ФоновыйСклад:
     ПОКА_ПЕЧАТАЕТ = 300.0
     ПРОВЕРОК_ПЕЧАТИ = 288           # сутки по пять минут
 
-    def __init__(self, папка=None, отправить=None, получить=None, часы=time.monotonic):
+    def __init__(self, папка=None, отправить=None, получить=None, часы=time.monotonic, уведомить=None):
         self._папка = папка or (lambda: ДАННЫЕ)
         self.отправить = отправить
         self._получить = получить
+        self._уведомить = уведомить
         self._часы = часы
         self._условие = threading.Condition()
         self._дела = collections.deque()
@@ -1277,9 +1417,9 @@ class ФоновыйСклад:
         """Поставить синхронизацию всех принтеров с подключением в очередь. ответ — начало
         ответа странице ({id, действие}); без него это синхронизация по событию. принтер —
         чей итог положить в ответ как 'синхронизация'. → False, если нить не запустилась."""
-        сейчас = self._часы()
-        срок = сейчас if ответ is not None else max(сейчас + self.ЗАДЕРЖКА, self._после_авто + self.ПЕРЕРЫВ)
         with self._условие:
+            сейчас = self._часы()
+            срок = сейчас if ответ is not None else max(сейчас + self.ЗАДЕРЖКА, self._после_авто + self.ПЕРЕРЫВ)
             if self._синхр is None:
                 self._синхр = {'срок': срок, 'ответы': [], 'причины': []}
             else:
@@ -1306,7 +1446,14 @@ class ФоновыйСклад:
         return self.синхронизировать('запуск плагина')
 
     def вес_плиты(self, путь, пластик_выбора=None):
-        """Экспорт плиты: вес для панели и задание Orca в журнал склада."""
+        """Экспорт плиты: вес для панели и задание Orca в журнал склада.
+
+        Внутренний предпросмотр Orca не читаем: его временное имя меняется, и каждый
+        новый файл вызывает отдельный запрос разрешения. Для сетевой печати вес и
+        пресеты приходят из истории принтера; явно экспортированный G-code читается."""
+        if _временная_плита_orca(путь):
+            записать_диагностику('Склад: внутренний временный G-code Orca пропущен.')
+            return False
         return self._поручить(('плита', путь, пластик_выбора))
 
     def отправка(self, устройство=None):
@@ -1390,6 +1537,8 @@ class ФоновыйСклад:
                 if self._синхр is not None:
                     ждать = self._синхр['срок'] - self._часы()
                     if ждать <= 0:
+                        if len(self._синхр['ответы']) < len(self._синхр['причины']):
+                            self._после_авто = self._часы()
                         дело, self._синхр = ('синхр', self._синхр), None
                         break
                     self._условие.wait(min(ждать, 60.0))
@@ -1423,8 +1572,6 @@ class ФоновыйСклад:
     def _синхронизация(self, запрос):
         ответы = запрос['ответы']
         причины = ', '.join(запрос['причины'])
-        if len(ответы) < len(запрос['причины']):
-            self._после_авто = self._часы()
         try:
             with _СКЛАД_ЗАМОК:
                 сетевые = [п['id'] for п in Склад(self._папка()).д['принтеры'] if п['тип'] != 'нет']
@@ -1442,7 +1589,11 @@ class ФоновыйСклад:
                     записать_диагностику('Склад: принтер {} пропущен: {}'.format(ид, e))
                     continue
                 with _СКЛАД_ЗАМОК:
-                    итоги[ид] = Склад(self._папка()).применить(загрузка)
+                    итог = Склад(self._папка()).применить(загрузка)
+                if isinstance(итог, dict):
+                    итоги[ид] = итог
+                else:
+                    записать_диагностику('Склад: пропущен неверный результат синхронизации принтера {}.'.format(ид))
             with _СКЛАД_ЗАМОК:
                 вид = Склад(self._папка()).вид()
         except ОтказСклада as e:
@@ -1475,6 +1626,18 @@ class ФоновыйСклад:
                                    'причины': ['идёт печать']}
         elif not печатается:
             self._проверок_печати = 0
+
+        if self._уведомить is None:
+            return
+        for итог in итоги.values():
+            for текст in итог.get('уведомления', []):
+                try:
+                    настройки = _прочитать(os.path.join(self._папка(), 'настройки.json'), {})
+                    if настройки.get('склад_уведомления', True):
+                        self._уведомить('Filament Lab', текст)
+                except Exception as e:
+                    записать_диагностику('Склад: не удалось показать уведомление Windows ({}).'.format(
+                        type(e).__name__))
 
     def _изменить_склад(self, что, изменение):
         """Изменить склад под замком; если что-то изменилось — отправить странице новый вид."""
@@ -1520,7 +1683,7 @@ class ФоновыйСклад:
         self._отправить(dict(ответ, ок=True, данные=данные))
 
 
-_фон = ФоновыйСклад()
+_фон = ФоновыйСклад(уведомить=_уведомить_в_фоне if orca is not None else None)
 _записанные_события = set()
 
 
@@ -1545,7 +1708,8 @@ def событие_orca(имя, ctx, фон=None):
         return 'синхронизация'
     if имя == 'PrintStateChanged':
         состояние = ctx.get('msg') if isinstance(ctx, dict) else getattr(ctx, 'msg', '')
-        if _ИТОГ_ПЕЧАТИ.search(str(состояние or '')):
+        if (str(состояние or '').strip().casefold() in ('printing', 'in_progress')
+                or _ИТОГ_ПЕЧАТИ.search(str(состояние or ''))):
             return 'синхронизация' if фон.синхронизировать('состояние печати: {}'.format(состояние)) else None
         return None
     if имя == 'GCodeExportFinished':

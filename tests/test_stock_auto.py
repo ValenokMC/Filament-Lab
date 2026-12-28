@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'plugin'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kalibrovka as plugin  # noqa: E402
 import склад as stock  # noqa: E402
-from test_stock import B_PETG, B_PLA, PREFIX, Printer, job  # noqa: E402
+from test_stock import B_PETG, B_PLA, PREFIX, Printer, at, job  # noqa: E402
 
 ADDRESS = 'http://printer.test'
 PNG = b'\x89PNG\r\n\x1a\n' + b'\x00' * 64
@@ -136,8 +136,8 @@ def test_events_while_a_sync_runs_are_not_lost(data):
     assert any(wo['задача'] == '0000BA' for wo in stock.Склад(str(data)).д['списания'])
 
 
-@pytest.mark.parametrize('state', ['printing', 'paused', 'preparing', ''])
-def test_print_state_that_is_not_an_end_does_not_sync(data, state):
+@pytest.mark.parametrize('state', ['paused', 'preparing', ''])
+def test_intermediate_print_state_does_not_sync(data, state):
     make_stock(data)
     printer, posts = Printer(), Posts()
     w = worker(data, printer, posts)
@@ -342,6 +342,40 @@ def test_reading_a_big_gcode_and_a_gcode_3mf(tmp_path):
 ])
 def test_export_path_comes_from_the_context(ctx, expected):
     assert plugin.путь_экспорта(ctx) == expected
+
+
+@pytest.mark.parametrize('path', [
+    r'C:\Temp\orcaslicer_model\Mon_Jan_01\12_00_00\Metadata\plate_1.gcode',
+    'C:/Temp/ORCASLICER_MODEL/Mon_Jan_01/12_00_00/Metadata/plate_1.gcode',
+    '/tmp/orcaslicer_model/Mon_Jan_01/12_00_00/Metadata/plate_1.gcode',
+    r'D:\Cache\orcaslicer_model\plate.gcode.3mf',
+])
+def test_orca_internal_temporary_plate_is_recognised(path):
+    assert plugin._временная_плита_orca(path) is True
+
+
+@pytest.mark.parametrize('path', [
+    r'C:\Exports\plate.gcode',
+    r'C:\Exports\orcaslicer_model_backup\plate.gcode',
+    '/home/someone/models/plate.gcode.3mf',
+])
+def test_regular_export_is_not_mistaken_for_a_temporary_plate(path):
+    assert plugin._временная_плита_orca(path) is False
+
+
+def test_orca_temporary_export_is_never_queued_or_read(data, monkeypatch):
+    path = data / 'orcaslicer_model' / 'Mon_Jan_01' / '12_00_00' / 'Metadata' / 'plate_1.gcode'
+    path.parent.mkdir(parents=True)
+    path.write_bytes(gcode([20.0], [PREFIX + B_PETG]))
+    posts = Posts()
+    w = worker(data, Printer(), posts)
+
+    def forbidden_read(_):
+        raise AssertionError('the internal Orca preview must not be opened')
+
+    monkeypatch.setattr(plugin, 'склад_прочитать_плиту', forbidden_read)
+    assert plugin.событие_orca('GCodeExportFinished', Ctx(msg=str(path)), w) is None
+    assert w._нить is None and w.дождаться() and posts == []
 
 
 def export(data, posts, grams, presets, selected=None, **ctx):
@@ -549,6 +583,28 @@ def test_nozzle_variants_and_file_safe_names_find_the_spool(tmp_path):
     assert plain['задача'] == '000006' and plain['код'] == 'не_filament_lab'
 
 
+def test_unmatched_history_before_latest_weighing_is_skipped(tmp_path):
+    s = stock.Склад(str(tmp_path), сейчас=lambda: at(1000))
+    for colour in ('#D02020', '#A01818'):
+        spool = s.создать(B_PETG, цвет=colour, дата='2000-01-01')
+        s.взвесить(spool['id'], 1000, дата=at(50))
+    old = job('000001', PREFIX + B_PETG, [10.0], seconds=10)
+    old['metadata']['filament_colors'] = ['#B01A1A']
+    foreign = job('000002', 'Other PLA', [5.0], seconds=20)
+    recent = job('000003', PREFIX + B_PETG, [15.0], seconds=100)
+    recent['metadata']['filament_colors'] = ['#B01A1A']
+    printer = Printer(jobs=[old, foreign, recent])
+
+    s.синхронизировать(ADDRESS, printer.get)
+    assert [(z['задача'], z['г']) for z in s.д['задачи_без_катушки']] == [('000003', 15.0)]
+    assert set(s.д['пропущенные']) == {'p-1/000001#0', 'p-1/000002#0'}
+
+    s.принтер()['последняя_задача'] = None
+    s.синхронизировать(ADDRESS, printer.get)
+    assert [(z['задача'], z['г']) for z in s.д['задачи_без_катушки']] == [('000003', 15.0)]
+    assert len(s.д['пропущенные']) == 2
+
+
 def test_thumbnail_in_a_record_is_the_144_px_one_inside_the_files_folder(tmp_path):
     s = stock.Склад(str(tmp_path))
     s.создать(B_PETG, дата='2000-01-01')
@@ -681,3 +737,172 @@ def test_preset_colour_is_read_from_the_preset_file(tmp_path, monkeypatch):
     Path(path).parent.mkdir(parents=True)
     Path(path).write_text(json.dumps({'name': 'Set preset', 'filament_colour': ['#00ff00']}), encoding='utf-8')
     assert plugin.цвет_пресета('Set preset', index) == ['#00FF00']
+
+
+@pytest.mark.parametrize('reserve', [True, False])
+def test_stock_selects_first_slot_without_editing_preset(tmp_path, monkeypatch, reserve):
+    from types import SimpleNamespace as Obj
+
+    monkeypatch.setattr(plugin, 'ДАННЫЕ', str(tmp_path))
+    copied = []
+    monkeypatch.setattr(plugin, '_БУФЕР_ОБМЕНА', lambda text: copied.append(text) or False)
+    k = stock.Склад(str(tmp_path)).создать(B_PLA, запас=reserve)
+    message = dict(действие='склад_выбрать_в_orca', катушка=k['id'])
+    monkeypatch.setattr(plugin, 'orca', None)
+    assert not plugin.обработать(message)['ок']
+    calls = []
+    preset = PREFIX + B_PLA
+    collection = Obj(preset_names=lambda: [preset], find_preset=lambda name: Obj(is_compatible=True))
+    editor = Obj(begin_update=lambda slot, name: calls.append((slot, name)))
+    host = Obj(preset=Obj(filament=editor), preset_bundle=lambda: Obj(filaments=collection))
+    monkeypatch.setattr(plugin, 'orca', Obj(host=host))
+    monkeypatch.setattr(plugin, '_контекст', lambda name: {'папка': str(tmp_path)})
+    monkeypatch.setattr(plugin, 'selection', lambda: {'филаменты': [preset] if calls else []})
+    result = plugin.обработать(message)
+    assert result['ок'] and not result['скопировано']
+    assert copied == [k['цвет']]
+    assert calls == [(1, preset)]
+    assert stock.Склад(str(tmp_path)).найти(k['id'])['состояние'] == k['состояние']
+    calls.clear()
+    collection.preset_names = lambda: []
+    assert not plugin.обработать(message)['ок'] and not calls
+
+
+@pytest.mark.parametrize('mode', ['unassigned', 'colour', 'single', 'disabled', 'failure'])
+def test_start_notifications_are_sent_once_per_active_slot(data, mode, monkeypatch):
+    s = make_stock(data, spools=())
+    s.создать(B_PLA, цвет='#FF0000', название_цвета='Red', дата='2000-01-01')
+    if mode != 'single':
+        s.создать(B_PLA, цвет='#0000FF', дата='2000-01-01')
+    record = job('0000F1', PREFIX + B_PLA, [12.5], status='in_progress')
+    if mode != 'unassigned':
+        record['metadata']['filament_colors'] = ['#FF0000']
+    if mode == 'disabled':
+        assert plugin.обработать(dict(действие='настройка', ключ='склад_уведомления', значение=False))['ок']
+    sent, errors = [], []
+    monkeypatch.setattr(plugin, 'записать_диагностику', errors.append)
+
+    def notify(title, body):
+        sent.append((title, body))
+        if mode == 'failure':
+            raise TimeoutError()
+
+    printer = Printer(jobs=[record])
+    posts = Posts()
+    for _ in range(2):
+        w = plugin.ФоновыйСклад(папка=lambda: str(data), отправить=posts, получить=printer.get, уведомить=notify)
+        w._синхронизация({'ответы': [], 'причины': ['test']})
+    assert len(posts.events('СкладИзменён')) == 2
+    if mode in ('single', 'disabled'):
+        assert not sent
+        return
+    (title, body), = sent
+    assert title == 'Filament Lab' and B_PLA in body and '12.5 г' in body
+    assert ('катушка не определена' if mode == 'unassigned' else 'учёт идёт с «Red»') in body
+    if mode == 'failure':
+        assert any('TimeoutError' in e for e in errors)
+
+
+def test_windows_notification_passes_text_only_as_data(monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+    fake = SimpleNamespace(run=lambda args, **kw: calls.append((args, kw)), CREATE_NO_WINDOW=123, DEVNULL=-1)
+    monkeypatch.setattr(plugin, 'subprocess', fake)
+    monkeypatch.setattr(plugin, 'sys', SimpleNamespace(platform='linux'))
+    monkeypatch.setenv('SystemRoot', 'system')
+    text = 'PETG <x> & "$(test)"'
+    plugin._уведомить_windows('Filament Lab', text)
+    assert not calls
+    plugin.sys.platform = 'win32'
+    plugin._уведомить_windows('Filament Lab', text)
+    (args, kw), = calls
+    assert text not in ' '.join(args) and 'CreateTextNode' in args[-1]
+    assert kw['env']['FILAMENT_BODY'] == text and kw['env']['FILAMENT_TITLE'] == 'Filament Lab'
+    assert kw['creationflags'] == fake.CREATE_NO_WINDOW and kw['timeout'] == 20 and kw['check']
+
+
+@pytest.mark.parametrize('state', ['printing', 'in_progress'])
+def test_printing_event_checks_every_slot_off_ui_thread(data, state):
+    make_stock(data, spools=())
+    printer = Printer(jobs=[job('0000F1', [PREFIX + B_PLA, PREFIX + B_PETG], [5, 10], status='in_progress')])
+    sent = []
+    w = plugin.ФоновыйСклад(папка=lambda: str(data), отправить=Posts(), получить=printer.get,
+                            уведомить=lambda title, text: sent.append((threading.current_thread(), text)))
+    w.ЗАДЕРЖКА = w.ПЕРЕРЫВ = w.ПРОВЕРОК_ПЕЧАТИ = 0
+    for _ in range(2):
+        assert plugin.событие_orca('PrintStateChanged', Ctx(msg=state), w) == 'синхронизация'
+        assert w.дождаться()
+    assert len(sent) == 2 and all(t != threading.current_thread() for t, _ in sent)
+    assert B_PLA in sent[0][1] and B_PETG in sent[1][1]
+
+
+@pytest.mark.parametrize('weight', [None, False, 'unknown', 0])
+def test_start_waits_for_metadata_and_survives_temporary_loss(data, weight):
+    s = make_stock(data)
+    printer = s.принтер()
+    p = dict(задача='0000F1', слот=0, файл='part.gcode', катушка=None, пластик=None, ожидаемо_г=weight)
+    assert s._уведомления_старта(printer, [p]) == []
+    assert not printer['обработанные_старты']
+    printer['печатается'] = [p]
+    s.сохранить()
+    s = stock.Склад(str(data))
+    printer = s.принтер()
+    ready = dict(p, пластик=B_PETG)
+    text, = s._уведомления_старта(printer, [ready])
+    assert B_PETG in text and 'катушка не определена' in text
+    assert ('≈' in text) == (type(weight) is int)
+    assert not s._уведомления_старта(printer, [p])
+    assert not s._уведомления_старта(printer, [ready])
+    assert not s._уведомления_старта(printer, [])
+    assert not printer['обработанные_старты']
+    text, = s._уведомления_старта(printer, [dict(p, ожидаемо_г=5)])
+    assert 'part.gcode (≈ 5 г)' in text
+    assert not s._уведомления_старта(printer, [dict(p, слот=1, ожидаемо_г=5, катушка=s.д['катушки'][0]['id'])])
+
+
+def test_toast_runs_in_a_separate_daemon_and_logs_errors(monkeypatch):
+    from types import SimpleNamespace
+
+    threads, errors = [], []
+    logged = threading.Event()
+
+    def slow_sender(title, body):
+        threads.append(threading.current_thread())
+        raise TimeoutError()
+
+    def log(message):
+        errors.append(message)
+        logged.set()
+
+    monkeypatch.setattr(plugin, 'sys', SimpleNamespace(platform='win32'))
+    monkeypatch.setattr(plugin, '_уведомить_windows', slow_sender)
+    monkeypatch.setattr(plugin, 'записать_диагностику', log)
+    plugin._уведомить_в_фоне('Filament Lab', 'test')
+    assert logged.wait(2)
+    assert threads[0].daemon and threads[0] is not threading.current_thread()
+    assert 'TimeoutError' in errors[0]
+
+
+def test_printing_ticks_share_one_deadline_and_respect_min_interval(monkeypatch):
+    clock = [100.0]
+    w = plugin.ФоновыйСклад(часы=lambda: clock[0])
+    monkeypatch.setattr(w, 'запустить', lambda: True)
+    for tick in range(3):
+        clock[0] = 100.0 + tick
+        plugin.событие_orca('PrintStateChanged', Ctx(msg='printing'), w)
+    assert w._синхр['срок'] == 103.0
+    clock[0] = 103.0
+    assert w._следующее()[0] == 'синхр'
+    for tick in range(6):
+        clock[0] = 103.0 + tick
+        plugin.событие_orca('PrintStateChanged', Ctx(msg='printing'), w)
+    assert w._синхр['срок'] == 113.0
+    w.синхронизировать('manual', ответ={'id': 1})
+    assert w._синхр['срок'] == clock[0]
+
+
+@pytest.mark.parametrize('enabled', [True, False])
+def test_notification_setting_round_trips_as_boolean(data, enabled):
+    assert plugin.обработать(dict(действие='настройка', ключ='склад_уведомления', значение=enabled))['ок']
+    assert json.loads((data / 'настройки.json').read_text(encoding='utf8'))['склад_уведомления'] is enabled

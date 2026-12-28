@@ -13,8 +13,8 @@ import build  # noqa: E402
 import склад as stock  # noqa: E402
 
 SOURCE = (PLUGIN / 'страница.html').read_text(encoding='utf-8')
-# Actions agreed with the stock-auto side that the plugin may not answer yet.
-CONTRACT_ACTIONS = {'склад_миниатюра', 'задание_подтвердить', 'задание_отменить'}
+# Actions handled by the Orca bridge or agreed with stock-auto.
+CONTRACT_ACTIONS = {'склад_скопировать', 'склад_выбрать_в_orca', 'склад_миниатюра', 'задание_подтвердить', 'задание_отменить'}
 
 
 @pytest.fixture(scope='module')
@@ -141,4 +141,5 @@ def test_colours_in_stock_show_as_dots_under_the_preset():
     «нет на складе», more than five as five dots and «+N». Same line in the list and the header."""
     assert "'<small>нет на складе</small>'" in SOURCE and 'list.slice(0,5)' in SOURCE
     assert '${colourLine(k)}' in SOURCE and "$('heroMat').innerHTML=colourLine(c)" in SOURCE
-    assert 'box-shadow:inset 0 0 0 1px rgb(127 127 127/.45)' in SOURCE
+    assert '--dot-ring:inset 0 0 0 1px var(--control)' in SOURCE
+    assert re.search(r'\.cdot\{[^}]*box-shadow:var\(--dot-ring\)', SOURCE)
